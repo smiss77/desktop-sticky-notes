@@ -190,6 +190,7 @@ internal sealed partial class NoteTools : Grid
             e.Effects = DragDropEffects.Copy;
             if (sender == _panel || e.OriginalSource is Visual source && _panel.IsAncestorOf(source))
             {
+                if (_ocrFileDrop != null) { _ocrFileDrop(paths); return; }
                 _ = AddFilesAsync(paths, FileImport.Attachments);
                 return;
             }
@@ -213,6 +214,11 @@ internal sealed partial class NoteTools : Grid
             catch (ExternalException) { return false; }
         };
         editor.OpenImageRequested = OpenImage;
+        editor.RecognizeImageRequested = (anchor, id) =>
+        {
+            if (editor.TrySelectInlineImage(anchor, id)) editor.Select(editor.SelectionStart + editor.SelectionLength, 0);
+            SelectTool("ImageToText", anchor, id);
+        };
         editor.EditImageRequested = (anchor, id) => SelectTool("Draw", anchor, id);
         editor.ImageRemoved = () => CloseImagePreview();
         IsVisibleChanged += (_, _) => { if (!IsVisible) { CloseImagePreview(); ClosePanel(); } };
@@ -281,6 +287,7 @@ internal sealed partial class NoteTools : Grid
         {
             "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(), "Calc" => CalculatorPage(),
             "Search" => SearchPage(), "History" => HistoryPage(), "Apps" => FavoriteAppsPage(), "More" => MorePage(),
+            "ImageToText" => ImageToTextPage(imageId),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         });
         ShowSidePage();
@@ -289,6 +296,8 @@ internal sealed partial class NoteTools : Grid
     internal bool ClosePanel()
     {
         if (_open == null) return false;
+        _ocrPage?.Cancel(); _ocrPage?.Dispose(); _ocrPage = null;
+        _ocrFileDrop = null;
         _search?.Cancel(); _search = null;
         _setup?.Cancel(); _setup = null;
         _historyRead?.Cancel(); _historyRead = null;

@@ -15,6 +15,10 @@ internal static class Program
         try
         {
             CheckCalculator();
+            Require(NoteOcr.ResultText("""{"code":101,"data":"No text"}""").Length == 0, "empty OCR image");
+            Require(NoteOcr.ResultText("""{"code":100,"data":"first\nsecond"}""") == "first" + Environment.NewLine + "second", "Umi text response");
+            const string rapid = """{"code":100,"data":[{"box":[[5,20]],"text":"第二行"},{"box":[[4,2]],"text":"first"}]}""";
+            Require(NoteOcr.ResultText(rapid) == "first" + Environment.NewLine + "第二行", "Rapid reading order and Unicode");
             var image = BitmapSource.Create(2, 1, 96, 96, PixelFormats.Bgr32, null, new byte[] { 30, 90, 160, 0, 0, 30, 100, 0 }, 8);
             image.Freeze();
             CheckNote(temp.FullName, image);

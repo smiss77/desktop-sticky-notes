@@ -74,3 +74,35 @@ SOFTWARE.
 ## Everything ES
 
 本试用版随附 voidtools 的 Windows x64 命令行客户端 ES 1.1.1.40。版权归 voidtools 所有，采用 MIT 许可证。完整条款见 `native/everything/LICENSE.txt`。[官方网站](https://www.voidtools.com/downloads/)
+
+## SharpCompress
+
+SharpCompress 0.50.12 extracts the optional OCR plugin. [Source](https://github.com/adamhathcock/sharpcompress/tree/0.50.12)
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2014  Adam Hathcock
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## Umi-OCR Rapid plugin
+
+The image-to-text feature downloads the official Windows RapidOCR-json plugin on demand. Its engine and recognition models run on the user's computer. [Umi-OCR plugins and licenses](https://github.com/hiroi-sora/Umi-OCR_plugins) · [RapidOCR-json](https://github.com/hiroi-sora/RapidOCR-json)

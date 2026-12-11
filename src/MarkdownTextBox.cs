@@ -60,8 +60,19 @@ public sealed partial class MarkdownTextBox : TextEditor
     public event Action? PasteRejected;
     internal Func<IDataObject?, bool>? PasteFileList { get; set; }
 
-    internal bool InsertToolText(string text)
+    internal bool InsertToolText(string text, bool atCaret = false)
     {
+        if (atCaret)
+        {
+            var offset = CaretIndex;
+            var line = Document.GetLineByOffset(offset);
+            foreach (var image in GetLineAnalysis(Document, line).Images)
+            {
+                var imageStart = line.Offset + image.LineStart;
+                if (offset > imageStart && offset < imageStart + image.LineLength) { offset = imageStart + image.LineLength; break; }
+            }
+            Select(offset, 0);
+        }
         if (IsReadOnly || !TryBuildSafePasteText(text, SelectionLength, out var insert))
         {
             PasteRejected?.Invoke();
@@ -80,6 +91,7 @@ public sealed partial class MarkdownTextBox : TextEditor
 
     internal Func<ContextMenu>? ImageContextMenuFactory { get; set; }
     internal Action<string>? OpenImageRequested { get; set; }
+    internal Action<TextAnchor, string>? RecognizeImageRequested { get; set; }
     internal Action<TextAnchor, string>? EditImageRequested { get; set; }
 
     public MarkdownTextBox()
@@ -2573,6 +2585,10 @@ public sealed partial class MarkdownTextBox : TextEditor
         };
         copy.Click += (_, _) => CopyImageToClipboard(imageId);
         menu.Items.Add(copy);
+
+        var recognize = new MenuItem { Header = Strings.Get("StickyImageToText"), IsEnabled = canCopy };
+        recognize.Click += (_, _) => RecognizeImageRequested?.Invoke(anchor, imageId);
+        menu.Items.Add(recognize);
 
         var edit = new MenuItem { Header = Strings.Get("StickyEditImage"), IsEnabled = canCopy };
         edit.Click += (_, _) => EditImageRequested?.Invoke(anchor, imageId);

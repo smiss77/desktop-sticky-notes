@@ -1134,4 +1134,29 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickyRemoveApp" xml:space="preserve"><value>Remove launcher</value></data>
   <data name="StickyAppLaunchItems" xml:space="preserve"><value>Programs and shortcuts</value></data>
   <data name="StickyAppMissing" xml:space="preserve"><value>This item could not be found. Add it again from its new location.</value></data>
+  <data name="StickyImageToTextTitle" xml:space="preserve"><value>Image to text</value></data>
+  <data name="StickyOcrPick" xml:space="preserve"><value>Choose image</value></data>
+  <data name="StickyOcrPaste" xml:space="preserve"><value>Paste image</value></data>
+  <data name="StickyOcrInstall" xml:space="preserve"><value>Download and enable Umi-OCR</value></data>
+  <data name="StickyOcrRetry" xml:space="preserve"><value>Try again</value></data>
+  <data name="StickyOcrNotice" xml:space="preserve"><value>OCR results are for reference only.</value></data>
+  <data name="StickyOcrImport" xml:space="preserve"><value>Insert into note</value></data>
+  <data name="StickyOcrResult" xml:space="preserve"><value>Recognized text</value></data>
+  <data name="StickyOcrCopied" xml:space="preserve"><value>Text copied.</value></data>
+  <data name="StickyOcrImported" xml:space="preserve"><value>Inserted into this note.</value></data>
+  <data name="StickyOcrChecking" xml:space="preserve"><value>Checking for local OCR…</value></data>
+  <data name="StickyOcrDownloading" xml:space="preserve"><value>Downloading plugin… {0}%</value></data>
+  <data name="StickyOcrPreparing" xml:space="preserve"><value>Verifying and installing the plugin…</value></data>
+  <data name="StickyOcrNeedsPlugin" xml:space="preserve"><value>Download the Umi-OCR Rapid plugin (about 61 MB) once to recognize images offline.</value></data>
+  <data name="StickyOcrPickHint" xml:space="preserve"><value>Choose, paste or drop an image.</value></data>
+  <data name="StickyOcrReading" xml:space="preserve"><value>Recognizing text…</value></data>
+  <data name="StickyOcrEmpty" xml:space="preserve"><value>No text found.</value></data>
+  <data name="StickyOcrTimedOut" xml:space="preserve"><value>The operation timed out. Please try again.</value></data>
+  <data name="StickyOcrOneImage" xml:space="preserve"><value>Choose one supported image at a time.</value></data>
+  <data name="StickyOcrClipboard" xml:space="preserve"><value>Clipboard image</value></data>
+  <data name="StickyOcrNoClipboard" xml:space="preserve"><value>The clipboard has no image.</value></data>
+  <data name="StickyOcrNoteImage" xml:space="preserve"><value>Picture from this note</value></data>
+  <data name="StickyOcrTooLarge" xml:space="preserve"><value>Crop the image to 32 megapixels or less.</value></data>
+  <data name="StickyOcrUnavailable" xml:space="preserve"><value>Could not start the local OCR engine. Try again.</value></data>
+  <data name="StickyOcrFailed" xml:space="preserve"><value>Image recognition failed</value></data>
 </root>

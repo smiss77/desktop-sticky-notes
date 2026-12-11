@@ -3788,6 +3788,7 @@ public sealed partial class AppController : IDisposable
         TryExitCleanup(DisposeGlobalHotkeys);
         TryExitCleanup(Journal.Dispose);
         TryExitCleanup(NoteFileSearch.StopManaged);
+        TryExitCleanup(NoteOcr.StopManaged);
         TryExitCleanup(DisposeTrayIcon);
         TryExitCleanup(() => _settingsWindow?.Close());
         _settingsWindow = null;

@@ -55,6 +55,7 @@
   <ItemGroup>
     <ProjectReference Include="vendor\wpf-notifyicon\src\NotifyIconWpf\NotifyIconWpf.csproj" />
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
   </ItemGroup>
   <!-- WinForms pulls System.Drawing into global usings; keep WPF type names unambiguous. -->
   <ItemGroup>
@@ -63,7 +64,6 @@
   </ItemGroup>
   <Target Name="EnsureDesktopStickyNotesLmdbLibrary" BeforeTargets="PrepareForBuild">
     <Error
-      Condition="!Exists('$(DesktopStickyNotesLmdbLibrary)')"
-      Text="DesktopStickyNotes's native LMDB library is missing. Restore native\lmdb\bin\win-x64\desktopstickynotes_lmdb.dll or build it with native\lmdb\build.ps1." />
+      Condition="!Exists('$(DesktopStickyNotesLmdbLibrary)')" Text="DesktopStickyNotes's native LMDB library is missing. Restore native\lmdb\bin\win-x64\desktopstickynotes_lmdb.dll or build it with native\lmdb\build.ps1." />
   </Target>
 </Project>

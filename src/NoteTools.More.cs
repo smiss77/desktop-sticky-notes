@@ -13,7 +13,7 @@ internal static class NoteToolCatalog
     internal static readonly IReadOnlyDictionary<string, string> Glyphs = new Dictionary<string, string>
     {
         ["Calc"] = "\uE8EF", ["Draw"] = "\uE70F", ["Search"] = "\uE721", ["History"] = "\uE81C",
-        ["Attach"] = "\uE723", ["Apps"] = "\uECAA"
+        ["Attach"] = "\uE723", ["Apps"] = "\uECAA", ["ImageToText"] = "\uE91B"
     };
 }
 
@@ -82,13 +82,10 @@ internal sealed partial class NoteTools
         var planned = Label(T("Planned"), 12, weak: true);
         planned.Margin = new Thickness(4, 12, 0, 4); sheet.Children.Add(planned);
         var previews = new UniformGrid { Columns = 2, IsHitTestVisible = false };
-        foreach (var (key, glyph) in new[] { ("ImageToText", "\uE91B"), ("ParsePdf", "\uEA90") })
-        {
-            var tile = new Border { Child = ToolFace(glyph, T(key)), Padding = new Thickness(6), Margin = new Thickness(2),
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Opacity = 0.7 };
-            tile.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
-            previews.Children.Add(tile);
-        }
+        var tile = new Border { Child = ToolFace("\uEA90", T("ParsePdf")), Padding = new Thickness(6), Margin = new Thickness(2),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Opacity = 0.7 };
+        tile.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
+        previews.Children.Add(tile);
         sheet.Children.Add(previews);
         return Scroll(sheet);
     }

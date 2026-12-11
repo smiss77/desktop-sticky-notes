@@ -15,7 +15,7 @@ public sealed class NoteImageStore : IDisposable
     private const int MaxStoredDimension = 4096;
     private const int AutoCompressedDimension = 2048;
     private const int MaxImageBytes = 8 * 1024 * 1024;
-    private const int MaxInputImageBytes = 32 * 1024 * 1024;
+    internal const int MaxInputImageBytes = 32 * 1024 * 1024;
     private const int MaxTotalImageBytes = 120 * 1024 * 1024;
     // Decoded pixels (not the 120 MB encoded store). One version per image; LRU drops cold
     // off-viewport entries. Currently visible (viewport-protected) ids ignore the caps.
@@ -476,6 +476,15 @@ public sealed class NoteImageStore : IDisposable
         ValidateCompressedDimensions(width, height);
 
         return new PreparedImage(encoded.Bytes, encoded.Mime, "clipboard", width, height);
+    }
+
+    internal byte[] ReadImageForOcr(string noteId, string imageId)
+    {
+        lock (_gate)
+        {
+            if (_images.TryGetValue(imageId, out var asset) && asset.NoteId == noteId && TryReadImageBytesLocked(asset, out var bytes)) return bytes;
+            throw new IOException(Strings.Get("ImageMissing"));
+        }
     }
 
     public bool TryWriteImageFile(string imageId, string path)
@@ -1327,7 +1336,7 @@ public sealed class NoteImageStore : IDisposable
         return fixedBitmap;
     }
 
-    private static byte[] EncodePng(BitmapSource source)
+    internal static byte[] EncodePng(BitmapSource source)
     {
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(source));

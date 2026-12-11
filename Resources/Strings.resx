@@ -1147,4 +1147,29 @@
   <data name="StickyRemoveApp" xml:space="preserve"><value>移除启动项</value></data>
   <data name="StickyAppLaunchItems" xml:space="preserve"><value>程序和快捷方式</value></data>
   <data name="StickyAppMissing" xml:space="preserve"><value>找不到这个启动项，请从新位置重新添加。</value></data>
+  <data name="StickyImageToTextTitle" xml:space="preserve"><value>图片转文字</value></data>
+  <data name="StickyOcrPick" xml:space="preserve"><value>选择图片</value></data>
+  <data name="StickyOcrPaste" xml:space="preserve"><value>粘贴图片</value></data>
+  <data name="StickyOcrInstall" xml:space="preserve"><value>下载并启用 Umi-OCR</value></data>
+  <data name="StickyOcrRetry" xml:space="preserve"><value>重新识别</value></data>
+  <data name="StickyOcrNotice" xml:space="preserve"><value>识别结果仅供参考。</value></data>
+  <data name="StickyOcrImport" xml:space="preserve"><value>导入到笔记</value></data>
+  <data name="StickyOcrResult" xml:space="preserve"><value>识别结果</value></data>
+  <data name="StickyOcrCopied" xml:space="preserve"><value>已复制文字。</value></data>
+  <data name="StickyOcrImported" xml:space="preserve"><value>已导入当前笔记。</value></data>
+  <data name="StickyOcrChecking" xml:space="preserve"><value>正在检查本机 OCR…</value></data>
+  <data name="StickyOcrDownloading" xml:space="preserve"><value>正在下载插件… {0}%</value></data>
+  <data name="StickyOcrPreparing" xml:space="preserve"><value>正在校验并安装插件…</value></data>
+  <data name="StickyOcrNeedsPlugin" xml:space="preserve"><value>首次使用需下载 Umi-OCR Rapid 插件（约 61 MB），之后可离线识别。</value></data>
+  <data name="StickyOcrPickHint" xml:space="preserve"><value>选择、粘贴或拖入一张图片。</value></data>
+  <data name="StickyOcrReading" xml:space="preserve"><value>正在识别图片…</value></data>
+  <data name="StickyOcrEmpty" xml:space="preserve"><value>未识别到文字。</value></data>
+  <data name="StickyOcrTimedOut" xml:space="preserve"><value>操作超时，请重试。</value></data>
+  <data name="StickyOcrOneImage" xml:space="preserve"><value>请一次选择一张支持的图片。</value></data>
+  <data name="StickyOcrClipboard" xml:space="preserve"><value>剪贴板图片</value></data>
+  <data name="StickyOcrNoClipboard" xml:space="preserve"><value>剪贴板中没有图片。</value></data>
+  <data name="StickyOcrNoteImage" xml:space="preserve"><value>便签中的图片</value></data>
+  <data name="StickyOcrTooLarge" xml:space="preserve"><value>图片过大，请裁剪到 3200 万像素以内。</value></data>
+  <data name="StickyOcrUnavailable" xml:space="preserve"><value>无法启动本机识别引擎，请重试。</value></data>
+  <data name="StickyOcrFailed" xml:space="preserve"><value>图片识别失败</value></data>
 </root>

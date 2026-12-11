@@ -1134,4 +1134,29 @@ desktopstickynotes와 DesktopStickyNotes_Bold(.ttf/.otf)를 함께 두세요.</v
   <data name="StickyRemoveApp" xml:space="preserve"><value>실행 항목 제거</value></data>
   <data name="StickyAppLaunchItems" xml:space="preserve"><value>프로그램 및 바로 가기</value></data>
   <data name="StickyAppMissing" xml:space="preserve"><value>이 항목을 찾을 수 없습니다. 새 위치에서 다시 추가하세요.</value></data>
+  <data name="StickyImageToTextTitle" xml:space="preserve"><value>이미지를 텍스트로</value></data>
+  <data name="StickyOcrPick" xml:space="preserve"><value>이미지 선택</value></data>
+  <data name="StickyOcrPaste" xml:space="preserve"><value>이미지 붙여넣기</value></data>
+  <data name="StickyOcrInstall" xml:space="preserve"><value>Umi-OCR 다운로드 및 활성화</value></data>
+  <data name="StickyOcrRetry" xml:space="preserve"><value>다시 인식</value></data>
+  <data name="StickyOcrNotice" xml:space="preserve"><value>인식 결과는 참고용입니다.</value></data>
+  <data name="StickyOcrImport" xml:space="preserve"><value>노트에 삽입</value></data>
+  <data name="StickyOcrResult" xml:space="preserve"><value>인식 결과</value></data>
+  <data name="StickyOcrCopied" xml:space="preserve"><value>텍스트를 복사했습니다.</value></data>
+  <data name="StickyOcrImported" xml:space="preserve"><value>현재 노트에 삽입했습니다.</value></data>
+  <data name="StickyOcrChecking" xml:space="preserve"><value>로컬 OCR 확인 중…</value></data>
+  <data name="StickyOcrDownloading" xml:space="preserve"><value>플러그인 다운로드 중… {0}%</value></data>
+  <data name="StickyOcrPreparing" xml:space="preserve"><value>플러그인 확인 및 설치 중…</value></data>
+  <data name="StickyOcrNeedsPlugin" xml:space="preserve"><value>최초 1회 Umi-OCR Rapid 플러그인(약 61 MB)을 다운로드하면 오프라인에서 인식할 수 있습니다.</value></data>
+  <data name="StickyOcrPickHint" xml:space="preserve"><value>이미지 하나를 선택하거나 붙여넣거나 끌어오세요.</value></data>
+  <data name="StickyOcrReading" xml:space="preserve"><value>이미지 인식 중…</value></data>
+  <data name="StickyOcrEmpty" xml:space="preserve"><value>인식된 텍스트가 없습니다.</value></data>
+  <data name="StickyOcrTimedOut" xml:space="preserve"><value>시간이 초과되었습니다. 다시 시도하세요.</value></data>
+  <data name="StickyOcrOneImage" xml:space="preserve"><value>지원되는 이미지 한 장을 선택하세요.</value></data>
+  <data name="StickyOcrClipboard" xml:space="preserve"><value>클립보드 이미지</value></data>
+  <data name="StickyOcrNoClipboard" xml:space="preserve"><value>클립보드에 이미지가 없습니다.</value></data>
+  <data name="StickyOcrNoteImage" xml:space="preserve"><value>노트의 이미지</value></data>
+  <data name="StickyOcrTooLarge" xml:space="preserve"><value>이미지를 3,200만 화소 이하로 잘라 주세요.</value></data>
+  <data name="StickyOcrUnavailable" xml:space="preserve"><value>로컬 인식 엔진을 시작할 수 없습니다. 다시 시도하세요.</value></data>
+  <data name="StickyOcrFailed" xml:space="preserve"><value>이미지 인식 실패</value></data>
 </root>

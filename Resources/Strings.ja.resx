@@ -1134,4 +1134,29 @@ desktopstickynotes と DesktopStickyNotes_Bold（.ttf/.otf）の両方を置い�
   <data name="StickyRemoveApp" xml:space="preserve"><value>起動項目を削除</value></data>
   <data name="StickyAppLaunchItems" xml:space="preserve"><value>プログラムとショートカット</value></data>
   <data name="StickyAppMissing" xml:space="preserve"><value>この項目が見つかりません。新しい場所から追加してください。</value></data>
+  <data name="StickyImageToTextTitle" xml:space="preserve"><value>画像からテキストへ</value></data>
+  <data name="StickyOcrPick" xml:space="preserve"><value>画像を選択</value></data>
+  <data name="StickyOcrPaste" xml:space="preserve"><value>画像を貼り付け</value></data>
+  <data name="StickyOcrInstall" xml:space="preserve"><value>Umi-OCR をダウンロードして有効化</value></data>
+  <data name="StickyOcrRetry" xml:space="preserve"><value>再認識</value></data>
+  <data name="StickyOcrNotice" xml:space="preserve"><value>認識結果は参考用です。</value></data>
+  <data name="StickyOcrImport" xml:space="preserve"><value>ノートに挿入</value></data>
+  <data name="StickyOcrResult" xml:space="preserve"><value>認識結果</value></data>
+  <data name="StickyOcrCopied" xml:space="preserve"><value>テキストをコピーしました。</value></data>
+  <data name="StickyOcrImported" xml:space="preserve"><value>このノートに挿入しました。</value></data>
+  <data name="StickyOcrChecking" xml:space="preserve"><value>ローカル OCR を確認中…</value></data>
+  <data name="StickyOcrDownloading" xml:space="preserve"><value>プラグインをダウンロード中… {0}%</value></data>
+  <data name="StickyOcrPreparing" xml:space="preserve"><value>プラグインを検証・インストール中…</value></data>
+  <data name="StickyOcrNeedsPlugin" xml:space="preserve"><value>初回は Umi-OCR Rapid プラグイン（約 61 MB）をダウンロードしてください。以降はオフラインで認識できます。</value></data>
+  <data name="StickyOcrPickHint" xml:space="preserve"><value>画像を選択、貼り付け、またはドロップしてください。</value></data>
+  <data name="StickyOcrReading" xml:space="preserve"><value>画像を認識中…</value></data>
+  <data name="StickyOcrEmpty" xml:space="preserve"><value>文字が見つかりませんでした。</value></data>
+  <data name="StickyOcrTimedOut" xml:space="preserve"><value>タイムアウトしました。もう一度お試しください。</value></data>
+  <data name="StickyOcrOneImage" xml:space="preserve"><value>対応する画像を1枚ずつ選択してください。</value></data>
+  <data name="StickyOcrClipboard" xml:space="preserve"><value>クリップボードの画像</value></data>
+  <data name="StickyOcrNoClipboard" xml:space="preserve"><value>クリップボードに画像がありません。</value></data>
+  <data name="StickyOcrNoteImage" xml:space="preserve"><value>ノートの画像</value></data>
+  <data name="StickyOcrTooLarge" xml:space="preserve"><value>画像を3,200万画素以内に切り抜いてください。</value></data>
+  <data name="StickyOcrUnavailable" xml:space="preserve"><value>ローカル OCR を起動できません。もう一度お試しください。</value></data>
+  <data name="StickyOcrFailed" xml:space="preserve"><value>画像認識に失敗しました</value></data>
 </root>
