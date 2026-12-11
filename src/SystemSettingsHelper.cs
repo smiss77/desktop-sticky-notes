@@ -17,6 +17,21 @@ public static class SystemSettingsHelper
     private static string EntryName(RegistryKey? run, string path) => run?.GetValue(AppKeyName) == null &&
         (Matches(run?.GetValue(LegacyKey), LegacyExecutable) || Matches(run?.GetValue(LegacyKey), path)) ? LegacyKey : AppKeyName;
 
+    // Retarget only this installation. Keeping the value name preserves Task Manager's startup approval.
+    internal static void MigrateStartupTarget()
+    {
+        var path = Environment.ProcessPath;
+        if (!Matches(path, Path.Combine(AppContext.BaseDirectory, "DesktopStickyNotes.exe"))) return;
+        try
+        {
+            using var run = Registry.CurrentUser.OpenSubKey(RegistryRunPath, writable: true);
+            if (run == null) return;
+            foreach (var key in new[] { AppKeyName, LegacyKey })
+                if (Matches(run.GetValue(key), LegacyExecutable)) run.SetValue(key, $"\"{path}\"", RegistryValueKind.String);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException) { }
+    }
+
     public static bool IsStartupEnabled()
     {
         try

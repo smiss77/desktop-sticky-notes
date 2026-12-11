@@ -14,7 +14,7 @@ internal static class NoteFileSearch
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern nint FindWindow(string className, string? title);
 
-    private static string ManagedInstance => File.Exists(Path.Combine(EngineDirectory, "PaperTodo.ini")) ? "PaperTodo" : "DesktopStickyNotes";
+    private const string ManagedInstance = "DesktopStickyNotes";
     private const string DownloadUrl = "https://www.voidtools.com/Everything-1.4.1.1032.x64.zip";
     private const string PackageHash = "698DF475EC44E638F66F1B6A32D28FEA613CEC78D3B6310E6ABE53431EEB940C";
     private static readonly string EngineDirectory = Path.Combine(AppContext.BaseDirectory, "native", "everything", "engine");
@@ -58,6 +58,8 @@ internal static class NoteFileSearch
                     finally { File.Delete(temp); }
                 }
                 var config = Path.Combine(EngineDirectory, ManagedInstance + ".ini");
+                MigrateIndexFile("PaperTodo.ini", config);
+                MigrateIndexFile("Everything-PaperTodo.db", Path.Combine(EngineDirectory, $"Everything-{ManagedInstance}.db"));
                 if (!File.Exists(config))
                 {
                     using var identity = WindowsIdentity.GetCurrent();
@@ -83,6 +85,12 @@ internal static class NoteFileSearch
             throw new IOException(Strings.Get("StickyEngineUnavailable"));
         }
         finally { SetupGate.Release(); }
+    }
+
+    private static void MigrateIndexFile(string oldName, string destination)
+    {
+        var source = Path.Combine(EngineDirectory, oldName);
+        if (!File.Exists(destination) && File.Exists(source)) File.Move(source, destination);
     }
 
     private static async Task<byte[]> DownloadAsync(CancellationToken token)

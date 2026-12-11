@@ -17,7 +17,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Product>桌面便利贴</Product>
     <AssemblyTitle>$(Product)</AssemblyTitle>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>assets\DesktopStickyNotes.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -32,9 +32,8 @@
     <DefineConstants>$(DefineConstants);DESKTOP_STICKY_NOTES_DEFAULT_ENGLISH</DefineConstants>
   </PropertyGroup>
 
-  <!-- Keep the legacy compatibility shim and repository-level test programs out of the app assembly. -->
+  <!-- Repository-level test programs are separate entry points. -->
   <ItemGroup>
-    <Compile Remove="packaging\LegacyLauncher.cs" />
     <Compile Remove="win7.fork\**\*.cs" />
     <Compile Remove="tests\DesktopStickyNotes.PersistenceChecks\**\*.cs" />
     <Compile Remove="tests\DesktopStickyNotes.ClipboardImageChecks\**\*.cs" />

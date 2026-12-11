@@ -126,7 +126,7 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 dotnet build DesktopStickyNotes.csproj -c Release
 ```
 
-便携包使用 .NET 10 Desktop Runtime。`DesktopStickyNotes.exe` 是主程序，`PaperTodo.exe` 是旧快捷方式的转发入口。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
+便携包使用 .NET 10 Desktop Runtime，只提供 `DesktopStickyNotes.exe` 作为便签的启动入口。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
 
 Release 附件上线后，再更新 Gist `80450bc432cb85945efa75898113ea10` 中的 `desktop-sticky-notes-version.txt` 为三段版本号。该文件供客户端匿名读取，仅写版本号。
 
