@@ -824,7 +824,7 @@ public sealed partial class PaperWindow
 
     private void OnWindowPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (_paper.Type != PaperTypes.Note)
+        if (_paper.Type != PaperTypes.Note || _noteTools?.IsMouseOverImagePreview == true)
         {
             return;
         }

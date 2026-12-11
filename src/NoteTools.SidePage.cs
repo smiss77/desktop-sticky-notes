@@ -11,6 +11,7 @@ internal sealed partial class NoteTools
 {
     private Window? _sideWindow;
     private Image? _previewImage;
+    internal bool IsMouseOverImagePreview => _previewImage?.Parent is Grid { IsMouseOver: true };
 
     private void ShowSidePage()
     {
@@ -105,9 +106,14 @@ internal sealed partial class NoteTools
         if (bitmap == null) { Status(Strings.Get("ImageMissing")); return; }
         var anchor = _editor.Document.CreateAnchor(offset);
         anchor.MovementType = AnchorMovementType.AfterInsertion;
-        var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, Margin = new Thickness(6), ContextMenu = _editor.CreateImageContextMenu(id, anchor, true) };
+        var image = new Image
+        {
+            Source = bitmap, Stretch = Stretch.Uniform, Margin = new Thickness(6),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            RenderTransformOrigin = new Point(0.5, 0.5), ContextMenu = _editor.CreateImageContextMenu(id, anchor, true)
+        };
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-        var view = new Grid { Focusable = true };
+        var view = new Grid { Focusable = true, ClipToBounds = true, Cursor = Cursors.Hand };
         view.SetResourceReference(BackgroundProperty, "PaperBrushKey");
         view.Children.Add(image);
         var close = ActionButton(T("ClosePreview"), () => CloseImagePreview());
@@ -115,19 +121,77 @@ internal sealed partial class NoteTools
         close.Margin = new Thickness(5); close.VerticalAlignment = VerticalAlignment.Top; close.HorizontalAlignment = HorizontalAlignment.Right;
         close.SetResourceReference(Control.BackgroundProperty, "PaperBrushKey");
         view.Children.Add(close);
-        view.MouseLeftButtonDown += (_, e) =>
-        {
-            if (e.ClickCount == 2) { e.Handled = true; OpenImage(id); }
-        };
+        AttachPreviewGestures(view, image, id);
         SetRowSpan(view, RowDefinitions.Count); SetZIndex(view, 5); Children.Add(view); _previewImage = image;
         view.Focus();
+    }
+
+    private void AttachPreviewGestures(Grid view, Image image, string id)
+    {
+        var transform = new MatrixTransform();
+        image.RenderTransform = transform;
+        Point last = default;
+
+        static double LimitPan(double offset, double viewport, double scaledImage)
+        {
+            // Leave a strip of the image in reach even when it is smaller than the viewport.
+            var overlap = Math.Min(24, Math.Min(viewport, scaledImage));
+            var limit = (viewport + scaledImage) / 2 - overlap;
+            return Math.Clamp(offset, -limit, limit);
+        }
+
+        void Apply(Matrix matrix)
+        {
+            matrix.OffsetX = LimitPan(matrix.OffsetX, view.ActualWidth, image.ActualWidth * matrix.M11);
+            matrix.OffsetY = LimitPan(matrix.OffsetY, view.ActualHeight, image.ActualHeight * matrix.M22);
+            transform.Matrix = matrix;
+        }
+
+        view.SizeChanged += (_, _) => Apply(transform.Matrix);
+        view.MouseWheel += (_, e) =>
+        {
+            var matrix = transform.Matrix;
+            var zoom = Math.Clamp(matrix.M11 * Math.Pow(1.2, e.Delta / 120.0), 0.25, 8.0);
+            var factor = zoom / matrix.M11;
+            var point = e.GetPosition(view);
+            matrix.ScaleAt(factor, factor, point.X - view.ActualWidth / 2, point.Y - view.ActualHeight / 2);
+            Apply(matrix);
+            e.Handled = true;
+        };
+        view.MouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true;
+            if (e.ClickCount == 2) { OpenImage(id); return; }
+            last = e.GetPosition(view);
+            if (view.CaptureMouse()) view.Cursor = Cursors.SizeAll;
+        };
+        view.MouseMove += (_, e) =>
+        {
+            if (!view.IsMouseCaptured) return;
+            if (e.LeftButton != MouseButtonState.Pressed) { view.ReleaseMouseCapture(); return; }
+            var point = e.GetPosition(view);
+            var matrix = transform.Matrix;
+            matrix.Translate(point.X - last.X, point.Y - last.Y);
+            Apply(matrix);
+            last = point;
+            e.Handled = true;
+        };
+        view.MouseLeftButtonUp += (_, e) =>
+        {
+            if (!view.IsMouseCaptured) return;
+            view.ReleaseMouseCapture();
+            e.Handled = true;
+        };
+        view.LostMouseCapture += (_, _) => view.Cursor = Cursors.Hand;
     }
 
     internal bool CloseImagePreview()
     {
         if (_previewImage == null) return false;
+        var view = (Grid)_previewImage.Parent;
+        if (view.IsMouseCaptured) view.ReleaseMouseCapture();
         _previewImage.Source = null;
-        Children.Remove((Grid)_previewImage.Parent);
+        Children.Remove(view);
         _previewImage = null;
         return true;
     }

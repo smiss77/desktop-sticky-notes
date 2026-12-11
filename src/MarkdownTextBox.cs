@@ -78,6 +78,7 @@ public sealed partial class MarkdownTextBox : TextEditor
     public bool IsImageContextMenuOpen { get; private set; }
 
     internal Func<ContextMenu>? ImageContextMenuFactory { get; set; }
+    internal Action<string>? OpenImageRequested { get; set; }
     internal Action<TextAnchor, string>? EditImageRequested { get; set; }
 
     public MarkdownTextBox()
@@ -2551,6 +2552,10 @@ public sealed partial class MarkdownTextBox : TextEditor
             IsImageContextMenuOpen = false;
             ImageContextMenuClosed?.Invoke();
         };
+
+        var open = new MenuItem { Header = Strings.Get("MenuOpenImageFile") };
+        open.Click += (_, _) => OpenImageRequested?.Invoke(imageId);
+        menu.Items.Add(open);
 
         var copy = new MenuItem
         {

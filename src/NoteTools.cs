@@ -163,6 +163,7 @@ internal sealed partial class NoteTools : Grid
             }
             catch (ExternalException) { return false; }
         };
+        editor.OpenImageRequested = OpenImage;
         editor.EditImageRequested = (anchor, id) => SelectTool("Draw", anchor, id);
         editor.ImageRemoved = () => CloseImagePreview();
         IsVisibleChanged += (_, _) => { if (!IsVisible) { CloseImagePreview(); ClosePanel(); } };

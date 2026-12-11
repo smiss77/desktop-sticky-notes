@@ -172,6 +172,9 @@
   <data name="MenuInsertImage" xml:space="preserve">
     <value>插入图片</value>
   </data>
+  <data name="MenuOpenImageFile" xml:space="preserve">
+    <value>打开图片文件</value>
+  </data>
   <data name="MenuCopyImage" xml:space="preserve">
     <value>复制图片</value>
   </data>

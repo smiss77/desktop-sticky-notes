@@ -163,6 +163,9 @@ Error: {0}</value>
   <data name="MenuInsertImage" xml:space="preserve">
     <value>Insert image</value>
   </data>
+  <data name="MenuOpenImageFile" xml:space="preserve">
+    <value>Open image file</value>
+  </data>
   <data name="MenuCopyImage" xml:space="preserve">
     <value>Copy image</value>
   </data>

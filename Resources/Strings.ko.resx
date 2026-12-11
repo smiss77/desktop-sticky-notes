@@ -163,6 +163,9 @@ PaperTodo를 수동으로 다시 여세요. 문제가 반복되면 PC를 다시 
   <data name="MenuInsertImage" xml:space="preserve">
     <value>이미지 삽입</value>
   </data>
+  <data name="MenuOpenImageFile" xml:space="preserve">
+    <value>이미지 파일 열기</value>
+  </data>
   <data name="MenuCopyImage" xml:space="preserve">
     <value>이미지 복사</value>
   </data>
