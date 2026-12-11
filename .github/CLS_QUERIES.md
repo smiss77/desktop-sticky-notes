@@ -1,6 +1,6 @@
 # CLS telemetry queries
 
-PaperTodo telemetry ingestion is append-only. A network retry can therefore leave more than one raw CLS row with the same deterministic `report_id`. The first-day provisional row and that day's later completed row deliberately use the same `report_id` as well.
+DesktopStickyNotes telemetry ingestion is append-only. A network retry can therefore leave more than one raw CLS row with the same deterministic `report_id`. The first-day provisional row and that day's later completed row deliberately use the same `report_id` as well.
 
 Do not aggregate raw rows directly. Deduplicate by `report_id` first, keeping values from the row with the greatest `received_at_ms` via `max_by(value, received_at_ms)`, then aggregate the deduplicated result.
 

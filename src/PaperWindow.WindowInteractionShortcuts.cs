@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class PaperWindow
 {

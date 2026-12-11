@@ -1,10 +1,10 @@
 using System.Resources;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public static class Strings
 {
-    private static readonly ResourceManager Manager = new("PaperTodo.Resources.Strings", typeof(Strings).Assembly);
+    private static readonly ResourceManager Manager = new("DesktopStickyNotes.Resources.Strings", typeof(Strings).Assembly);
 
     public static string Get(string key)
     {

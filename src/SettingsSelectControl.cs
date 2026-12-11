@@ -7,17 +7,17 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
-/// PaperTodo-owned ComboBox chrome for settings. The popup, selection rows and hover state
+/// DesktopStickyNotes-owned ComboBox chrome for settings. The popup, selection rows and hover state
 /// follow the active app theme instead of falling back to the system ComboBox theme.
 /// </summary>
 internal static class SettingsSelectControl
 {
 
     /// <summary>
-    /// Reuse the same host-owned dropdown chrome for PaperTodo's own settings surfaces.
+    /// Reuse the same host-owned dropdown chrome for DesktopStickyNotes's own settings surfaces.
     /// </summary>
     public static void ApplyAppTheme(
         ComboBox comboBox,

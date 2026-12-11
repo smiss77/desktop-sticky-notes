@@ -1,7 +1,7 @@
 using System.IO;
 using System.Threading;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal enum DurableAtomicWriteStage
 {

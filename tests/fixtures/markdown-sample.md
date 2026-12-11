@@ -1,11 +1,11 @@
 # Markdown Skin Demo
-This note covers the Markdown styles currently handled by PaperTodo's AvalonEdit skin.
+This note covers the Markdown styles currently handled by DesktopStickyNotes's AvalonEdit skin.
 
 **Bold text** and __alternate bold__.
 *Italic text* and _alternate italic_.
 ~~Strikethrough text~~.
 `inline code` keeps a code background.
-A link label is highlighted: [PaperTodo](https://github.com/testsnow0722/todoc).
+A link label is highlighted: [DesktopStickyNotes](https://github.com/testsnow0722/todoc).
 ---
 ### Lists and tasks
 - Bullet item with **bold** text.

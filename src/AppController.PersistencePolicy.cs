@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class AppController
 {

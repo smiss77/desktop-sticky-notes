@@ -2,7 +2,7 @@ using System.Text;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public readonly record struct MarkdownImageReference(
     string ImageId,

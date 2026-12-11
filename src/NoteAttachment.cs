@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed record NoteAttachment(string Id, string Name, long Bytes)
 {

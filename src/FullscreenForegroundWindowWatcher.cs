@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// Signals when the foreground window changes, its top-level bounds change, or the foreground

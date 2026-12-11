@@ -13,12 +13,10 @@ using Hardcodet.Wpf.TaskbarNotification;
 using Microsoft.Win32;
 using Application = System.Windows.Application;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class AppController
 {
-    private const string AuthorName = "Designed by trigger";
-    private const string AuthorGithubUrl = "https://github.com/snownico0722";
 
     private void SetTheme(string theme)
     {
@@ -1055,10 +1053,6 @@ public sealed partial class AppController
 
         leftColumn.Children.Add(WrapWithHint(SettingsFieldLabel(Strings.Get("TrayMarkdownRenderMode"), topMargin: 8), "TipMarkdownRender"));
         leftColumn.Children.Add(CreateMarkdownRenderSegmentSelector());
-        if (advanced)
-        {
-            leftColumn.Children.Add(CreateAnonymousUsageStatisticsSettingsRow());
-        }
 
         leftColumn.Children.Add(SettingsSectionLabel(Strings.Get("SettingsTopBarButtons")));
         leftColumn.Children.Add(WrapWithHint(SettingsToggle(Strings.Get("SettingsShowTopBarNewTodoButton"), State.ShowTopBarNewTodoButton, ToggleTopBarNewTodoButton), "TipNewTodoButton"));
@@ -1209,7 +1203,7 @@ public sealed partial class AppController
             Strings.Get("SettingsCustomFontEnhancedBold"),
             State.CustomFontEnhancedBold,
             ToggleCustomFontEnhancedBold);
-        // Only meaningful with papertodo + papertodo_bold (or PaperTodo_Bold) beside the exe.
+        // Only meaningful with desktopstickynotes + desktopstickynotes_bold (or DesktopStickyNotes_Bold) beside the exe.
         // Keep an already-enabled setting clickable when a file disappears so the user can turn
         // it off; AppTypography itself refuses to mix a system regular face with a custom bold one.
         customBoldToggle.IsEnabled =
@@ -1659,7 +1653,7 @@ public sealed partial class AppController
     {
         var signatureText = new TextBlock
         {
-            Text = AuthorName,
+            Text = AppDisplayName,
             Foreground = TrayWeakTextBrush,
             FontSize = AppTypography.Scale(11),
             FontWeight = FontWeights.Medium,
@@ -1680,7 +1674,7 @@ public sealed partial class AppController
                 0),
             Padding = new Thickness(6, 2, 0, 2),
             Child = signatureText,
-            ToolTip = AuthorGithubUrl
+            ToolTip = ProjectUrl
         };
         ToolTipService.SetInitialShowDelay(signature, 300);
         ToolTipService.SetShowDuration(signature, 12000);
@@ -1688,20 +1682,20 @@ public sealed partial class AppController
         signature.MouseLeave += (_, _) => signatureText.Foreground = TrayWeakTextBrush;
         signature.MouseLeftButtonUp += (_, e) =>
         {
-            OpenAuthorGithub();
+            OpenProjectPage();
             e.Handled = true;
         };
 
         return signature;
     }
 
-    private static void OpenAuthorGithub()
+    private static void OpenProjectPage()
     {
         try
         {
             Process.Start(new ProcessStartInfo
             {
-                FileName = AuthorGithubUrl,
+                FileName = ProjectUrl,
                 UseShellExecute = true
             });
         }

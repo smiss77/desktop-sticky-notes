@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static class StateJsonReadPolicy
 {

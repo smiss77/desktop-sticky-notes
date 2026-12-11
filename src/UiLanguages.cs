@@ -2,7 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text.Json;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public static class UiLanguages
 {
@@ -12,7 +12,7 @@ public static class UiLanguages
     public const string Japanese = "ja-JP";
     public const string Korean = "ko-KR";
 
-#if PAPERTODO_DEFAULT_ENGLISH
+#if DESKTOP_STICKY_NOTES_DEFAULT_ENGLISH
     public const string Default = English;
 #else
     public const string Default = System;

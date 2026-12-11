@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Windows;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public enum EdgeCapsuleEdge
 {

@@ -1,4 +1,4 @@
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// Immutable queue placement supplied by the queue coordinator. A presenter never infers its

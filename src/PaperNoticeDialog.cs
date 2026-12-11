@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static class PaperNoticeDialog
 {

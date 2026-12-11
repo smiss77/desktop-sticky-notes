@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Windows.Threading;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// One animation-frame scheduler per UI dispatcher. Presenters still own their transitions and

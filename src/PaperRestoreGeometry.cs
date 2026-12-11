@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 // Restore position is always physical. WPF layout sizes use the destination monitor's DPI.
 internal readonly record struct PaperRestoreGeometry(

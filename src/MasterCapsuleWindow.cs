@@ -13,7 +13,7 @@ using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using Orientation = System.Windows.Controls.Orientation;
 using VerticalAlignment = System.Windows.VerticalAlignment;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 // Standalone "collapse-all" master capsule. It is permanently pinned at deep-capsule
 // slot 0 (real capsules shift down to slot 1..N). Clicking it toggles whether the

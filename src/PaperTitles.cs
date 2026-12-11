@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public static class PaperTitles
 {

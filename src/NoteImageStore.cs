@@ -6,7 +6,7 @@ using System.Text;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed class NoteImageStore : IDisposable
 {

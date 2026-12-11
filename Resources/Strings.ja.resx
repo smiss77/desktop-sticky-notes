@@ -15,6 +15,14 @@
   <data name="AppName" xml:space="preserve">
     <value>デスクトップ付箋</value>
   </data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>更新を確認</value></data>
+  <data name="CheckingForUpdates" xml:space="preserve"><value>更新を確認中…</value></data>
+  <data name="UpdateCurrent" xml:space="preserve"><value>v{0} は最新バージョンです。</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>v{1} を利用できます。現在は v{0} です。GitHub のリリースを開きますか？</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>更新を確認できませんでした。接続を確認してもう一度お試しください。</value></data>
+  <data name="MenuUnderline" xml:space="preserve"><value>下線</value></data>
+  <data name="StickyFontSize" xml:space="preserve"><value>文字サイズ</value></data>
+  <data name="StickyDefaultFontSize" xml:space="preserve"><value>既定のサイズ</value></data>
   <data name="AppStartupFailureMessage" xml:space="preserve">
     <value>起動に失敗しました: データファイルを読み込めません。ファイルが使用中、または破損している可能性があります。&#x0A;既存データの上書きを避けるため、アプリは起動を停止しました。&#x0A;&#x0A;エラー: {0}</value>
   </data>
@@ -22,21 +30,21 @@
     <value>3.1</value>
   </data>
   <data name="AppStartupFailureTitle" xml:space="preserve">
-    <value>PaperTodo - 起動失敗</value>
+    <value>デスクトップ付箋 - 起動失敗</value>
   </data>
   <data name="AppUnhandledExceptionMessage" xml:space="preserve">
-    <value>未処理のエラーが発生しました。クラッシュログを PaperTodo.crash.log に書き込みました。&#x0A;&#x0A;アプリを再起動してください。直近の変更は自動保存と data.backup.json に依存します。&#x0A;&#x0A;エラー: {0}</value>
+    <value>未処理のエラーが発生しました。クラッシュログを DesktopStickyNotes.crash.log に書き込みました。&#x0A;&#x0A;アプリを再起動してください。直近の変更は自動保存と data.backup.json に依存します。&#x0A;&#x0A;エラー: {0}</value>
   </data>
   <data name="AppUnhandledExceptionTitle" xml:space="preserve">
-    <value>PaperTodo - 異常終了</value>
+    <value>デスクトップ付箋 - 異常終了</value>
   </data>
   <data name="AppDesktopRuntimeLoadFailureTitle" xml:space="preserve">
-    <value>PaperTodo - .NET 実行環境コンポーネントの読み込み失敗</value>
+    <value>デスクトップ付箋 - .NET 実行環境コンポーネントの読み込み失敗</value>
   </data>
   <data name="AppDesktopRuntimeLoadFailureMessage" xml:space="preserve">
-    <value>.NET 実行環境コンポーネントを読み込めなかったため、アプリを完全に終了します。クラッシュログを PaperTodo.crash.log に書き込みました。
+    <value>.NET 実行環境コンポーネントを読み込めなかったため、アプリを完全に終了します。クラッシュログを DesktopStickyNotes.crash.log に書き込みました。
 
-PaperTodo を手動でもう一度開いてください。問題が繰り返される場合は、PC を再起動するか、.NET Desktop Runtime を修復 / 再インストールしてください。
+デスクトップ付箋 を手動でもう一度開いてください。問題が繰り返される場合は、PC を再起動するか、.NET Desktop Runtime を修復 / 再インストールしてください。
 
 エラー: {0}</value>
   </data>
@@ -344,7 +352,7 @@ PaperTodo を手動でもう一度開いてください。問題が繰り返さ�
     <value>今回は無視</value>
   </data>
   <data name="ExitSaveFailureMessage" xml:space="preserve">
-    <value>PaperTodo は保存に失敗したため終了します。未保存の変更は失われる可能性があります。</value>
+    <value>デスクトップ付箋 は保存に失敗したため終了します。未保存の変更は失われる可能性があります。</value>
   </data>
   <data name="SaveFailureMessage" xml:space="preserve">
     <value>データの保存に失敗しました:&#x0A;{0}&#x0A;ディスク容量または権限を確認してください。</value>
@@ -422,7 +430,7 @@ PaperTodo を手動でもう一度開いてください。問題が繰り返さ�
     <value>{0} エディターで開く</value>
   </data>
   <data name="ToolTipResetTextZoom" xml:space="preserve">
-    <value>クリックして 100% に戻す</value>
+    <value>クリックして 200% に戻す</value>
   </data>
   <data name="ToolTipNewNotePaper" xml:space="preserve">
     <value>メモ紙を新規作成</value>
@@ -566,7 +574,7 @@ PaperTodo を手動でもう一度開いてください。問題が繰り返さ�
   <data name="TipUiFont" xml:space="preserve">
     <value>言語既定では、UI とノート本文にそれぞれ適したシステムフォントを使います。
 YaHei または DengXian を選ぶと、UI・トレイ・カプセル・ToDo・ノートをそのフォントに統一します。
-アプリフォルダーに papertodo.ttf / .otf がある場合はそれを優先します。</value>
+アプリフォルダーに desktopstickynotes.ttf / .otf がある場合はそれを優先します。</value>
   </data>
   <data name="TipTextRenderingProfile" xml:space="preserve">
     <value>標準：Windows/WPF 既定経路。互換性重視。
@@ -578,7 +586,7 @@ YaHei または DengXian を選ぶと、UI・トレイ・カプセル・ToDo・�
   </data>
   <data name="TipCustomFontEnhancedBold" xml:space="preserve">
     <value>「太字」にした文字は、アプリフォルダーの太字ファイルを使います。
-papertodo と PaperTodo_Bold（.ttf/.otf）の両方を置いてください。</value>
+desktopstickynotes と DesktopStickyNotes_Bold（.ttf/.otf）の両方を置いてください。</value>
   </data>
   <data name="TipMarkdownRender" xml:space="preserve">
     <value>基本：Markdown の軽いハイライト。
@@ -643,7 +651,7 @@ papertodo と PaperTodo_Bold（.ttf/.otf）の両方を置いてください。<
     <value>紙片タイトルとカプセルに表示する最大文字数。</value>
   </data>
   <data name="TipStartup" xml:space="preserve">
-    <value>Windows 起動時に PaperTodo を自動起動します。</value>
+    <value>Windows 起動時に デスクトップ付箋 を自動起動します。</value>
   </data>
   <data name="SettingsEnableToolTips" xml:space="preserve">
     <value>ホバー時のヒントを表示</value>
@@ -940,7 +948,7 @@ papertodo と PaperTodo_Bold（.ttf/.otf）の両方を置いてください。<
     <value>表示言語</value>
   </data>
   <data name="TipSettingsUiLanguage" xml:space="preserve">
-    <value>PaperTodo の表示言語を選択します。保存後、再起動すると反映されます。明示的な起動言語指定が優先されます。</value>
+    <value>デスクトップ付箋 の表示言語を選択します。保存後、再起動すると反映されます。明示的な起動言語指定が優先されます。</value>
   </data>
   <data name="UiLanguageSystem" xml:space="preserve">
     <value>システムに従う</value>

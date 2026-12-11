@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static class FullscreenForegroundWindowDetector
 {

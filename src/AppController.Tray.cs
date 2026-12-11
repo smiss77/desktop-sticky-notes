@@ -15,7 +15,7 @@ using System.Windows.Threading;
 using Hardcodet.Wpf.TaskbarNotification;
 using Application = System.Windows.Application;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class AppController
 {
@@ -60,7 +60,8 @@ public sealed partial class AppController
 
     private ImageSource LoadTrayIconSource()
     {
-        var iconPath = Path.Combine(AppContext.BaseDirectory, "PaperTodo.ico");
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "DesktopStickyNotes.ico");
+        if (!File.Exists(iconPath)) iconPath = Path.Combine(AppContext.BaseDirectory, "PaperTodo.ico");
         try
         {
             if (File.Exists(iconPath))
@@ -83,7 +84,7 @@ public sealed partial class AppController
         {
             var resourceName = typeof(AppController).Assembly
                 .GetManifestResourceNames()
-                .FirstOrDefault(name => name.EndsWith(".PaperTodo.ico", StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefault(name => name.EndsWith(".DesktopStickyNotes.ico", StringComparison.OrdinalIgnoreCase));
 
             if (!string.IsNullOrWhiteSpace(resourceName))
             {
@@ -494,6 +495,9 @@ public sealed partial class AppController
         }
 
         menu.Items.Add(TraySeparator());
+        var updates = TrayItem(menu, Strings.Get(_checkingUpdate ? "CheckingForUpdates" : "CheckForUpdates"), () => _ = CheckForUpdateAsync());
+        updates.IsEnabled = !_checkingUpdate;
+        menu.Items.Add(updates);
         menu.Items.Add(TrayItem(
             menu,
             Strings.Get("TrayExit"),
@@ -1217,18 +1221,10 @@ public sealed partial class AppController
         return item;
     }
 
-    private static string AppDisplayName
-    {
-        get
-        {
-            var version = typeof(AppController).Assembly
-                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
-                .InformationalVersion
-                .Split('+')[0];
-            var name = Strings.Get("AppName");
-            return string.IsNullOrWhiteSpace(version) ? name : $"{name} v{version}";
-        }
-    }
+    private static readonly string ProductVersion = typeof(AppController).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
+        ?? typeof(AppController).Assembly.GetName().Version!.ToString(3);
+    private static string AppDisplayName => $"{Strings.Get("AppName")} v{ProductVersion}";
 
     private static Separator TraySeparator()
     {

@@ -2,7 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class AppController
 {

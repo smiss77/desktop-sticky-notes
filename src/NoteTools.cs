@@ -10,7 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal sealed partial class NoteTools : Grid
 {
@@ -26,6 +26,9 @@ internal sealed partial class NoteTools : Grid
     private readonly UniformGrid _toolBar = new() { Rows = 1 };
     private readonly Style _buttonStyle = PaperWindow.BuildIconButtonStyle();
     private readonly Button _zoomOut, _zoomReset, _zoomIn;
+    private readonly WrapPanel _formatBar = new() { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(5, 2, 7, 2) };
+    internal bool FormatMenuOpen { get; private set; }
+    internal bool IsFormatControl(DependencyObject element) => element is Visual && _formatBar.IsAncestorOf(element);
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _setup;
     private string? _open;
@@ -43,24 +46,68 @@ internal sealed partial class NoteTools : Grid
         RowDefinitions.Add(new() { Height = GridLength.Auto });
         RowDefinitions.Add(new() { Height = GridLength.Auto });
 
-        var zoomButtons = new StackPanel { Orientation = Orientation.Horizontal };
-        Button ZoomButton(string text, string title, Action action)
+        WrapPanel ToolGroup()
+        {
+            var group = new WrapPanel();
+            var frame = new Border { Child = group, CornerRadius = new CornerRadius(5), Padding = new Thickness(2, 1, 2, 1), Margin = new Thickness(2, 1, 0, 1), BorderThickness = new Thickness(1) };
+            frame.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
+            _formatBar.Children.Add(frame);
+            return group;
+        }
+        Button ToolButton(Panel group, string text, string title, Action? action = null)
         {
             var button = ActionButton(title, action);
             button.Content = text;
-            button.MinHeight = 21;
-            button.MinWidth = 22;
-            button.Padding = new Thickness(4, 0, 4, 0);
-            zoomButtons.Children.Add(button);
+            button.MinHeight = 23;
+            button.MinWidth = 24;
+            button.Padding = new Thickness(3, 0, 3, 0);
+            group.Children.Add(button);
             return button;
         }
-        _zoomOut = ZoomButton("−", T("ZoomOut"), () => app.SetPaperTextZoom(paper, paper.TextZoom - PaperLayoutDefaults.NoteTextZoomStep));
-        _zoomReset = ZoomButton("", Strings.Get("ToolTipResetTextZoom"), () => app.SetPaperTextZoom(paper, 1.0));
+        var zoom = ToolGroup();
+        _zoomOut = ToolButton(zoom, "−", T("ZoomOut"), () => app.SetPaperTextZoom(paper, paper.TextZoom - PaperLayoutDefaults.NoteTextZoomStep));
+        _zoomReset = ToolButton(zoom, "", Strings.Get("ToolTipResetTextZoom"), () => app.SetPaperTextZoom(paper, PaperLayoutDefaults.DefaultNoteTextZoom));
         _zoomReset.MinWidth = 42;
-        _zoomIn = ZoomButton("+", T("ZoomIn"), () => app.SetPaperTextZoom(paper, paper.TextZoom + PaperLayoutDefaults.NoteTextZoomStep));
-        var zoomFrame = new Border { Child = zoomButtons, CornerRadius = new CornerRadius(5), BorderThickness = new Thickness(1) };
-        zoomFrame.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
-        Children.Add(new Viewbox { Child = zoomFrame, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(4, 2, 8, 0) });
+        _zoomIn = ToolButton(zoom, "+", T("ZoomIn"), () => app.SetPaperTextZoom(paper, paper.TextZoom + PaperLayoutDefaults.NoteTextZoomStep));
+        var format = ToolGroup();
+        void Apply(Action change) { _edit(); editor.Focus(); change(); }
+        var bold = ToolButton(format, "B", Strings.Get("MenuBold"), () => Apply(editor.ToggleBold));
+        bold.FontWeight = FontWeights.Bold;
+        var italic = ToolButton(format, "I", Strings.Get("MenuItalic"), () => Apply(editor.ToggleItalic));
+        italic.FontStyle = FontStyles.Italic;
+        var underline = ToolButton(format, "U", Strings.Get("MenuUnderline"), () => Apply(editor.ToggleUnderline));
+        underline.Content = new TextBlock { Text = "U", TextDecorations = TextDecorations.Underline };
+        var size = ToolButton(format, "", T("FontSize"));
+        size.MinWidth = 43;
+        size.Click += (_, _) =>
+        {
+            var menu = new ContextMenu { PlacementTarget = size, Placement = PlacementMode.Bottom };
+            foreach (var value in new[] { 0, 10, 12, 14, 16, 18, 20, 24, 32, 48, 64, 96 })
+            {
+                var item = new MenuItem { Header = value == 0 ? T("DefaultFontSize") : value.ToString(), IsCheckable = true, IsChecked = value == editor.CurrentFormat.Size };
+                item.Click += (_, _) => Apply(() => editor.ChangeFormat(s => s with { Size = value }));
+                menu.Items.Add(item);
+            }
+            FormatMenuOpen = true;
+            menu.Closed += (_, _) => FormatMenuOpen = false;
+            menu.IsOpen = true;
+        };
+        void Indicate(Button button, bool selected)
+        {
+            if (selected) button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
+            else button.ClearValue(Control.BackgroundProperty);
+        }
+        void RefreshFormat()
+        {
+            var style = editor.CurrentFormat;
+            Indicate(bold, style.Bold); Indicate(italic, style.Italic); Indicate(underline, style.Underline);
+            size.Content = $"{(style.Size > 0 ? style.Size : Math.Round(NoteTypography.FontSize / AppTypography.ScaleFactor))} ▾";
+        }
+        editor.TextArea.SelectionChanged += (_, _) => RefreshFormat();
+        editor.TextArea.Caret.PositionChanged += (_, _) => RefreshFormat();
+        editor.FormatChanged += RefreshFormat;
+        RefreshFormat();
+        Children.Add(_formatBar);
         UpdateTextZoom(paper.TextZoom);
 
         SetRow(content, 1);

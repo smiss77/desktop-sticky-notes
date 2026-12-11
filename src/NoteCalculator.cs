@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static class NoteCalculator
 {

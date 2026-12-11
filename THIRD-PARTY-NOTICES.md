@@ -2,7 +2,7 @@
 
 ## OpenLDAP Lightning Memory-Mapped Database (LMDB)
 
-PaperTodo includes LMDB source code from
+DesktopStickyNotes includes LMDB source code from
 [`LMDB/lmdb`](https://github.com/LMDB/lmdb), pinned to commit
 `0c8b94738866b1ba7ffac27287fd6cab83f2ade4`.
 
@@ -13,7 +13,7 @@ notices are included in `native/lmdb/upstream/LICENSE` and
 
 ## AvalonEdit
 
-PaperTodo uses AvalonEdit for text editing and Markdown highlighting.
+DesktopStickyNotes uses AvalonEdit for text editing and Markdown highlighting.
 AvalonEdit is distributed under the MIT License:
 
 ```
@@ -42,7 +42,7 @@ SOFTWARE.
 
 ## Hardcodet.NotifyIcon.Wpf
 
-PaperTodo uses Hardcodet.NotifyIcon.Wpf for taskbar tray icon and context menus.
+DesktopStickyNotes uses Hardcodet.NotifyIcon.Wpf for taskbar tray icon and context menus.
 Hardcodet.NotifyIcon.Wpf is distributed under the MIT License:
 
 ```

@@ -32,7 +32,7 @@ using VerticalAlignment = System.Windows.VerticalAlignment;
 using WpfMenuItem = System.Windows.Controls.MenuItem;
 using WpfPath = System.Windows.Shapes.Path;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class PaperWindow : Window
 {
@@ -77,7 +77,7 @@ public sealed partial class PaperWindow : Window
     private Border? _appendArea;
     private Border? _linkedNoteDropRow;
     private bool _closeForReal;
-    // Tracks only the hidden owner that PaperTodo applies for window-switcher hiding.
+    // Tracks only the hidden owner that DesktopStickyNotes applies for window-switcher hiding.
     private bool _windowSwitcherHiddenOwnerApplied;
     private IntPtr _windowSwitcherHiddenOwner;
     private string? _pendingFocusItemId;

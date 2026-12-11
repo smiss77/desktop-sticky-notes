@@ -7,11 +7,11 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$projectFile = Join-Path $repoRoot "PaperTodo.csproj"
+$projectFile = Join-Path $repoRoot "DesktopStickyNotes.csproj"
 $notifyIconProject = Join-Path $repoRoot "vendor\wpf-notifyicon\src\NotifyIconWpf\NotifyIconWpf.csproj"
 
 if (-not (Test-Path $projectFile)) {
-    throw "PaperTodo.csproj was not found next to build-win7.ps1."
+    throw "DesktopStickyNotes.csproj was not found next to build-win7.ps1."
 }
 
 if (-not (Test-Path $notifyIconProject)) {
@@ -21,17 +21,17 @@ if (-not (Test-Path $notifyIconProject)) {
 $project = [xml][IO.File]::ReadAllText($projectFile)
 $versionNodes = $project.SelectNodes('/Project/PropertyGroup/Version')
 if ($versionNodes.Count -ne 1) {
-    throw "PaperTodo.csproj must define exactly one <Version> element (found $($versionNodes.Count))."
+    throw "DesktopStickyNotes.csproj must define exactly one <Version> element (found $($versionNodes.Count))."
 }
 
 $baseVersion = ([string]$versionNodes[0].InnerText).Trim()
 if ([string]::IsNullOrWhiteSpace($baseVersion) -or $baseVersion -match '\s') {
-    throw "PaperTodo.csproj <Version> is missing or contains whitespace: '$baseVersion'."
+    throw "DesktopStickyNotes.csproj <Version> is missing or contains whitespace: '$baseVersion'."
 }
 
 $legacyVersion = "$baseVersion-win7BestEffort"
-$stage = Join-Path ([IO.Path]::GetTempPath()) ("PaperTodo-win7-" + [Guid]::NewGuid().ToString("N"))
-$publishDir = Join-Path $repoRoot "输出\PaperTodo-v$legacyVersion"
+$stage = Join-Path ([IO.Path]::GetTempPath()) ("DesktopStickyNotes-win7-" + [Guid]::NewGuid().ToString("N"))
+$publishDir = Join-Path $repoRoot "输出\DesktopStickyNotes-v$legacyVersion"
 $utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
 
 function Copy-SourceTree {
@@ -155,15 +155,15 @@ try {
     $selfContainedValue = if ($SelfContained) { "true" } else { "false" }
     $compressionValue = if ($SelfContained) { "true" } else { "false" }
     $packageKind = if ($SelfContained) { "self-contained" } else { "no-runtime" }
-    $releaseExeName = "PaperTodo-v$legacyVersion-$Runtime-$packageKind.exe"
+    $releaseExeName = "DesktopStickyNotes-v$legacyVersion-$Runtime-$packageKind.exe"
 
     $arguments = @(
         "publish",
-        (Join-Path $stage "PaperTodo.csproj"),
+        (Join-Path $stage "DesktopStickyNotes.csproj"),
         "-c", $Configuration,
         "-r", $Runtime,
         "--self-contained", $selfContainedValue,
-        "-p:PaperTodoWin7BestEffort=true",
+        "-p:DesktopStickyNotesWin7BestEffort=true",
         "-p:Version=$legacyVersion",
         "-p:InformationalVersion=$legacyVersion",
         "-p:CETCompat=false",
@@ -181,15 +181,15 @@ try {
         "-o", $publishDir
     )
 
-    Write-Host "[Win7] publishing PaperTodo v$legacyVersion..."
+    Write-Host "[Win7] publishing DesktopStickyNotes v$legacyVersion..."
     & dotnet @arguments
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet publish failed with exit code $LASTEXITCODE"
     }
 
-    $defaultExe = Join-Path $publishDir "PaperTodo.exe"
+    $defaultExe = Join-Path $publishDir "DesktopStickyNotes.exe"
     if (-not (Test-Path -LiteralPath $defaultExe -PathType Leaf)) {
-        throw "Win7 single-file publish did not produce PaperTodo.exe."
+        throw "Win7 single-file publish did not produce DesktopStickyNotes.exe."
     }
 
     $releaseExe = Join-Path $publishDir $releaseExeName

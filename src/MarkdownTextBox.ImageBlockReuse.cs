@@ -7,7 +7,7 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class MarkdownTextBox
 {
@@ -211,7 +211,7 @@ public sealed partial class MarkdownTextBox
 
         cached.Host.Width = size.Width;
         cached.Host.Height = size.Height;
-        TextBlock.SetBaselineOffset(cached.Host, size.Height - TextArea.TextView.DefaultLineHeight + TextArea.TextView.DefaultBaseline);
+        TextBlock.SetBaselineOffset(cached.Host, Math.Max(0, size.Height - TextArea.TextView.DefaultLineHeight + TextArea.TextView.DefaultBaseline));
 
         if (!ReferenceEquals(cached.Image.Source, bitmap))
         {

@@ -3,7 +3,7 @@ using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class MarkdownTextBox
 {

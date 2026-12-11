@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using Point = System.Windows.Point;
 using ContextMenu = System.Windows.Controls.ContextMenu;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class PaperWindow
 {

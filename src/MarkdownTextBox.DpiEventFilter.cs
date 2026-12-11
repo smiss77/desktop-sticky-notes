@@ -1,7 +1,7 @@
 using System;
 using System.Windows;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class MarkdownTextBox
 {

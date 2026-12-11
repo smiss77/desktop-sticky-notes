@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json;
-using PaperTodo;
+using DesktopStickyNotes;
 
 var checks = new (string Name, Action Run)[]
 {
@@ -270,7 +270,7 @@ internal sealed class TempDirectory : IDisposable
     {
         Path = System.IO.Path.Combine(
             System.IO.Path.GetTempPath(),
-            "PaperTodo.PersistenceChecks.3x",
+            "DesktopStickyNotes.PersistenceChecks.3x",
             Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path);
     }

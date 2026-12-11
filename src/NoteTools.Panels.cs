@@ -9,7 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ICSharpCode.AvalonEdit.Document;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal sealed partial class NoteTools
 {

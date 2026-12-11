@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 // WPF exposes both physical PointToScreen pixels and app-wide/system-DPI coordinates as a bare
 // Point. These wrappers make crossing the Win32/work-area boundary explicit and prevent mixed-DPI

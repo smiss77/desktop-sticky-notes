@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal sealed class LmdbImageDatabase : IDisposable
 {
@@ -53,7 +53,7 @@ internal sealed class LmdbImageDatabase : IDisposable
                 LmdbNative.mdb_env_open(
                     rawEnvironment,
                     path,
-                    // PaperTodo is single-instance and NoteImageStore serializes every call.
+                    // DesktopStickyNotes is single-instance and NoteImageStore serializes every call.
                     // NOLOCK avoids LMDB's second, persistent lock file.
                     LmdbNative.NoSubdirectory | LmdbNative.NoLock,
                     FileMode),

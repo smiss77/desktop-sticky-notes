@@ -1,4 +1,4 @@
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static class EdgeCapsuleReducer
 {

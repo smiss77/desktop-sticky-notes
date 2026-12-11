@@ -3,7 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public static class ClipboardHelper
 {

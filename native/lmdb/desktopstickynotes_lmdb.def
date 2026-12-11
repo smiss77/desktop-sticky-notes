@@ -1,4 +1,4 @@
-LIBRARY papertodo_lmdb
+LIBRARY desktopstickynotes_lmdb
 
 EXPORTS
     mdb_cursor_close

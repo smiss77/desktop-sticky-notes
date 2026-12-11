@@ -1,4 +1,4 @@
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// Stable 3.3 todo identity and quick-launch rules. A todo carrying a paper/path link is real

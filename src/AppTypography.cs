@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public static class AppTypography
 {
@@ -89,7 +89,7 @@ public static class AppTypography
 
     /// <summary>
     /// Family for UI chrome or body text. content=true: notes / todos; content=false: titles, capsules, settings chrome.
-    /// When enhanced bold is active, bold runs use papertodo_bold.
+    /// When enhanced bold is active, bold runs use desktopstickynotes_bold.
     /// </summary>
     public static FontFamily FontFamilyFor(bool content, bool bold)
     {
@@ -242,22 +242,26 @@ public static class AppTypography
 
     private static IEnumerable<string> CustomRegularFontCandidates()
     {
+        yield return Path.Combine(AppContext.BaseDirectory, "desktopstickynotes.ttf");
+        yield return Path.Combine(AppContext.BaseDirectory, "desktopstickynotes.otf");
         yield return Path.Combine(AppContext.BaseDirectory, "papertodo.ttf");
         yield return Path.Combine(AppContext.BaseDirectory, "papertodo.otf");
     }
 
     /// <summary>
-    /// Same folder as the app: papertodo_bold / PaperTodo_Bold (+ ttf/otf).
+    /// Same folder as the app: desktopstickynotes_bold / DesktopStickyNotes_Bold (+ ttf/otf).
     /// </summary>
     private static IEnumerable<string> CustomBoldFontCandidates()
     {
         var dir = AppContext.BaseDirectory;
         foreach (var name in new[]
                  {
+                     "desktopstickynotes_bold",
+                     "desktopstickynotes-bold",
+                     "DesktopStickyNotes_Bold",
+                     "DesktopStickyNotes-Bold",
                      "papertodo_bold",
-                     "papertodo-bold",
-                     "PaperTodo_Bold",
-                     "PaperTodo-Bold"
+                     "papertodo-bold"
                  })
         {
             yield return Path.Combine(dir, name + ".ttf");

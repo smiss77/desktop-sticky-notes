@@ -8,7 +8,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using System.Windows.Interop;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal sealed record EdgeCapsuleHostOptions(
     double WindowChromeMargin,

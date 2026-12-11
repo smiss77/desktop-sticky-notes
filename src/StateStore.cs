@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed class StateStore
 {
@@ -57,7 +57,7 @@ public sealed class StateStore
                 ShowTopBarNewTodoButton = false, ShowTopBarExternalOpenButton = false,
                 HidePapersFromWindowSwitcher = false, HidePapersFromTaskbar = false,
                 EnableTodoNoteLinks = false, UseDeepCapsuleMode = false,
-                ImageReferenceTextMode = ImageReferenceTextModes.Hidden, TelemetryEnabled = false
+                ImageReferenceTextMode = ImageReferenceTextModes.Hidden
             };
         }
 
@@ -451,7 +451,7 @@ public sealed class StateStore
             paper.Y = NormalizeCoordinate(paper.Y, 120);
             if (!IsFinite(paper.TextZoom))
             {
-                paper.TextZoom = 1.0;
+                paper.TextZoom = PaperLayoutDefaults.DefaultNoteTextZoom;
             }
 
             var defaultWidth = paper.Type == PaperTypes.Note
@@ -652,7 +652,7 @@ public sealed class StateStore
             paper.Y = NormalizeCoordinate(paper.Y, 120);
             if (double.IsNaN(paper.TextZoom) || double.IsInfinity(paper.TextZoom) || paper.TextZoom <= 0)
             {
-                paper.TextZoom = 1.0;
+                paper.TextZoom = PaperLayoutDefaults.DefaultNoteTextZoom;
             }
             paper.TextZoom = PaperLayoutDefaults.NormalizeNoteTextZoom(paper.TextZoom);
 

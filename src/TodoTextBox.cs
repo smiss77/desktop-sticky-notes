@@ -8,7 +8,7 @@ using Point = System.Windows.Point;
 using SolidColorBrush = System.Windows.Media.SolidColorBrush;
 using TextBox = System.Windows.Controls.TextBox;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed class TodoTextBox : TextBox
 {

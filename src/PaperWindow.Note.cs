@@ -11,7 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class PaperWindow
 {
@@ -132,6 +132,7 @@ public sealed partial class PaperWindow
         var verticalOffset = oldBox?.VerticalOffset ?? 0;
         var horizontalOffset = oldBox?.HorizontalOffset ?? 0;
         _paper.Content = text;
+        if (oldBox != null) _paper.TextFormats = oldBox.SaveFormats();
         _noteContentDirty = false;
 
         TraceNoteRender($"RebuildNoteBody start textLength={text.Length} caret={caret} v={verticalOffset:F1} h={horizontalOffset:F1}");
@@ -268,6 +269,8 @@ public sealed partial class PaperWindow
             FocusVisualStyle = null
         };
         var box = _noteBox;
+        box.LoadFormats(_paper.TextFormats);
+        box.FormatChanged += () => { _noteContentDirty = true; _controller.MarkDirty(); };
         box.ImageContextMenuFactory = CreateContextMenu;
         box.SetMarkdownRenderMode(_controller.State.MarkdownRenderMode);
         box.SetImageReferenceTextMode(_controller.State.ImageReferenceTextMode);
@@ -304,8 +307,9 @@ public sealed partial class PaperWindow
 
         var editorMenu = CreateContextMenu();
         editorMenu.Items.Add(MenuHeader(Strings.Get("MenuFormat")));
-        editorMenu.Items.Add(MenuItem(Strings.Get("MenuBold"), (_, _) => box.WrapSelection("**", "**")));
-        editorMenu.Items.Add(MenuItem(Strings.Get("MenuItalic"), (_, _) => box.WrapSelection("*", "*")));
+        editorMenu.Items.Add(MenuItem(Strings.Get("MenuBold"), (_, _) => box.ToggleBold()));
+        editorMenu.Items.Add(MenuItem(Strings.Get("MenuItalic"), (_, _) => box.ToggleItalic()));
+        editorMenu.Items.Add(MenuItem(Strings.Get("MenuUnderline"), (_, _) => box.ToggleUnderline()));
         editorMenu.Items.Add(MenuItem(Strings.Get("MenuStrikethrough"), (_, _) => box.WrapSelection("~~", "~~")));
         editorMenu.Items.Add(MenuItem(Strings.Get("MenuHeading"), (_, _) => box.InsertLinePrefix("# ")));
         editorMenu.Items.Add(MenuItem(Strings.Get("MenuQuote"), (_, _) => box.InsertLinePrefix("> ")));
@@ -585,12 +589,17 @@ public sealed partial class PaperWindow
 
             if (e.Key == Key.B)
             {
-                box.WrapSelection("**", "**");
+                box.ToggleBold();
                 e.Handled = true;
             }
             else if (e.Key == Key.I)
             {
-                box.WrapSelection("*", "*");
+                box.ToggleItalic();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.U)
+            {
+                box.ToggleUnderline();
                 e.Handled = true;
             }
             else if (e.Key == Key.K)
@@ -608,6 +617,7 @@ public sealed partial class PaperWindow
         box.LostKeyboardFocus += (_, e) =>
         {
             if (e.NewFocus is DependencyObject next && IsDescendantOf(next, box)) return;
+            if (_noteTools?.FormatMenuOpen == true || e.NewFocus is DependencyObject formatControl && _noteTools?.IsFormatControl(formatControl) == true) return;
             if (box.ContextMenu != null && box.ContextMenu.IsOpen)
             {
                 TraceNoteRender("LostKeyboardFocus ignored: context menu open");
@@ -911,7 +921,7 @@ public sealed partial class PaperWindow
     private string WriteExternalMarkdownFile()
     {
         CommitPendingNoteContent();
-        var directory = Path.Combine(Path.GetTempPath(), "PaperTodo");
+        var directory = Path.Combine(Path.GetTempPath(), "DesktopStickyNotes");
         Directory.CreateDirectory(directory);
 
         var fileStem = ExternalMarkdownFileStem();
@@ -1408,7 +1418,7 @@ public sealed partial class PaperWindow
 
     private static string ScriptCapsuleTempDirectory()
     {
-        return Path.Combine(Path.GetTempPath(), "PaperTodo", "Scripts");
+        return Path.Combine(Path.GetTempPath(), "DesktopStickyNotes", "Scripts");
     }
 
     private static void DeleteScriptCapsuleFile(string path)

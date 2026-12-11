@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build PaperTodo
+    name: Build DesktopStickyNotes
     runs-on: windows-latest
     timeout-minutes: 20
 
@@ -43,10 +43,10 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Restore
-        run: dotnet restore .\PaperTodo.csproj
+        run: dotnet restore .\DesktopStickyNotes.csproj
 
       - name: Build
-        run: dotnet build .\PaperTodo.csproj -c Release --no-restore
+        run: dotnet build .\DesktopStickyNotes.csproj -c Release --no-restore
 
       - name: Publish single-file smoke test
         run: |
@@ -54,7 +54,7 @@ jobs:
           $frameworkDependentOut = Join-Path $env:RUNNER_TEMP "maintenance-no-runtime"
           Remove-Item -LiteralPath $selfContainedOut, $frameworkDependentOut -Recurse -Force -ErrorAction SilentlyContinue
 
-          dotnet publish .\PaperTodo.csproj `
+          dotnet publish .\DesktopStickyNotes.csproj `
             -c Release `
             -r win-x64 `
             --self-contained true `
@@ -69,11 +69,11 @@ jobs:
             /p:EmbedAllSources=false `
             /p:EmbedUntrackedSources=false
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not (Test-Path -LiteralPath (Join-Path $selfContainedOut "PaperTodo.exe") -PathType Leaf)) {
-            throw "Self-contained publish did not produce PaperTodo.exe"
+          if (-not (Test-Path -LiteralPath (Join-Path $selfContainedOut "DesktopStickyNotes.exe") -PathType Leaf)) {
+            throw "Self-contained publish did not produce DesktopStickyNotes.exe"
           }
 
-          dotnet publish .\PaperTodo.csproj `
+          dotnet publish .\DesktopStickyNotes.csproj `
             -c Release `
             -r win-x64 `
             --self-contained false `
@@ -88,8 +88,8 @@ jobs:
             /p:EmbedAllSources=false `
             /p:EmbedUntrackedSources=false
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not (Test-Path -LiteralPath (Join-Path $frameworkDependentOut "PaperTodo.exe") -PathType Leaf)) {
-            throw "Framework-dependent publish did not produce PaperTodo.exe"
+          if (-not (Test-Path -LiteralPath (Join-Path $frameworkDependentOut "DesktopStickyNotes.exe") -PathType Leaf)) {
+            throw "Framework-dependent publish did not produce DesktopStickyNotes.exe"
           }
 
       - name: Build Win7 best-effort single-file smoke test

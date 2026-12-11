@@ -16,7 +16,7 @@ using Hardcodet.Wpf.TaskbarNotification;
 using Microsoft.Win32;
 using Application = System.Windows.Application;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class AppController : IDisposable
 {
@@ -1180,7 +1180,7 @@ public sealed partial class AppController : IDisposable
             StartupCommandKind.NewTodo or
             StartupCommandKind.NewNote)
         {
-            // Startup and secondary-instance commands arrive before PaperTodo intentionally takes focus.
+            // Startup and secondary-instance commands arrive before DesktopStickyNotes intentionally takes focus.
             // Refresh here so a recent desktop/taskbar switch cannot leave stale fullscreen avoidance.
             RefreshTopmostForForegroundWindow(forceGlobalScan: true);
         }
@@ -1811,7 +1811,7 @@ public sealed partial class AppController : IDisposable
             TrimFullscreenDebugLogIfNeeded();
             File.AppendAllText(
                 FullscreenDebugLogPath,
-                $"==== PaperTodo fullscreen debug shouldSuppress={shouldSuppress} ====" + Environment.NewLine +
+                $"==== DesktopStickyNotes fullscreen debug shouldSuppress={shouldSuppress} ====" + Environment.NewLine +
                 FullscreenForegroundWindowDetector.BuildDebugSnapshot() +
                 Environment.NewLine,
                 Encoding.UTF8);

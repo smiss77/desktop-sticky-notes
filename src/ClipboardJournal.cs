@@ -6,7 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal enum ClipKind { Text, Image, Files }
 internal sealed record ClipRecord(Guid Id, DateTimeOffset Time, ClipKind Kind, string Preview, string[]? Files = null);
@@ -30,7 +30,7 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
 
     internal void Start(bool paused)
     {
-        _source = new HwndSource(new HwndSourceParameters("PaperTodo Clipboard") { ParentWindow = new IntPtr(-3) });
+        _source = new HwndSource(new HwndSourceParameters("DesktopStickyNotes Clipboard") { ParentWindow = new IntPtr(-3) });
         _source.AddHook(OnMessage);
         _paused = paused;
         _lastSequence = GetClipboardSequenceNumber();

@@ -15,6 +15,14 @@
   <data name="AppName" xml:space="preserve">
     <value>Desktop Sticky Notes</value>
   </data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="CheckingForUpdates" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="UpdateCurrent" xml:space="preserve"><value>You’re up to date with v{0}.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Version {1} is available. You have v{0}. Open the GitHub release?</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>Couldn’t complete the update check. Check your connection and try again.</value></data>
+  <data name="MenuUnderline" xml:space="preserve"><value>Underline</value></data>
+  <data name="StickyFontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="StickyDefaultFontSize" xml:space="preserve"><value>Default size</value></data>
   <data name="AppStartupFailureMessage" xml:space="preserve">
     <value>Startup failed: the data file could not be loaded. It may be in use or corrupted.&#x0A;To avoid overwriting existing data, the app has stopped.&#x0A;&#x0A;Error: {0}</value>
   </data>
@@ -22,21 +30,21 @@
     <value>3.1</value>
   </data>
   <data name="AppStartupFailureTitle" xml:space="preserve">
-    <value>PaperTodo - Startup Failed</value>
+    <value>Desktop Sticky Notes - Startup Failed</value>
   </data>
   <data name="AppUnhandledExceptionMessage" xml:space="preserve">
-    <value>The app hit an unhandled error. A crash log was written to PaperTodo.crash.log.&#x0A;&#x0A;Restart the app. Recent changes rely on autosave and data.backup.json.&#x0A;&#x0A;Error: {0}</value>
+    <value>The app hit an unhandled error. A crash log was written to DesktopStickyNotes.crash.log.&#x0A;&#x0A;Restart the app. Recent changes rely on autosave and data.backup.json.&#x0A;&#x0A;Error: {0}</value>
   </data>
   <data name="AppUnhandledExceptionTitle" xml:space="preserve">
-    <value>PaperTodo - Unexpected Exit</value>
+    <value>Desktop Sticky Notes - Unexpected Exit</value>
   </data>
   <data name="AppDesktopRuntimeLoadFailureTitle" xml:space="preserve">
-    <value>PaperTodo - .NET Runtime Component Load Failure</value>
+    <value>Desktop Sticky Notes - .NET Runtime Component Load Failure</value>
   </data>
   <data name="AppDesktopRuntimeLoadFailureMessage" xml:space="preserve">
-    <value>A .NET runtime component could not be loaded, so the app will exit completely. A crash log was written to PaperTodo.crash.log.
+    <value>A .NET runtime component could not be loaded, so the app will exit completely. A crash log was written to DesktopStickyNotes.crash.log.
 
-Open PaperTodo again manually. If this keeps happening, restart the PC or repair/reinstall the .NET Desktop Runtime.
+Open Desktop Sticky Notes again manually. If this keeps happening, restart the PC or repair/reinstall the .NET Desktop Runtime.
 
 Error: {0}</value>
   </data>
@@ -344,7 +352,7 @@ Error: {0}</value>
     <value>Ignore this time</value>
   </data>
   <data name="ExitSaveFailureMessage" xml:space="preserve">
-    <value>PaperTodo failed to save and will now exit. Unsaved changes may be lost.</value>
+    <value>Desktop Sticky Notes failed to save and will now exit. Unsaved changes may be lost.</value>
   </data>
   <data name="SaveFailureMessage" xml:space="preserve">
     <value>Failed to save data:&#x0A;{0}&#x0A;Please check disk space or permissions.</value>
@@ -422,7 +430,7 @@ Error: {0}</value>
     <value>Open in {0} editor</value>
   </data>
   <data name="ToolTipResetTextZoom" xml:space="preserve">
-    <value>Click to reset to 100%</value>
+    <value>Click to reset to 200%</value>
   </data>
   <data name="ToolTipNewNotePaper" xml:space="preserve">
     <value>New note paper</value>
@@ -553,7 +561,7 @@ Error: {0}</value>
   <data name="TipUiFont" xml:space="preserve">
     <value>Language default picks system fonts for UI and note body separately.
 YaHei or DengXian unifies UI, tray, capsules, todos, and notes.
-If papertodo.ttf / .otf is in the app folder, that font is preferred.</value>
+If desktopstickynotes.ttf / .otf is in the app folder, that font is preferred.</value>
   </data>
   <data name="TipTextRenderingProfile" xml:space="preserve">
     <value>Standard: Windows/WPF default path; best compatibility.
@@ -565,7 +573,7 @@ Sharp: stronger pixel alignment; clearer outlines; a few fonts may change width 
   </data>
   <data name="TipCustomFontEnhancedBold" xml:space="preserve">
     <value>Bold text uses the bold font file from the app folder.
-Place both papertodo and PaperTodo_Bold (.ttf/.otf).</value>
+Place both desktopstickynotes and DesktopStickyNotes_Bold (.ttf/.otf).</value>
   </data>
   <data name="TipMarkdownRender" xml:space="preserve">
     <value>Basic: light Markdown highlighting.
@@ -630,7 +638,7 @@ Enhanced: nicer headings, lists, and emphasis.</value>
     <value>Max characters shown in paper titles and capsules.</value>
   </data>
   <data name="TipStartup" xml:space="preserve">
-    <value>Start PaperTodo when Windows signs in.</value>
+    <value>Start Desktop Sticky Notes when Windows signs in.</value>
   </data>
   <data name="SettingsEnableToolTips" xml:space="preserve">
     <value>Show hover hints</value>
@@ -940,7 +948,7 @@ When off, open at the docked edge or remembered position.</value>
     <value>Interface language</value>
   </data>
   <data name="TipSettingsUiLanguage" xml:space="preserve">
-    <value>Choose the PaperTodo interface language. The saved choice takes effect after restart; an explicit startup language still wins.</value>
+    <value>Choose the Desktop Sticky Notes interface language. The saved choice takes effect after restart; an explicit startup language still wins.</value>
   </data>
   <data name="UiLanguageSystem" xml:space="preserve">
     <value>Follow system</value>

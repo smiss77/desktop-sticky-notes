@@ -14,7 +14,7 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Brushes = System.Windows.Media.Brushes;
 using TextWrapping = System.Windows.TextWrapping;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class MarkdownTextBox : TextEditor
 {
@@ -46,6 +46,7 @@ public sealed partial class MarkdownTextBox : TextEditor
     private string _noteId = "";
     private NoteImageStore? _imageStore;
     private readonly MarkdownMarkerColorizer _markerColorizer;
+    private readonly NoteFormatColorizer _formatColorizer;
     private readonly MarkdownListBulletRenderer _listBulletRenderer;
     private readonly MarkdownHorizontalRuleRenderer _horizontalRuleRenderer;
     private readonly MarkdownImageElementGenerator _imageElementGenerator;
@@ -106,6 +107,7 @@ public sealed partial class MarkdownTextBox : TextEditor
         Options.EnableEmailHyperlinks = false;
 
         _markerColorizer = new MarkdownMarkerColorizer(this);
+        _formatColorizer = new NoteFormatColorizer(this);
         _listBulletRenderer = new MarkdownListBulletRenderer(this);
         _horizontalRuleRenderer = new MarkdownHorizontalRuleRenderer(this);
         _imageElementGenerator = new MarkdownImageElementGenerator(this);
@@ -121,6 +123,10 @@ public sealed partial class MarkdownTextBox : TextEditor
         DataObject.AddPastingHandler(this, OnPaste);
         Document.Changing += OnDocumentChanging;
         Document.Changed += OnDocumentChanged;
+        TextArea.Caret.PositionChanged += (_, _) =>
+        {
+            if (!Document.IsInUpdate && CaretOffset != _typingOffset) _typingOffset = -1;
+        };
         SizeChanged += (_, _) => HandleImageViewportSizeChanged();
         RefreshVisualStyle();
     }
@@ -260,7 +266,9 @@ public sealed partial class MarkdownTextBox : TextEditor
         TextArea.TextView.BackgroundRenderers.Add(_listBulletRenderer);
         TextArea.TextView.BackgroundRenderers.Add(_horizontalRuleRenderer);
         TextArea.TextView.LineTransformers.Remove(_markerColorizer);
+        TextArea.TextView.LineTransformers.Remove(_formatColorizer);
         TextArea.TextView.LineTransformers.Add(_markerColorizer);
+        TextArea.TextView.LineTransformers.Add(_formatColorizer);
         RefreshTextView();
     }
 
@@ -1017,6 +1025,8 @@ public sealed partial class MarkdownTextBox : TextEditor
 
     private void OnDocumentChanging(object? sender, DocumentChangeEventArgs e)
     {
+        _insertStyle = _typingOffset == e.Offset ? _typingStyle :
+            StyleAt(e.RemovalLength > 0 ? e.Offset : Math.Max(0, e.Offset - 1));
         var document = Document;
         GetAffectedLineRange(document, e.Offset, e.RemovalLength, out var startLine, out var endLine);
         _pendingChangeStartLine = startLine;
@@ -1035,6 +1045,7 @@ public sealed partial class MarkdownTextBox : TextEditor
 
     private void OnDocumentChanged(object? sender, DocumentChangeEventArgs e)
     {
+        AdjustFormatsForTextChange(e);
         var document = Document;
         var startLine = Math.Clamp(_pendingChangeStartLine, 1, Math.Max(1, document.LineCount));
         _fencedCodeStateCache.InvalidateFromLine(startLine);
@@ -2435,7 +2446,7 @@ public sealed partial class MarkdownTextBox : TextEditor
                 reference.DisplayOptions,
                 Math.Max(1, asset?.Width ?? 90), Math.Max(1, asset?.Height ?? 36))
         };
-        TextBlock.SetBaselineOffset(host, size.Height - TextArea.TextView.DefaultLineHeight + TextArea.TextView.DefaultBaseline);
+        TextBlock.SetBaselineOffset(host, Math.Max(0, size.Height - TextArea.TextView.DefaultLineHeight + TextArea.TextView.DefaultBaseline));
         host.ContextMenu = CreateImageContextMenu(reference.ImageId, referenceAnchor, canCopy: bitmap != null);
         // Raise the guard before the menu (and its focus grab) opens; LostKeyboardFocus
         // on the editor can fire before the menu's own Opened event.
@@ -2488,12 +2499,10 @@ public sealed partial class MarkdownTextBox : TextEditor
 
     private Size InlineImageSize(MarkdownImageDisplayOptions options, double width, double height)
     {
-        var row = Math.Max(1, TextArea.TextView.DefaultLineHeight);
-        var limit = Math.Min(ImageTargetWidth() * 0.75, 300 * _textZoom);
-        var desired = Math.Min(limit, ResolveImageDisplayWidth(options, width, limit));
-        var rows = Math.Clamp(Math.Floor((desired * height / width + 2) / row), 1, 5);
-        var boxHeight = rows * row;
-        return new Size(Math.Min(desired, (boxHeight - 2) * width / height) + 4, boxHeight);
+        var limit = Math.Max(1, Math.Min(ImageTargetWidth() * 0.75, 300 * _textZoom) - 4);
+        var desiredWidth = Math.Min(limit, ResolveImageDisplayWidth(options, width, limit));
+        var scale = Math.Min(desiredWidth / width, 100 * _textZoom / height);
+        return new Size(width * scale + 4, height * scale + 2);
     }
 
     private static double ResolveImageDisplayWidth(
@@ -3218,7 +3227,6 @@ public sealed partial class MarkdownTextBox : TextEditor
                 foreach (var text in line.TextLines)
                 {
                     var bottom = y + text.Height;
-                    for (var edge = y + row; edge < bottom - 0.75; edge += row) Rule(edge);
                     Rule(bottom);
                     y = bottom;
                 }

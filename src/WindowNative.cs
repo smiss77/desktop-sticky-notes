@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 // Shared Win32 window-style / z-order helpers for the app's borderless top-level windows
 // (paper windows, the deep-capsule slot host, the master capsule). Previously duplicated
@@ -200,7 +200,7 @@ internal static partial class WindowNative
     // Set topmost / no-topmost without moving, sizing, or activating the window. Fullscreen
     // avoidance is owner-aware for non-topmost targets because hidden paper windows can have
     // an invisible same-process owner. Verify the real order so cross-integrity relative
-    // insertion failures can fall back to lowering only PaperTodo's own HWND group.
+    // insertion failures can fall back to lowering only DesktopStickyNotes's own HWND group.
     public static bool ApplyTopmostZOrder(Window window, bool topmost, IntPtr insertAfter)
     {
         return ApplyTopmostZOrder(new WindowInteropHelper(window).Handle, topmost, insertAfter);

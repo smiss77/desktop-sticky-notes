@@ -1,7 +1,7 @@
 using System.Windows.Interop;
 using System.Windows.Threading;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static partial class WindowNative
 {

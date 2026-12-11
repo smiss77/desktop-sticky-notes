@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Input;
 using System.Windows.Interop;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal enum GlobalShortcutGroup
 {
@@ -501,7 +501,7 @@ internal sealed class GlobalHotkeyManager : IDisposable
 
     public GlobalHotkeyManager()
     {
-        var parameters = new HwndSourceParameters("PaperTodo.GlobalHotkeys")
+        var parameters = new HwndSourceParameters("DesktopStickyNotes.GlobalHotkeys")
         {
             Width = 0,
             Height = 0,

@@ -44,7 +44,7 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Restore persistence checks
-        run: dotnet restore .\tests\PaperTodo.PersistenceChecks\PaperTodo.PersistenceChecks.csproj -r win-x64
+        run: dotnet restore .\tests\DesktopStickyNotes.PersistenceChecks\DesktopStickyNotes.PersistenceChecks.csproj -r win-x64
 
       - name: Run persistence fault injection checks
-        run: dotnet run --project .\tests\PaperTodo.PersistenceChecks\PaperTodo.PersistenceChecks.csproj -c Release -r win-x64 --no-restore
+        run: dotnet run --project .\tests\DesktopStickyNotes.PersistenceChecks\DesktopStickyNotes.PersistenceChecks.csproj -c Release -r win-x64 --no-restore

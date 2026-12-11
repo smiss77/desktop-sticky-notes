@@ -2,11 +2,11 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static class LmdbNative
 {
-    private const string LibraryName = "papertodo_lmdb";
+    private const string LibraryName = "desktopstickynotes_lmdb";
 
     internal const int Success = 0;
     internal const int KeyExists = -30799;

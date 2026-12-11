@@ -4,14 +4,14 @@ using System.Windows.Ink;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using PaperTodo;
+using DesktopStickyNotes;
 
 internal static class Program
 {
     [STAThread]
     private static void Main()
     {
-        var temp = Directory.CreateTempSubdirectory("PaperTodo-StickyChecks-");
+        var temp = Directory.CreateTempSubdirectory("DesktopStickyNotes-StickyChecks-");
         try
         {
             CheckCalculator();
@@ -42,7 +42,7 @@ internal static class Program
         var note = state.Papers.Single();
         Require(note.Attachments.Count == 0 && note.SketchInk == null && note.Content == "meeting", "3.40 import");
         var file = Path.Combine(root, "附件 1.pdf");
-        var original = "%PDF-1.4\nPaperTodo attachment roundtrip\n%%EOF"u8.ToArray();
+        var original = "%PDF-1.4\nDesktopStickyNotes attachment roundtrip\n%%EOF"u8.ToArray();
         File.WriteAllBytes(file, original);
         var attachment = NoteAttachment.ImportAsync(root, file, default).GetAwaiter().GetResult();
         note.Attachments.Add(attachment);

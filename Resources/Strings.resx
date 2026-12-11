@@ -15,6 +15,14 @@
   <data name="AppName" xml:space="preserve">
     <value>桌面便利贴</value>
   </data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>检查更新</value></data>
+  <data name="CheckingForUpdates" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="UpdateCurrent" xml:space="preserve"><value>当前已是最新版本 v{0}。</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>发现新版本 v{1}，当前为 v{0}。打开 GitHub 发布页？</value></data>
+  <data name="UpdateUnavailable" xml:space="preserve"><value>暂时无法完成操作，请检查网络连接后重试。</value></data>
+  <data name="MenuUnderline" xml:space="preserve"><value>下划线</value></data>
+  <data name="StickyFontSize" xml:space="preserve"><value>字号</value></data>
+  <data name="StickyDefaultFontSize" xml:space="preserve"><value>默认字号</value></data>
   <data name="AppStartupFailureMessage" xml:space="preserve">
     <value>启动失败：无法加载数据文件（文件可能被占用或损坏）。
 为避免覆盖现有数据，程序已停止启动。
@@ -25,25 +33,25 @@
     <value>3.1</value>
   </data>
   <data name="AppStartupFailureTitle" xml:space="preserve">
-    <value>PaperTodo - 启动失败</value>
+    <value>桌面便利贴 - 启动失败</value>
   </data>
   <data name="AppUnhandledExceptionMessage" xml:space="preserve">
-    <value>程序发生未处理错误，已写入崩溃日志 PaperTodo.crash.log。
+    <value>程序发生未处理错误，已写入崩溃日志 DesktopStickyNotes.crash.log。
 
 请重启程序。近期改动依赖自动保存与 data.backup.json。
 
 错误信息：{0}</value>
   </data>
   <data name="AppUnhandledExceptionTitle" xml:space="preserve">
-    <value>PaperTodo - 异常退出</value>
+    <value>桌面便利贴 - 异常退出</value>
   </data>
   <data name="AppDesktopRuntimeLoadFailureTitle" xml:space="preserve">
-    <value>PaperTodo - .NET 运行环境组件加载失败</value>
+    <value>桌面便利贴 - .NET 运行环境组件加载失败</value>
   </data>
   <data name="AppDesktopRuntimeLoadFailureMessage" xml:space="preserve">
-    <value>.NET 运行环境组件加载失败，程序将完全退出。已写入崩溃日志 PaperTodo.crash.log。
+    <value>.NET 运行环境组件加载失败，程序将完全退出。已写入崩溃日志 DesktopStickyNotes.crash.log。
 
-请手动重新打开 PaperTodo。若反复出现，请重启电脑，或修复 / 重装 .NET Desktop Runtime。
+请手动重新打开 桌面便利贴。若反复出现，请重启电脑，或修复 / 重装 .NET Desktop Runtime。
 
 错误信息：{0}</value>
   </data>
@@ -355,7 +363,7 @@
     <value>忽略本次</value>
   </data>
   <data name="ExitSaveFailureMessage" xml:space="preserve">
-    <value>PaperTodo 保存失败，即将退出。本次未保存的修改可能丢失。</value>
+    <value>桌面便利贴 保存失败，即将退出。本次未保存的修改可能丢失。</value>
   </data>
   <data name="SaveFailureMessage" xml:space="preserve">
     <value>保存数据失败：
@@ -435,7 +443,7 @@
     <value>用{0}编辑器打开</value>
   </data>
   <data name="ToolTipResetTextZoom" xml:space="preserve">
-    <value>点击恢复为 100%</value>
+    <value>点击恢复为 200%</value>
   </data>
   <data name="ToolTipNewNotePaper" xml:space="preserve">
     <value>新建笔记纸</value>
@@ -579,7 +587,7 @@
   <data name="TipUiFont" xml:space="preserve">
     <value>语言默认会分别为界面与笔记正文挑选系统字体。
 选雅黑或等线后，界面、托盘、胶囊、待办和笔记统一用该字体。
-程序目录有 papertodo.ttf / .otf 时优先用它。</value>
+程序目录有 desktopstickynotes.ttf / .otf 时优先用它。</value>
   </data>
   <data name="TipTextRenderingProfile" xml:space="preserve">
     <value>标准：沿用 Windows/WPF 默认路径，兼容性最好。
@@ -591,7 +599,7 @@
   </data>
   <data name="TipCustomFontEnhancedBold" xml:space="preserve">
     <value>勾选了「加粗」的文字，改用程序目录中的粗体文件。
-需同时放置 papertodo 与 PaperTodo_Bold（.ttf/.otf）。</value>
+需同时放置 desktopstickynotes 与 DesktopStickyNotes_Bold（.ttf/.otf）。</value>
   </data>
   <data name="TipMarkdownRender" xml:space="preserve">
     <value>基础：为md渲染轻量高亮。
@@ -665,7 +673,7 @@
     <value>纸片标题与胶囊显示的最大字数。</value>
   </data>
   <data name="TipStartup" xml:space="preserve">
-    <value>开机时自动启动 PaperTodo。</value>
+    <value>开机时自动启动 桌面便利贴。</value>
   </data>
   <data name="SettingsEnableToolTips" xml:space="preserve">
     <value>显示悬停提示</value>
@@ -953,7 +961,7 @@
     <value>界面语言</value>
   </data>
   <data name="TipSettingsUiLanguage" xml:space="preserve">
-    <value>选择 PaperTodo 的界面语言；保存后重启程序生效。显式启动语言参数仍优先。</value>
+    <value>选择 桌面便利贴 的界面语言；保存后重启程序生效。显式启动语言参数仍优先。</value>
   </data>
   <data name="UiLanguageSystem" xml:space="preserve">
     <value>跟随系统</value>

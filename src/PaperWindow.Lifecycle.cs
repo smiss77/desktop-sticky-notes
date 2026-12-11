@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class PaperWindow
 {
@@ -112,6 +112,7 @@ public sealed partial class PaperWindow
         }
 
         _paper.Content = _noteBox.PersistentText;
+        _paper.TextFormats = _noteBox.SaveFormats();
         _noteContentDirty = false;
     }
 

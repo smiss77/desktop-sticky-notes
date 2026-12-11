@@ -1,4 +1,4 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("PaperTodo.PersistenceChecks")]
-[assembly: InternalsVisibleTo("PaperTodo.StickyChecks")]
+[assembly: InternalsVisibleTo("DesktopStickyNotes.PersistenceChecks")]
+[assembly: InternalsVisibleTo("DesktopStickyNotes.StickyChecks")]

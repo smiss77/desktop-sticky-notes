@@ -6,7 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Application = System.Windows.Application;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public sealed partial class AppController
 {

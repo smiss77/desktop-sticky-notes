@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal sealed partial class NoteTools
 {

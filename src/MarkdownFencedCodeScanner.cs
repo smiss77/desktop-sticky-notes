@@ -1,4 +1,4 @@
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal enum MarkdownFenceLineKind
 {
@@ -16,7 +16,7 @@ internal readonly record struct MarkdownFencedCodeState(char Marker, int Opening
 }
 
 // The single fenced-code recognizer used by both document rendering and persisted image-reference
-// scans. It implements the CommonMark fence rules relevant to PaperTodo: up to three leading
+// scans. It implements the CommonMark fence rules relevant to DesktopStickyNotes: up to three leading
 // spaces, matching marker characters, and a closing run at least as long as its opener.
 internal static class MarkdownFencedCodeScanner
 {

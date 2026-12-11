@@ -1,4 +1,4 @@
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal readonly record struct EdgeCapsuleQueueMember(
     PaperData Paper,

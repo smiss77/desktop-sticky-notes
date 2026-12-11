@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using PaperTodo;
+using DesktopStickyNotes;
 
 internal static partial class ClipboardImageChecks
 {
@@ -64,7 +64,7 @@ internal static partial class ClipboardImageChecks
                 [DataFormats.UnicodeText] = "![image|100%](i:1)",
                 [DataFormats.Html] = "<div>existing HTML</div>",
                 [DataFormats.Rtf] = @"{\rtf1 existing RTF}",
-                ["PaperTodo.Checks.Custom"] = "existing custom payload"
+                ["DesktopStickyNotes.Checks.Custom"] = "existing custom payload"
             };
             foreach (var pair in formats)
                 data.SetData(pair.Key, pair.Value, autoConvert: false);
@@ -247,7 +247,7 @@ internal static partial class ClipboardImageChecks
     private sealed class FixtureDirectory : IDisposable
     {
         private static readonly string Root = System.IO.Path.GetFullPath(
-            System.IO.Path.Combine(System.IO.Path.GetTempPath(), "PaperTodo.ClipboardImageChecks"));
+            System.IO.Path.Combine(System.IO.Path.GetTempPath(), "DesktopStickyNotes.ClipboardImageChecks"));
 
         public string Path { get; } = System.IO.Path.Combine(Root, Guid.NewGuid().ToString("N"));
 

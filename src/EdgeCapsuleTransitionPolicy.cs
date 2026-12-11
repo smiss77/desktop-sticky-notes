@@ -1,4 +1,4 @@
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// Pure transition policy. It retargets from the last applied frame; pointer intent is never

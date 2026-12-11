@@ -1,4 +1,4 @@
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// Pure desired-model to shape/layout planner. FloatingFree is a first-class shape and therefore

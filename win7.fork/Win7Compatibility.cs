@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// Win7-only replacements for APIs introduced after Windows 7.

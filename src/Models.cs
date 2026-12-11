@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json.Serialization;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 public static class PaperTypes
 {
@@ -24,12 +24,13 @@ public static class PaperLayoutDefaults
 
     public const double NoteDefaultWidth = 368;
     public const double NoteDefaultHeight = 396;
+    public const double DefaultNoteTextZoom = 2.0;
     public const double MinNoteTextZoom = 0.5;
     public const double MaxNoteTextZoom = 3.0;
     public const double NoteTextZoomStep = 0.1;
 
     public static double NormalizeNoteTextZoom(double zoom) =>
-        Math.Round(Math.Clamp(double.IsFinite(zoom) ? zoom : 1.0, MinNoteTextZoom, MaxNoteTextZoom), 1);
+        Math.Round(Math.Clamp(double.IsFinite(zoom) && zoom > 0 ? zoom : DefaultNoteTextZoom, MinNoteTextZoom, MaxNoteTextZoom), 1);
 }
 
 public static class MarkdownRenderModes
@@ -294,9 +295,8 @@ public sealed class AppState
     public string TextRenderingProfile { get; set; } = TextRenderingProfiles.Standard;
     public bool AdvancedSettingsMode { get; set; }
     public bool PauseClipboardHistory { get; set; }
-    public bool TelemetryEnabled { get; set; } = true;
     /// <summary>
-    /// When a custom papertodo font is present, bold styles load papertodo_bold / PaperTodo_Bold instead of synthetic SemiBold.
+    /// When a custom desktopstickynotes font is present, bold styles load desktopstickynotes_bold / DesktopStickyNotes_Bold instead of synthetic SemiBold.
     /// </summary>
     public bool CustomFontEnhancedBold { get; set; }
     public string ExternalMarkdownExtension { get; set; } = ExternalMarkdownFileExtensions.Default;
@@ -393,7 +393,9 @@ public sealed class PaperData
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? SketchInk { get; set; }
     public bool IsCollapsed { get; set; } = false;
-    public double TextZoom { get; set; } = 1.0;
+    public double TextZoom { get; set; } = PaperLayoutDefaults.DefaultNoteTextZoom;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<NoteFormatRun>? TextFormats { get; set; }
 
     // Which edge-queue this paper's capsule belongs to. A queue is identified by
     // (CapsuleMonitorDeviceName, CapsuleSide): every docked capsule sharing the same pair

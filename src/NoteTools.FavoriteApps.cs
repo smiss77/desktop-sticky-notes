@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 internal static class FavoriteApp
 {

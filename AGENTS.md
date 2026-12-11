@@ -1,4 +1,4 @@
-# PaperTodo Agent 备忘
+# 桌面便利贴 Agent 备忘
 
 本文件只记录“不通读历史和全量代码很难知道”的项目约束。代码是真相；普通文件职责、字段含义、WPF/C# 常识不要写进来。
 
@@ -16,7 +16,7 @@
 
 ## 产品边界
 
-PaperTodo 是“桌面上的几张纸”，不是任务管理器、知识库或文档编辑器。默认不做账号、同步、分类、标签、搜索、归档、统计、提醒、日历、主管理页和集中列表页。
+桌面便利贴适合临时记录图文和文件，编辑工具在便签旁展开。
 
 Markdown 只做轻量显示和编辑辅助。可兼容少量单行内联 HTML 标签（`b/strong/i/em/s/del/u/code/a href`）。便利贴分支的内部 `i:` 图片可以位于行内或独占一行，渲染、导出、跨便签复制和清理均按同一段引用定位。
 
@@ -46,7 +46,7 @@ Markdown 只做轻量显示和编辑辅助。可兼容少量单行内联 HTML �
 
 Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不要改回 `System.Drawing.Icon`；这个回归曾导致首次右键菜单位置错误、首次点击纸片被吞。
 
-外部 `PaperTodo.ico` 是用户自定义入口，优先级高于内嵌图标。托盘菜单打开时重建，别用手动弹菜单、预热菜单、全局鼠标轮询等方式修首次菜单问题。
+外部 `DesktopStickyNotes.ico` 是用户自定义入口，也兼容旧图标文件名。托盘菜单打开时重建，别用手动弹菜单、预热菜单、全局鼠标轮询等方式修首次菜单问题。
 
 ## 胶囊和贴边胶囊
 
@@ -116,19 +116,21 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 
 ## 构建和发布
 
-桌面便利贴使用独立的三段版本号，唯一版本源是 `PaperTodo.csproj` 的 `Version`。修订号用于修复，次版本号用于新功能。Git 标签为 `v主版本.次版本.修订号`。
+桌面便利贴使用独立的三段版本号，唯一版本源是 `DesktopStickyNotes.csproj` 的 `Version`。修订号用于修复，次版本号用于新功能。Git 标签为 `v主版本.次版本.修订号`。
 
 `sticky-package.yml` 从与项目版本一致的标签构建 Windows x64 便携包。发布试用版时将 `Desktop-Sticky-Notes-v版本号-win-x64.zip` 作为 GitHub 预发布的附件。
 
 普通编译：
 
 ```powershell
-dotnet build PaperTodo.csproj -c Release
+dotnet build DesktopStickyNotes.csproj -c Release
 ```
 
-便携包使用 .NET 10 Desktop Runtime，保留 `PaperTodo.exe` 文件名以兼容已有快捷方式和原目录升级。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
+便携包使用 .NET 10 Desktop Runtime。`DesktopStickyNotes.exe` 是主程序，`PaperTodo.exe` 是旧快捷方式的转发入口。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
 
-仓库内 `native/lmdb/bin/win-x64/papertodo_lmdb.dll` 是本地没有 CMake / MSVC 环境时使用的默认原生库，普通 `dotnet build` / `dotnet publish` 必须复制或嵌入它，并在缺失时直接失败。GitHub Release 必须先调用 `native/lmdb/build.ps1 -ForceRebuild` 从仓库内 LMDB 源码重新生成 DLL，不能直接拿默认 DLL 冒充云端编译产物。
+Release 附件上线后，再更新 Gist `80450bc432cb85945efa75898113ea10` 中的 `desktop-sticky-notes-version.txt` 为三段版本号。该文件供客户端匿名读取，仅写版本号。
+
+仓库内 `native/lmdb/bin/win-x64/desktopstickynotes_lmdb.dll` 是本地没有 CMake / MSVC 环境时使用的默认原生库，普通 `dotnet build` / `dotnet publish` 必须复制或嵌入它，并在缺失时直接失败。GitHub Release 必须先调用 `native/lmdb/build.ps1 -ForceRebuild` 从仓库内 LMDB 源码重新生成 DLL。
 
 推送标签触发构建。试用版继续由用户手动验证，稳定版需在手动验证后另行发布。
 

@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag to package (vMAJOR.MINOR.PATCH)
-        required: true
+        description: Existing version tag (leave blank to package the selected branch)
+        required: false
         type: string
 
 permissions:
@@ -19,19 +19,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           fetch-depth: 0
           submodules: recursive
           persist-credentials: false
       - name: Match tag to project version
+        id: meta
         env:
-          PACKAGE_TAG: ${{ inputs.tag || github.ref_name }}
+          PACKAGE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
         run: |
-          $project = [xml](Get-Content -LiteralPath PaperTodo.csproj -Raw)
+          $project = [xml](Get-Content -LiteralPath DesktopStickyNotes.csproj -Raw)
           $version = $project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
-          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:PACKAGE_TAG -cne "v$version") {
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or ($env:PACKAGE_TAG -and $env:PACKAGE_TAG -cne "v$version")) {
             throw "Tag '$env:PACKAGE_TAG' must match project version 'v$version'."
           }
+          "tag=v$version" >> $env:GITHUB_OUTPUT
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
@@ -39,15 +41,21 @@ jobs:
         run: ./native/lmdb/build.ps1 -ForceRebuild
       - name: Publish Windows x64
         run: >-
-          dotnet publish PaperTodo.csproj -c Release -r win-x64 --self-contained false
+          dotnet publish DesktopStickyNotes.csproj -c Release -r win-x64 --self-contained false
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=embedded
           -o "$env:RUNNER_TEMP/sticky"
       - name: Include licenses
         run: Copy-Item -LiteralPath LICENSE.md,THIRD-PARTY-NOTICES.md -Destination "$env:RUNNER_TEMP/sticky"
+      - name: Build compatibility launcher for existing shortcuts
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'sticky/PaperTodo.exe'
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /optimize+ /win32icon:assets/DesktopStickyNotes.ico "/out:$out" packaging/LegacyLauncher.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: Desktop-Sticky-Notes-${{ inputs.tag || github.ref_name }}-win-x64
+          name: Desktop-Sticky-Notes-${{ steps.meta.outputs.tag }}-win-x64
           path: |
+            ${{ runner.temp }}/sticky/DesktopStickyNotes.exe
             ${{ runner.temp }}/sticky/PaperTodo.exe
             ${{ runner.temp }}/sticky/native/everything/es.exe
             ${{ runner.temp }}/sticky/native/everything/LICENSE.txt

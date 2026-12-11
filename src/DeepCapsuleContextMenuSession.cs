@@ -7,7 +7,7 @@ using System.Windows.Threading;
 using Point = System.Windows.Point;
 using ContextMenu = System.Windows.Controls.ContextMenu;
 
-namespace PaperTodo;
+namespace DesktopStickyNotes;
 
 /// <summary>
 /// Shared open/close chrome for menus launched from NOACTIVATE deep-capsule surfaces

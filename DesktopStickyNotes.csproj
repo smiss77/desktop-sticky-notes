@@ -17,55 +17,38 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Product>桌面便利贴</Product>
     <AssemblyTitle>$(Product)</AssemblyTitle>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <ApplicationIcon>assets\PaperTodo.ico</ApplicationIcon>
+    <ApplicationIcon>assets\DesktopStickyNotes.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <PaperTodoLmdbLibrary>$(MSBuildProjectDirectory)\native\lmdb\bin\win-x64\papertodo_lmdb.dll</PaperTodoLmdbLibrary>
-    <OutputPath>$(MSBuildProjectDirectory)\输出\PaperTodo-v$(Version)\</OutputPath>
+    <DesktopStickyNotesLmdbLibrary>$(MSBuildProjectDirectory)\native\lmdb\bin\win-x64\desktopstickynotes_lmdb.dll</DesktopStickyNotesLmdbLibrary>
+    <OutputPath>$(MSBuildProjectDirectory)\输出\DesktopStickyNotes-v$(Version)\</OutputPath>
     <SatelliteResourceLanguages>en;ja;ko</SatelliteResourceLanguages>
-    <DefaultItemExcludes>$(DefaultItemExcludes);对比_StickyMD\**;输出\**;PaperTodo_v*\**;.codex_decompile_debug\**;vendor\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);对比_StickyMD\**;输出\**;DesktopStickyNotes_v*\**;.codex_decompile_debug\**;vendor\**</DefaultItemExcludes>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
-  <!-- Store/MSIX builds opt into Windows SDK WinRT projections for StartupTask without changing
-       the target framework or Win7 best-effort behavior of the normal portable build. -->
-  <PropertyGroup Condition="'$(PaperTodoStoreBuild)' == 'true'">
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
-    <DefineConstants>$(DefineConstants);PAPERTODO_STORE_BUILD</DefineConstants>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(PaperTodoDefaultEnglish)' == 'true'">
-    <DefineConstants>$(DefineConstants);PAPERTODO_DEFAULT_ENGLISH</DefineConstants>
+  <PropertyGroup Condition="'$(DesktopStickyNotesDefaultEnglish)' == 'true'">
+    <DefineConstants>$(DefineConstants);DESKTOP_STICKY_NOTES_DEFAULT_ENGLISH</DefineConstants>
   </PropertyGroup>
 
   <!-- Keep the legacy compatibility shim and repository-level test programs out of the app assembly. -->
   <ItemGroup>
+    <Compile Remove="packaging\LegacyLauncher.cs" />
     <Compile Remove="win7.fork\**\*.cs" />
-    <Compile Remove="tests\PaperTodo.PersistenceChecks\**\*.cs" />
-    <Compile Remove="tests\PaperTodo.ClipboardImageChecks\**\*.cs" />
-    <Compile Remove="tests\PaperTodo.StickyChecks\**\*.cs" />
+    <Compile Remove="tests\DesktopStickyNotes.PersistenceChecks\**\*.cs" />
+    <Compile Remove="tests\DesktopStickyNotes.ClipboardImageChecks\**\*.cs" />
+    <Compile Remove="tests\DesktopStickyNotes.StickyChecks\**\*.cs" />
   </ItemGroup>
-  <ItemGroup Condition="'$(PaperTodoWin7BestEffort)' == 'true'">
+  <ItemGroup Condition="'$(DesktopStickyNotesWin7BestEffort)' == 'true'">
     <Compile Include="win7.fork\Win7Compatibility.cs" />
   </ItemGroup>
 
-  <!-- Microsoft Store flavor intentionally contains no telemetry implementation/resources.
-       AppState keeps its legacy telemetryEnabled field only for data-file compatibility. -->
-  <ItemGroup Condition="'$(PaperTodoStoreBuild)' == 'true'">
-    <Compile Remove="src\TelemetryService.cs" />
-    <Compile Remove="src\TelemetryCrashMarkerMigration.cs" />
-    <Compile Remove="src\TelemetryStrings.cs" />
-    <EmbeddedResource Remove="Resources\TelemetryStrings*.resx" />
-  </ItemGroup>
-
   <ItemGroup>
-    <EmbeddedResource Include="assets\PaperTodo.ico" />
+    <EmbeddedResource Include="assets\DesktopStickyNotes.ico" />
     <Content Include="native\everything\es.exe;native\everything\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
-    <Content Include="$(PaperTodoLmdbLibrary)">
-      <Link>papertodo_lmdb.dll</Link>
+    <Content Include="$(DesktopStickyNotesLmdbLibrary)">
+      <Link>desktopstickynotes_lmdb.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
@@ -79,9 +62,9 @@
     <Using Remove="System.Drawing" />
     <Using Remove="System.Windows.Forms" />
   </ItemGroup>
-  <Target Name="EnsurePaperTodoLmdbLibrary" BeforeTargets="PrepareForBuild">
+  <Target Name="EnsureDesktopStickyNotesLmdbLibrary" BeforeTargets="PrepareForBuild">
     <Error
-      Condition="!Exists('$(PaperTodoLmdbLibrary)')"
-      Text="PaperTodo's native LMDB library is missing. Restore native\lmdb\bin\win-x64\papertodo_lmdb.dll or build it with native\lmdb\build.ps1." />
+      Condition="!Exists('$(DesktopStickyNotesLmdbLibrary)')"
+      Text="DesktopStickyNotes's native LMDB library is missing. Restore native\lmdb\bin\win-x64\desktopstickynotes_lmdb.dll or build it with native\lmdb\build.ps1." />
   </Target>
 </Project>

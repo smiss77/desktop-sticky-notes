@@ -1,7 +1,7 @@
 bin/
 !native/lmdb/bin/
 !native/lmdb/bin/win-x64/
-!native/lmdb/bin/win-x64/papertodo_lmdb.dll
+!native/lmdb/bin/win-x64/desktopstickynotes_lmdb.dll
 obj/
 输出/
 .vs/
@@ -15,7 +15,7 @@ attachments/
 clipboard-history/
 opened-images/
 /native/everything/engine/
-PaperTodo.crash.log
+DesktopStickyNotes.crash.log
 telemetry.json
 telemetry.json.tmp
 telemetry-crash.json
