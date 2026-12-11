@@ -47,9 +47,23 @@ jobs:
       - name: Include licenses
         run: Copy-Item -LiteralPath LICENSE.md,THIRD-PARTY-NOTICES.md -Destination "$env:RUNNER_TEMP/sticky"
       - name: Build compatibility launcher for existing shortcuts
+        env:
+          VERSION_TAG: ${{ steps.meta.outputs.tag }}
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'sticky/PaperTodo.exe'
-          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /optimize+ /win32icon:assets/DesktopStickyNotes.ico "/out:$out" packaging/LegacyLauncher.cs
+          $source = (Resolve-Path -LiteralPath 'packaging/LegacyLauncher.cs').Path
+          $icon = (Resolve-Path -LiteralPath 'assets/DesktopStickyNotes.ico').Path
+          $version = $env:VERSION_TAG.Substring(1)
+          $metadata = Join-Path $env:RUNNER_TEMP 'LauncherVersion.cs'
+          @"
+          using System.Reflection;
+          [assembly: AssemblyTitle("桌面便利贴（兼容启动器）")]
+          [assembly: AssemblyProduct("桌面便利贴")]
+          [assembly: AssemblyVersion("$version.0")]
+          [assembly: AssemblyFileVersion("$version.0")]
+          [assembly: AssemblyInformationalVersion("$version")]
+          "@ | Set-Content -LiteralPath $metadata -Encoding utf8BOM
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ "/win32icon:$icon" "/out:$out" $source $metadata
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
