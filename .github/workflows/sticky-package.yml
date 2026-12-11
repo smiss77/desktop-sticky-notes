@@ -3,6 +3,12 @@ name: Windows sticky note package
 on:
   push:
     tags: ['*-sticky.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing sticky note version tag to package
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
           submodules: recursive
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
@@ -29,7 +37,7 @@ jobs:
         run: Copy-Item -LiteralPath LICENSE.md,THIRD-PARTY-NOTICES.md -Destination "$env:RUNNER_TEMP/sticky"
       - uses: actions/upload-artifact@v4
         with:
-          name: PaperTodo-Sticky-${{ github.ref_name }}-win-x64
+          name: PaperTodo-Sticky-${{ inputs.tag || github.ref_name }}-win-x64
           path: |
             ${{ runner.temp }}/sticky/PaperTodo.exe
             ${{ runner.temp }}/sticky/native/everything/es.exe
