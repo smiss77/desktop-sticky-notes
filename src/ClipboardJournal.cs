@@ -107,7 +107,10 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
             try
             {
                 var item = JsonSerializer.Deserialize<ClipRecord>(File.ReadAllBytes(path));
-                if (item == null || !string.Equals(Index(item), path, StringComparison.OrdinalIgnoreCase) || !Matches(item, query, token)) continue;
+                if (item?.Preview == null || !Enum.IsDefined(item.Kind) ||
+                    (item.Kind == ClipKind.Files && item.Files is not { Length: > 0 }) ||
+                    item.Files?.Any(string.IsNullOrWhiteSpace) == true ||
+                    !string.Equals(Index(item), path, StringComparison.OrdinalIgnoreCase) || !Matches(item, query, token)) continue;
                 if (skip > 0) { skip--; continue; }
                 result.Add(item);
                 if (result.Count > pageSize) break;
@@ -173,7 +176,8 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
     {
         if (_paused || _disposed) return;
         if (data.GetDataPresent("ExcludeClipboardContentFromMonitorProcessing", false)) return;
-        if (data.GetData("CanIncludeInClipboardHistory", false) is MemoryStream flag && flag.ToArray().FirstOrDefault() == 0) return;
+        const string historyFlag = "CanIncludeInClipboardHistory";
+        if (data.GetDataPresent(historyFlag, false) && !AllowsHistory(data.GetData(historyFlag, false))) return;
         var id = Guid.NewGuid();
         if (data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } paths)
         {
@@ -197,6 +201,21 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
                 encoder.Save(stream);
             });
         }
+    }
+
+    // Windows uses a little-endian DWORD. A present but unreadable flag cannot grant permission.
+    private static bool AllowsHistory(object? flag)
+    {
+        if (flag is byte[] bytes) return bytes is [1, 0, 0, 0, ..];
+        if (flag is not Stream { CanRead: true, CanSeek: true } stream) return flag is 1 or 1u;
+        var position = stream.Position;
+        try
+        {
+            stream.Position = 0;
+            Span<byte> value = stackalloc byte[sizeof(uint)];
+            return stream.ReadAtLeast(value, value.Length, throwOnEndOfStream: false) == value.Length && value is [1, 0, 0, 0];
+        }
+        finally { stream.Position = position; }
     }
 
     private void Save(ClipRecord entry, Action<string>? writePayload = null) => _ = Enqueue(() =>

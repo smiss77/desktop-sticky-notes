@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Ink;
 using System.Windows.Input;
@@ -23,7 +24,8 @@ internal static class Program
             image.Freeze();
             CheckNote(temp.FullName, image);
             CheckJournal(temp.FullName, image);
-            Console.WriteLine("PASS arithmetic, mixed note, moved original, restore, attachments, ink, clipboard images/files/repeats/pause/paging/clear");
+            CheckHistoryPolicy(temp.FullName);
+            Console.WriteLine("PASS arithmetic, mixed note, moved original, restore, attachments, ink, clipboard images/files/repeats/pause/paging/clear/privacy/damaged history");
         }
         finally { temp.Delete(recursive: true); }
     }
@@ -78,6 +80,32 @@ internal static class Program
         Require(File.Exists(attachment.StoredPath(root)) && !File.Exists(duplicate.StoredPath(root)), "file collection");
     }
 
+    private static void CheckHistoryPolicy(string root)
+    {
+        var dir = Path.Combine(root, "history-policy");
+        using var permission = new MemoryStream(new byte[] { 1, 0, 0, 0, 0, 0, 0, 0 }) { Position = 3 };
+        using (var journal = new ClipboardJournal(dir))
+        {
+            foreach (var (flag, text) in new (object, string)[]
+            {
+                (new byte[4], "private bytes"), (new MemoryStream(new byte[4]), "private stream"),
+                (0, "private integer"), (0u, "private DWORD"),
+                (new byte[] { 1, 1, 0, 0 }, "invalid flag"), (new byte[] { 1 }, "incomplete flag"),
+                (new byte[] { 1, 0, 0, 0 }, "public bytes"), (permission, "public stream"), (1u, "public DWORD")
+            })
+            {
+                var data = new DataObject(DataFormats.UnicodeText, text);
+                data.SetData("CanIncludeInClipboardHistory", flag, autoConvert: false);
+                journal.Record(data, DateTimeOffset.Now);
+            }
+        }
+        using var reader = new ClipboardJournal(dir);
+        Require(reader.ReadPage(0).Select(e => e.Preview).Order().SequenceEqual(new[] { "public bytes", "public DWORD", "public stream" }.Order()),
+            "only explicitly permitted clipboard data should be saved");
+        Require(Directory.GetFiles(dir, "*.txt", SearchOption.AllDirectories).Length == 3, "unexpected clipboard payload on disk");
+        Require(permission.Position == 3, "reading the history flag moved the source stream");
+    }
+
     private static void CheckJournal(string root, BitmapSource image)
     {
         var dir = Path.Combine(root, "clipboard-history"); var now = DateTimeOffset.Now;
@@ -103,6 +131,10 @@ internal static class Program
         Require(entries[2].Time - entries[0].Time == TimeSpan.FromSeconds(2), "copy time");
         Require(entries[^1].Kind == ClipKind.Files && entries[^1].Files![0].EndsWith("demo.pdf"), "file history");
         Require(entries[^2].Kind == ClipKind.Image && File.ReadAllBytes(restored.Payload(entries[^2])).Take(4).SequenceEqual(new byte[] { 137, 80, 78, 71 }), "image history");
+        foreach (var damaged in new[] { entries[2] with { Preview = null! }, entries[^1] with { Files = [null!] } })
+            File.WriteAllBytes(Path.ChangeExtension(restored.Payload(damaged), ".json"), JsonSerializer.SerializeToUtf8Bytes(damaged));
+        Require(restored.ReadPage(0, "B").Single().Id == entries[1].Id, "a damaged record hid a valid search result");
+        Require(restored.ReadPage(0, pageSize: 40).Length == 31, "a damaged record appeared in history");
         restored.ClearAsync().GetAwaiter().GetResult();
         Require(!Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Any(), "history clearing");
     }
