@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace PaperTodo;
@@ -50,8 +49,7 @@ public sealed partial class PaperWindow
 
     private void CloseExpandedPaperFromWindowGesture()
     {
-        // Keep the title-bar button as the only collapse-versus-hide authority. These gestures
-        // never call DeletePaper, remove a model, or invent a second close/save path.
-        _closeButton?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        if (CanDisplayAsCapsule()) SetCollapsedState(true);
+        else _controller.HidePaper(_paper);
     }
 }

@@ -98,7 +98,8 @@ public sealed partial class PaperWindow : Window
     private string? _activeOriginalItemId;
     private string? _activeOriginalText;
     private bool _suppressTodoBackspaceUntilKeyUp;
-    private Button? _closeButton;
+    private Button? _hideButton;
+    private Button? _deleteButton;
     private Grid _capsuleShell = null!;
     private EdgeCapsuleHost? _edgeCapsuleHost;
     // Cross-edge dragging owns a separate top-level window. The docked slot host never changes
@@ -173,7 +174,7 @@ public sealed partial class PaperWindow : Window
         AppTypography.FontFamilyFor(content: false, bold: _controller.State.CapsuleTextBold);
     private FontWeight CapsuleLabelFontWeight =>
         AppTypography.FontWeightFor(_controller.State.CapsuleTextBold);
-    private double TitleFontSize => VisualTextSizes.FontSize(12, _controller.State.TitleTextSize);
+    private double TitleFontSize => VisualTextSizes.FontSize(_paper.Type == PaperTypes.Note ? 14 : 12, _controller.State.TitleTextSize);
     private FontFamily TitleFontFamily =>
         AppTypography.FontFamilyForTitle(_controller.State.TitleTextBold);
     private FontWeight TitleFontWeight =>
@@ -1406,6 +1407,7 @@ public sealed partial class PaperWindow : Window
         Resources["PaperBorderBrushKey"] = PaperBorderBrush;
         Resources["TextBrushKey"] = TextBrush;
         Resources["WeakTextBrushKey"] = WeakTextBrush;
+        Resources["DangerTextBrushKey"] = TrashTextBrush;
         Resources["HoverBrushKey"] = HoverBrush;
         Resources["DropIndicatorBrushKey"] = DropIndicatorBrush;
         Resources["AppendDropBrushKey"] = AppendDropBrush;
@@ -1552,14 +1554,9 @@ public sealed partial class PaperWindow : Window
             _newNoteButton.FontSize = AppTypography.Scale(13);
         }
 
-        if (_closeButton != null)
+        if (_hideButton != null && _deleteButton != null)
         {
-            _closeButton.FontSize = AppTypography.Scale(16);
-            _closeButton.Margin = new Thickness(
-                AppTypography.Scale(1),
-                -AppTypography.Scale(0.6),
-                AppTypography.Scale(1),
-                AppTypography.Scale(0.6));
+            _hideButton.FontSize = _deleteButton.FontSize = AppTypography.Scale(16);
         }
 
         if (_noteBox != null)
@@ -1922,7 +1919,7 @@ public sealed partial class PaperWindow : Window
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Stretch,
             MinWidth = 38,
-            MaxWidth = 86,
+            MaxWidth = _paper.Type == PaperTypes.Note ? 164 : 86,
             ToolTip = Strings.Get("ToolTipEditTitle")
         };
         titleHost.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
@@ -1930,7 +1927,6 @@ public sealed partial class PaperWindow : Window
         var titleEditLayer = new Grid
         {
             MinWidth = 30,
-            MaxWidth = 76,
             MinHeight = TitleLineHeight + 1,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -2112,29 +2108,22 @@ public sealed partial class PaperWindow : Window
             actionButtons.Children.Add(_openMarkdownButton);
         }
 
-        _closeButton = IconButton("×", Strings.Get("ToolTipHideThisPaper"));
-        _closeButton.FontSize = AppTypography.Scale(16);
-        _closeButton.Margin = new Thickness(
-            AppTypography.Scale(1),
-            -AppTypography.Scale(0.6),
-            AppTypography.Scale(1),
-            AppTypography.Scale(0.6));
-        _closeButton.Click += (_, _) =>
-        {
-            if (CanDisplayAsCapsule())
-            {
-                SetCollapsedState(true);
-            }
-            else
-            {
-                _controller.HidePaper(_paper);
-            }
-        };
-        RefreshCloseButton();
+        var hideTitle = Strings.Get("ToolTipHideThisPaper");
+        _hideButton = IconButton("−", hideTitle);
+        System.Windows.Automation.AutomationProperties.SetName(_hideButton, hideTitle);
+        _hideButton.Click += (_, _) => _controller.HidePaper(_paper);
+
+        var deleteTitle = Strings.Get("DeletePaperTitle");
+        _deleteButton = IconButton("×", deleteTitle);
+        System.Windows.Automation.AutomationProperties.SetName(_deleteButton, deleteTitle);
+        _deleteButton.SetResourceReference(Control.ForegroundProperty, "DangerTextBrushKey");
+        _deleteButton.Click += (_, _) => ConfirmAndDeletePaper();
+        _hideButton.FontSize = _deleteButton.FontSize = AppTypography.Scale(16);
 
         actionButtons.Children.Add(_newTodoButton);
         actionButtons.Children.Add(_newNoteButton);
-        buttons.Children.Add(_closeButton);
+        buttons.Children.Add(_hideButton);
+        buttons.Children.Add(_deleteButton);
         UpdateTopBarNewPaperButtons();
 
         Grid.SetColumn(buttons, 1);
@@ -2204,7 +2193,7 @@ public sealed partial class PaperWindow : Window
             _topBarButtonsHost == null ||
             _topBarActionButtonsHost == null ||
             _paperIconButton == null ||
-            _closeButton == null ||
+            _hideButton == null || _deleteButton == null ||
             _paper.IsCollapsed)
         {
             return;
@@ -2231,7 +2220,7 @@ public sealed partial class PaperWindow : Window
                 _topBarTitleHost.Margin.Left +
                 _topBarTitleHost.Margin.Right;
             var actionButtonsWidth = VisibleTopBarActionButtonsWidth();
-            var persistentButtonsWidth = TopBarOuterWidth(_closeButton);
+            var persistentButtonsWidth = TopBarOuterWidth(_hideButton) + TopBarOuterWidth(_deleteButton);
 
             var hideRightButtons =
                 leftButtonWidth +
@@ -2969,10 +2958,8 @@ public sealed partial class PaperWindow : Window
         var dialog = new Window
         {
             Title = Strings.Get("DeletePaperTitle"),
-            Width = 300,
-            Height = 178,
-            MinWidth = 300,
-            MinHeight = 178,
+            Width = 340,
+            SizeToContent = SizeToContent.Height,
             WindowStartupLocation = canOwnDialog
                 ? WindowStartupLocation.CenterOwner
                 : WindowStartupLocation.CenterScreen,
@@ -3012,10 +2999,11 @@ public sealed partial class PaperWindow : Window
 
         var title = new TextBlock
         {
-            Text = Strings.Get("DeletePaperQuestion"),
-            Foreground = TextBrush,
+            Text = Strings.Format("DeletePaperQuestion", _controller.PaperTitleText(_paper)),
+            Foreground = TrashTextBrush,
             FontSize = AppTypography.Scale(16),
             FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 8)
         };
 
@@ -3043,8 +3031,10 @@ public sealed partial class PaperWindow : Window
 
         var cancel = DialogButton(Strings.Get("CommonCancel"), isDanger: false);
         cancel.IsCancel = true;
+        cancel.IsDefault = true;
         cancel.Margin = new Thickness(8, 0, 0, 0);
         cancel.Click += (_, _) => dialog.DialogResult = false;
+        dialog.ContentRendered += (_, _) => cancel.Focus();
 
         buttons.Children.Add(cancel);
 

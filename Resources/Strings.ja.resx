@@ -59,7 +59,7 @@ PaperTodo を手動でもう一度開いてください。問題が繰り返さ�
     <value>削除すると完全に取り除かれ、トレイからは復元できません。</value>
   </data>
   <data name="DeletePaperQuestion" xml:space="preserve">
-    <value>この紙片を削除しますか？</value>
+    <value>「{0}」を完全に削除しますか？</value>
   </data>
   <data name="DeletePaperTitle" xml:space="preserve">
     <value>紙片を削除</value>

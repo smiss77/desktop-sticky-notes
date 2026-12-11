@@ -52,27 +52,6 @@ public sealed partial class PaperWindow
         return _controller.CanPaperDisplayAsCapsule(_paper);
     }
 
-    private void RefreshCloseButton()
-    {
-        if (_closeButton == null)
-        {
-            return;
-        }
-
-        if (CanDisplayAsCapsule())
-        {
-            _closeButton.Content = "─";
-            _closeButton.ToolTip = Strings.Get("ToolTipCollapseToCapsule");
-            _closeButton.Cursor = Cursors.Hand;
-        }
-        else
-        {
-            _closeButton.Content = "×";
-            _closeButton.ToolTip = Strings.Get("ToolTipHideThisPaper");
-            _closeButton.Cursor = Cursors.Hand;
-        }
-    }
-
     private void RefreshPaperContextMenus()
     {
         if (!_isShellBuilt)
@@ -134,7 +113,6 @@ public sealed partial class PaperWindow
 
     public void UpdateCapsuleMode()
     {
-        RefreshCloseButton();
         if (!CanDisplayAsCapsule() && _paper.IsCollapsed)
         {
             RestoreFromCapsuleAfterEligibilityLoss();
@@ -153,7 +131,6 @@ public sealed partial class PaperWindow
 
     public void RefreshCapsuleEligibility()
     {
-        RefreshCloseButton();
         if (!CanDisplayAsCapsule() && _paper.IsCollapsed)
         {
             RestoreFromCapsuleAfterEligibilityLoss();
@@ -515,7 +492,6 @@ public sealed partial class PaperWindow
             }
             else
             {
-                RefreshCloseButton();
                 RefreshPaperContextMenus();
             }
             return;

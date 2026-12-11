@@ -59,7 +59,7 @@ Error: {0}</value>
     <value>This paper will be permanently removed and cannot be restored from the tray.</value>
   </data>
   <data name="DeletePaperQuestion" xml:space="preserve">
-    <value>Delete this paper?</value>
+    <value>Permanently delete “{0}”?</value>
   </data>
   <data name="DeletePaperTitle" xml:space="preserve">
     <value>Delete Paper</value>

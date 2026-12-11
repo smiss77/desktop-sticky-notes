@@ -66,7 +66,7 @@
     <value>删除后将永久移除，不能从托盘恢复。</value>
   </data>
   <data name="DeletePaperQuestion" xml:space="preserve">
-    <value>删除这张纸？</value>
+    <value>确定永久删除「{0}」吗？</value>
   </data>
   <data name="DeletePaperTitle" xml:space="preserve">
     <value>删除纸片</value>

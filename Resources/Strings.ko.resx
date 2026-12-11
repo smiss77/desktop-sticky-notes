@@ -59,7 +59,7 @@ PaperTodo를 수동으로 다시 여세요. 문제가 반복되면 PC를 다시 
     <value>삭제하면 영구적으로 제거되며 트레이에서 복원할 수 없습니다.</value>
   </data>
   <data name="DeletePaperQuestion" xml:space="preserve">
-    <value>이 종이를 삭제할까요?</value>
+    <value>‘{0}’을(를) 영구적으로 삭제할까요?</value>
   </data>
   <data name="DeletePaperTitle" xml:space="preserve">
     <value>종이 삭제</value>

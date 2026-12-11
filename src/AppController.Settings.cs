@@ -1350,8 +1350,7 @@ public sealed partial class AppController
         State.UsePersistentPowerShellProcess = false;
         State.PreferPowerShell7 = true;
         State.HideScriptRunWindow = true;
-        State.UseCapsuleMode = true;
-        State.UseDeepCapsuleMode = true;
+        State.UseCapsuleMode = false;
         State.ShowDeepCapsuleWhileExpanded = true;
         State.HideEdgeCapsuleCloseButtonOnHover = false;
         State.RememberDeepCapsuleExpandedPosition = true;
@@ -1379,8 +1378,8 @@ public sealed partial class AppController
             PaperWindow.StopPersistentScriptProcesses();
         }
 
-        SaveNow();
         ApplyGeneralSettingsAfterRestore();
+        SaveNow();
         RefreshSettingsWindowContent();
     }
 
@@ -1426,6 +1425,7 @@ public sealed partial class AppController
         RefreshPaperSystemVisibility(reapplyTaskbarShellState: true);
         RefreshTopBarNewPaperButtonsSetting();
         RefreshTopmostForForegroundWindow();
+        ApplyCapsuleModeToPapers();
 
         foreach (var window in _windows.Values)
         {
@@ -1433,13 +1433,13 @@ public sealed partial class AppController
             window.UpdateExternalMarkdownExtension();
             window.UpdateTodoLinkFeature();
             window.RefreshPaperTitle();
-            window.UpdateCapsuleMode();
             window.UpdateDeepCapsuleMode();
             window.UpdateDeepCapsuleExpandedSlotMode();
             window.UpdateEdgeCapsuleCloseButtonMode();
         }
 
         ArrangeDeepCapsules(animate: false);
+        RestoreMissingVisiblePaperSurfaces();
         RebuildTrayMenu();
         RefreshToolTipSetting();
     }
@@ -2396,7 +2396,16 @@ public sealed partial class AppController
     private void ToggleCapsuleMode()
     {
         State.UseCapsuleMode = !State.UseCapsuleMode;
+        ApplyCapsuleModeToPapers();
+        ArrangeDeepCapsules();
+        RestoreMissingVisiblePaperSurfaces();
+        SaveNow();
+        RebuildTrayMenu();
+        RefreshSettingsCapsuleToggleStates();
+    }
 
+    private void ApplyCapsuleModeToPapers()
+    {
         if (!State.UseCapsuleMode)
         {
             State.UseDeepCapsuleMode = false;
@@ -2420,12 +2429,6 @@ public sealed partial class AppController
                 SetPaperCollapsedRuntime(paper, collapsed: false, animate: false, saveGeometry: false);
             }
         }
-
-        ArrangeDeepCapsules();
-        RestoreMissingVisiblePaperSurfaces();
-        SaveNow();
-        RebuildTrayMenu();
-        RefreshSettingsCapsuleToggleStates();
     }
 
     private void ToggleTopBarNewTodoButton()

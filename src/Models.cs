@@ -308,7 +308,7 @@ public sealed class AppState
     public bool TitleTextBold { get; set; } = true;
     public string CapsuleTextSize { get; set; } = VisualTextSizes.Medium;
     public bool CapsuleTextBold { get; set; }
-    public bool UseCapsuleMode { get; set; } = true;
+    public bool UseCapsuleMode { get; set; }
     public bool UseDeepCapsuleMode { get; set; } = true;
     public string DeepCapsuleGapSize { get; set; } = DeepCapsuleGapSizes.Standard;
     public bool ShowTopBarNewTodoButton { get; set; } = true;
