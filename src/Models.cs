@@ -283,8 +283,7 @@ public sealed class AppState
     public string ColorScheme { get; set; } = ColorSchemes.Warm;
     public string MarkdownRenderMode { get; set; } = MarkdownRenderModes.Enhanced;
     public string ImageReferenceTextMode { get; set; } = ImageReferenceTextModes.Hidden;
-    public bool FullCalculator { get; set; }
-    public bool CalculatorRadians { get; set; }
+    public bool LegacyNoteZoomMigrated { get; set; }
     public ObservableCollection<string> PinnedNoteTools { get; set; } = NoteToolCatalog.DefaultPins();
     public ObservableCollection<string> FavoriteAppPaths { get; set; } = [];
     public string TodoVisualSize { get; set; } = TodoVisualSizes.Medium;

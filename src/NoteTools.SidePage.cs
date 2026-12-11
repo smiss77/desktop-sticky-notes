@@ -53,7 +53,7 @@ internal sealed partial class NoteTools
         var side = _sideWindow ??= new Window
         {
             Owner = _window, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
-            AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false,
+            AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, ShowActivated = false,
             WindowStartupLocation = WindowStartupLocation.Manual, Content = _panel,
             Title = T(_open + "Title"), UseLayoutRounding = true, Resources = _window.Resources
         };
@@ -63,7 +63,14 @@ internal sealed partial class NoteTools
         side.Top = Math.Clamp(note.Top, area.Top, area.Bottom - side.Height);
         if (!side.IsVisible)
         {
-            side.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; ClosePanel(); _window.Activate(); } };
+            side.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; ClosePanel(); } };
+            side.Closing += (_, _) =>
+            {
+                // Hand activation back before Windows chooses the next foreground window.
+                if (side.IsActive && _app.IsRunning && _paper.IsVisible && !_paper.IsCollapsed &&
+                    _window.IsVisible && _window.IsEnabled && _window.WindowState != WindowState.Minimized)
+                    _window.Activate();
+            };
             side.Closed += (_, _) => { if (ReferenceEquals(_sideWindow, side)) { _sideWindow = null; side.Content = null; ClosePanel(); } };
             side.Show();
         }
@@ -73,8 +80,8 @@ internal sealed partial class NoteTools
     {
         if (_sideWindow is not { } side) return;
         _sideWindow = null;
-        side.Content = null;
         side.Close();
+        side.Content = null;
     }
 
     private void HideSidePage()

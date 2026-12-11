@@ -260,7 +260,6 @@ public sealed partial class PaperWindow
             Foreground = TextBrush,
             CaretBrush = TextBrush,
             FontFamily = NoteTypography.FontFamily,
-            FontSize = NoteTypography.FontSize,
             FontStyle = NoteTypography.FontStyle,
             FontWeight = NoteTypography.FontWeight,
             FontStretch = NoteTypography.FontStretch,

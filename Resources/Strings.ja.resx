@@ -1053,7 +1053,7 @@ desktopstickynotes と DesktopStickyNotes_Bold（.ttf/.otf）の両方を置い�
   <data name="StickySearchTitle" xml:space="preserve"><value>ファイルを探す</value></data>
   <data name="StickyHistoryTitle" xml:space="preserve"><value>コピー履歴</value></data>
   <data name="StickyBlank" xml:space="preserve"><value>メモを書く…</value></data>
-  <data name="StickyDropHint" xml:space="preserve"><value>画像を貼り付けるか、ファイルをドロップ</value></data>
+  <data name="StickyDropHint" xml:space="preserve"><value>スクリーンショットを貼り付けたり、ファイルをドロップできます</value></data>
   <data name="StickyLayer" xml:space="preserve"><value>ウィンドウの位置</value></data>
   <data name="StickyLayerNormal" xml:space="preserve"><value>通常のウィンドウ</value></data>
   <data name="StickyLayerDesktop" xml:space="preserve"><value>デスクトップに固定</value></data>
@@ -1099,10 +1099,6 @@ desktopstickynotes と DesktopStickyNotes_Bold（.ttf/.otf）の両方を置い�
   <data name="StickyEditImage" xml:space="preserve"><value>描画ボードで編集</value></data>
   <data name="StickySaveDrawing" xml:space="preserve"><value>保存</value></data>
   <data name="StickyImageChanged" xml:space="preserve"><value>この画像はメモから削除されました。編集する画像を選んでください。</value></data>
-  <data name="StickySimple" xml:space="preserve"><value>シンプル</value></data>
-  <data name="StickyFull" xml:space="preserve"><value>関数電卓</value></data>
-  <data name="StickyDegrees" xml:space="preserve"><value>度数法。クリックでラジアンに切り替え</value></data>
-  <data name="StickyRadians" xml:space="preserve"><value>ラジアン。クリックで度数法に切り替え</value></data>
   <data name="StickyClearFormula" xml:space="preserve"><value>クリア</value></data>
   <data name="StickyInvalidFormula" xml:space="preserve"><value>式を確認してください</value></data>
   <data name="StickyHistoryQuery" xml:space="preserve"><value>コピー履歴を検索</value></data>

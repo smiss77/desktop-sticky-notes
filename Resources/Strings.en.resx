@@ -1099,10 +1099,6 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickyEditImage" xml:space="preserve"><value>Edit in drawing board</value></data>
   <data name="StickySaveDrawing" xml:space="preserve"><value>Save</value></data>
   <data name="StickyImageChanged" xml:space="preserve"><value>This image was removed from the note. Select an image to edit.</value></data>
-  <data name="StickySimple" xml:space="preserve"><value>Simple</value></data>
-  <data name="StickyFull" xml:space="preserve"><value>Scientific</value></data>
-  <data name="StickyDegrees" xml:space="preserve"><value>Degrees. Switch to radians</value></data>
-  <data name="StickyRadians" xml:space="preserve"><value>Radians. Switch to degrees</value></data>
   <data name="StickyClearFormula" xml:space="preserve"><value>Clear</value></data>
   <data name="StickyInvalidFormula" xml:space="preserve"><value>Invalid expression</value></data>
   <data name="StickyHistoryQuery" xml:space="preserve"><value>Search copy history</value></data>

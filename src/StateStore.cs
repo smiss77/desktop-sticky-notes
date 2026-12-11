@@ -57,7 +57,7 @@ public sealed class StateStore
                 ShowTopBarNewTodoButton = false, ShowTopBarExternalOpenButton = false,
                 HidePapersFromWindowSwitcher = false, HidePapersFromTaskbar = false,
                 EnableTodoNoteLinks = false, UseDeepCapsuleMode = false,
-                ImageReferenceTextMode = ImageReferenceTextModes.Hidden
+                ImageReferenceTextMode = ImageReferenceTextModes.Hidden, LegacyNoteZoomMigrated = true
             };
         }
 
@@ -523,6 +523,7 @@ public sealed class StateStore
 
         NormalizeGlobalState(state);
         NormalizePapers(state);
+        state.LegacyNoteZoomMigrated = true;
         NormalizeLinks(state);
     }
 
@@ -650,7 +651,8 @@ public sealed class StateStore
             paper.Title = PaperTitles.CleanCustomTitle(paper.Title, state.MaxTitleLength);
             paper.X = NormalizeCoordinate(paper.X, 120);
             paper.Y = NormalizeCoordinate(paper.Y, 120);
-            if (double.IsNaN(paper.TextZoom) || double.IsInfinity(paper.TextZoom) || paper.TextZoom <= 0)
+            // Earlier versions persisted 100% even when the reader never touched zoom.
+            if (!state.LegacyNoteZoomMigrated && paper.Type == PaperTypes.Note && paper.TextZoom == 1.0)
             {
                 paper.TextZoom = PaperLayoutDefaults.DefaultNoteTextZoom;
             }

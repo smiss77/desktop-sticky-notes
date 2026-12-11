@@ -1099,10 +1099,6 @@ desktopstickynotes와 DesktopStickyNotes_Bold(.ttf/.otf)를 함께 두세요.</v
   <data name="StickyEditImage" xml:space="preserve"><value>그림판에서 편집</value></data>
   <data name="StickySaveDrawing" xml:space="preserve"><value>저장</value></data>
   <data name="StickyImageChanged" xml:space="preserve"><value>메모에서 이미지가 삭제되었습니다. 편집할 이미지를 선택하세요.</value></data>
-  <data name="StickySimple" xml:space="preserve"><value>간단</value></data>
-  <data name="StickyFull" xml:space="preserve"><value>공학용</value></data>
-  <data name="StickyDegrees" xml:space="preserve"><value>도 단위입니다. 눌러서 라디안으로 전환</value></data>
-  <data name="StickyRadians" xml:space="preserve"><value>라디안 단위입니다. 눌러서 도 단위로 전환</value></data>
   <data name="StickyClearFormula" xml:space="preserve"><value>지우기</value></data>
   <data name="StickyInvalidFormula" xml:space="preserve"><value>잘못된 수식</value></data>
   <data name="StickyHistoryQuery" xml:space="preserve"><value>복사 기록 검색</value></data>

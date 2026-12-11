@@ -115,8 +115,10 @@ internal sealed partial class NoteTools : Grid
         content.RowDefinitions.Add(new());
         content.RowDefinitions.Add(new() { Height = GridLength.Auto });
         content.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        var hint = Label(T("Blank"), editor.FontSize, weak: true);
+        var hint = Label(T("Blank") + Environment.NewLine + T("DropHint"), editor.FontSize, weak: true);
         hint.SetBinding(TextBlock.FontSizeProperty, new System.Windows.Data.Binding(nameof(editor.FontSize)) { Source = editor });
+        hint.TextWrapping = TextWrapping.Wrap;
+        hint.TextTrimming = TextTrimming.None;
         hint.IsHitTestVisible = false;
         hint.VerticalAlignment = VerticalAlignment.Top;
         hint.Margin = editor.Margin;

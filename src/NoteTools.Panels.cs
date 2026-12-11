@@ -141,12 +141,6 @@ internal sealed partial class NoteTools
         var dock = new DockPanel();
         var display = new StackPanel();
         DockPanel.SetDock(display, Dock.Top); dock.Children.Add(display);
-        var sheet = new StackPanel();
-        var modes = new UniformGrid { Rows = 1, Margin = new Thickness(0, 0, 0, 6) };
-        var simple = ActionButton(T("Simple")); var full = ActionButton(T("Full"));
-        var radians = _app.State.CalculatorRadians;
-        var angle = ActionButton(T("Degrees"));
-        modes.Children.Add(simple); modes.Children.Add(full); modes.Children.Add(angle); display.Children.Add(modes);
         var input = Input(T("Formula"));
         input.MaxLength = NoteCalculator.MaxLength; input.Text = _expression; input.CaretIndex = input.Text.Length;
         display.Children.Add(WithHint(input, T("Formula")));
@@ -154,72 +148,46 @@ internal sealed partial class NoteTools
         display.Children.Add(answer);
         var insert = PrimaryButton(T("InsertAnswer"), () =>
         {
-            if (!NoteCalculator.TryCalculate(input.Text, out var result, radians)) return;
+            if (!NoteCalculator.TryCalculate(input.Text, out var result)) return;
             var text = $"{input.Text} = {result}";
             _edit(); _window.Activate(); _editor.InsertToolText(text); _editor.Focus();
         });
         DockPanel.SetDock(insert, Dock.Bottom); dock.Children.Add(insert);
         void Evaluate()
         {
-            answer.Text = NoteCalculator.TryCalculate(input.Text, out var result, radians) ? result : T("InvalidFormula");
+            answer.Text = NoteCalculator.TryCalculate(input.Text, out var result) ? result : T("InvalidFormula");
             AutomationProperties.SetName(answer, answer.Text);
             input.Focus(); input.CaretIndex = input.Text.Length;
         }
         void Update()
         {
             _expression = input.Text;
-            insert.IsEnabled = NoteCalculator.TryCalculate(input.Text, out var result, radians);
+            insert.IsEnabled = NoteCalculator.TryCalculate(input.Text, out var result);
             insert.Opacity = insert.IsEnabled ? 1 : 0.55;
             answer.Text = string.IsNullOrWhiteSpace(input.Text) ? "0" : result;
             answer.ToolTip = answer.Text;
         }
         input.TextChanged += (_, _) => Update();
         input.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Evaluate(); } };
-        var scienceKeys = new UniformGrid { Columns = 5, Margin = new Thickness(0, 0, 0, 4) };
-        sheet.Children.Add(scienceKeys);
         var keys = new UniformGrid { Columns = 4 };
-        sheet.Children.Add(keys);
         var actions = new UniformGrid { Columns = 2 };
         DockPanel.SetDock(actions, Dock.Bottom); dock.Children.Add(actions);
         void AddKey(Panel group, string key, Action action)
         {
             var button = ActionButton(key, action);
-            button.FontSize = group == scienceKeys ? 12 : 15;
-            button.Height = group == scienceKeys ? 25 : 30;
+            button.FontSize = 15;
+            button.Height = 30;
             button.Padding = new Thickness(1); button.Margin = new Thickness(2, 1, 2, 1);
             button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
             button.SetResourceReference(Control.ForegroundProperty, "TextBrushKey");
             group.Children.Add(button);
         }
-        void ReplaceSelection(string value, int caretInValue)
+        void ReplaceSelection(string value)
         {
             if (input.Text.Length - input.SelectionLength + value.Length > input.MaxLength) return;
             var start = input.SelectionStart;
             input.SelectedText = value;
-            input.Focus(); input.CaretIndex = start + caretInValue;
-        }
-        void FunctionKey(string prefix, string suffix)
-        {
-            // Apply to a selection or a completed expression, or leave the caret inside a new function.
-            if (input.SelectionLength == 0 && input.CaretIndex == input.Text.Length && insert.IsEnabled) input.SelectAll();
-            var selected = input.SelectedText;
-            var value = prefix + selected + suffix;
-            ReplaceSelection(value, selected.Length == 0 ? prefix.Length : value.Length);
-        }
-        foreach (var (face, prefix, suffix) in new[]
-        {
-            ("sin", "sin(", ")"), ("cos", "cos(", ")"), ("tan", "tan(", ")"), ("x²", "(", ")^2"), ("xʸ", "", "^"),
-            ("sin⁻¹", "asin(", ")"), ("cos⁻¹", "acos(", ")"), ("tan⁻¹", "atan(", ")"), ("√", "sqrt(", ")"), ("∛", "cbrt(", ")"),
-            ("ln", "ln(", ")"), ("log", "log(", ")"), ("eˣ", "exp(", ")"), ("|x|", "abs(", ")"), ("x!", "(", ")!"),
-            ("π", "", "π"), ("e", "", "e"), ("mod", "", " mod "), ("1/x", "1/(", ")"), ("10ˣ", "10^(", ")")
-        })
-        {
-            AddKey(scienceKeys, face, () =>
-            {
-                if (prefix.Length != 0) FunctionKey(prefix, suffix);
-                else if (suffix == "^" && input.SelectionLength > 0) FunctionKey("(", ")^");
-                else ReplaceSelection(suffix, suffix.Length);
-            });
+            input.Focus(); input.CaretIndex = start + value.Length;
         }
         foreach (var key in new[] { "(", ")", "%", "⌫", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "00", "+" })
         {
@@ -231,28 +199,14 @@ internal sealed partial class NoteTools
                 {
                     input.Focus(); input.CaretIndex++; return;
                 }
-                ReplaceSelection(value, value.Length);
+                ReplaceSelection(value);
             });
         }
         AddKey(actions, T("ClearFormula"), () => { input.Clear(); input.Focus(); });
         AddKey(actions, "=", Evaluate);
-        void Mode(bool expanded)
-        {
-            scienceKeys.Visibility = angle.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var button in new[] { simple, full }) button.ClearValue(Control.BackgroundProperty);
-            (expanded ? full : simple).SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
-            if (_app.State.FullCalculator != expanded) { _app.State.FullCalculator = expanded; _app.MarkDirty(); }
-        }
-        void UpdateAngle()
-        {
-            angle.Content = radians ? "RAD" : "DEG";
-            var name = T(radians ? "Radians" : "Degrees");
-            angle.ToolTip = name; AutomationProperties.SetName(angle, name);
-            Update();
-        }
-        angle.Click += (_, _) => { radians = !radians; _app.State.CalculatorRadians = radians; _app.MarkDirty(); UpdateAngle(); };
-        simple.Click += (_, _) => Mode(false); full.Click += (_, _) => Mode(true);
-        Mode(_app.State.FullCalculator); UpdateAngle(); dock.Children.Add(Scroll(sheet)); return dock;
+        Update();
+        dock.Children.Add(Scroll(keys));
+        return dock;
     }
 
     private static Grid WithHint(TextBox box, string hint)
@@ -383,16 +337,33 @@ internal sealed partial class NoteTools
         sort.Click += (_, _) => { _historyOldestFirst = !_historyOldestFirst; UpdateSortLabel(); Restart(debounce: false); };
         UpdateSortLabel();
         strip.Children.Add(sort);
-        var clear = ActionButton(T("Clear"), () =>
-        {
-            if (MessageBox.Show(_sideWindow ?? (Window)_window, T("ClearQuestion"), T("HistoryTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
-            {
-                _historyLimit = ClipboardJournal.PageSize;
-                _ = _app.Journal.ClearAsync();
-            }
-        });
+        var clear = ActionButton(T("Clear"));
         DockPanel.SetDock(clear, Dock.Right); strip.Children.Add(clear);
         DockPanel.SetDock(strip, Dock.Top); dock.Children.Add(strip);
+        var confirmation = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(3, 2, 0, 5) };
+        var question = Label(T("ClearQuestion"), 12);
+        question.TextWrapping = TextWrapping.Wrap;
+        confirmation.Children.Add(question);
+        var choices = new UniformGrid { Columns = 2 };
+        var cancel = ActionButton(Strings.Get("CommonCancel"));
+        var confirm = ActionButton(T("Clear"));
+        choices.Children.Add(cancel); choices.Children.Add(confirm);
+        confirmation.Children.Add(choices);
+        DockPanel.SetDock(confirmation, Dock.Top); dock.Children.Add(confirmation);
+        void ShowConfirmation(bool show)
+        {
+            confirmation.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            clear.IsEnabled = !show;
+            (show ? cancel : clear).Focus();
+        }
+        clear.Click += (_, _) => ShowConfirmation(true);
+        cancel.Click += (_, _) => ShowConfirmation(false);
+        confirm.Click += (_, _) =>
+        {
+            ShowConfirmation(false);
+            _historyLimit = ClipboardJournal.PageSize;
+            _ = _app.Journal.ClearAsync();
+        };
         _historyMore = ActionButton(T("LoadMoreHistory"), () => { _historyLimit += ClipboardJournal.PageSize; OnHistoryChanged(); });
         DockPanel.SetDock(_historyMore, Dock.Bottom); dock.Children.Add(_historyMore);
         dock.Children.Add(scroll);

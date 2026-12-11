@@ -42,7 +42,7 @@ public sealed partial class MarkdownTextBox : TextEditor
     private bool _pendingChangeTouchesFence;
     private int _queuedMarkdownRedrawStartLine = int.MaxValue;
     private readonly HashSet<int> _queuedImageRedrawLines = new();
-    private double _textZoom = 1.0;
+    private double _textZoom = PaperLayoutDefaults.DefaultNoteTextZoom;
     private string _noteId = "";
     private NoteImageStore? _imageStore;
     private readonly MarkdownMarkerColorizer _markerColorizer;
@@ -85,7 +85,7 @@ public sealed partial class MarkdownTextBox : TextEditor
     public MarkdownTextBox()
     {
         FontFamily = NoteTypography.FontFamily;
-        FontSize = NoteTypography.FontSize;
+        FontSize = ScaledFontSize(NoteTypography.FontSize);
         FontStyle = NoteTypography.FontStyle;
         FontWeight = NoteTypography.FontWeight;
         FontStretch = NoteTypography.FontStretch;
