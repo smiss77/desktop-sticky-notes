@@ -1101,6 +1101,8 @@
   <data name="StickyClearFormula" xml:space="preserve"><value>清除</value></data>
   <data name="StickyInvalidFormula" xml:space="preserve"><value>算式无效</value></data>
   <data name="StickyHistoryQuery" xml:space="preserve"><value>搜索复制历史</value></data>
+  <data name="StickyZoomOut" xml:space="preserve"><value>缩小正文</value></data>
+  <data name="StickyZoomIn" xml:space="preserve"><value>放大正文</value></data>
   <data name="StickyNoHistoryHits" xml:space="preserve"><value>没有匹配的复制记录</value></data>
   <data name="StickyEverythingHint" xml:space="preserve"><value>文件快搜需要 Everything。点下方按钮即可下载并连接官方便携版。</value></data>
   <data name="StickyInstallEverything" xml:space="preserve"><value>下载并启用 Everything</value></data>

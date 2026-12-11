@@ -809,7 +809,7 @@ public sealed partial class AppController : IDisposable
             return;
         }
 
-        var normalized = Math.Round(Math.Clamp(zoom, 0.5, 1.5), 1);
+        var normalized = PaperLayoutDefaults.NormalizeNoteTextZoom(zoom);
         if (Math.Abs(paper.TextZoom - normalized) < 0.001)
         {
             return;

@@ -23,6 +23,7 @@ internal sealed partial class NoteTools : Grid
     private readonly TextBlock _status = Label("", 11);
     private readonly Dictionary<string, Button> _tabs = new();
     private readonly Style _buttonStyle = PaperWindow.BuildIconButtonStyle();
+    private readonly Button _zoomOut, _zoomReset, _zoomIn;
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _setup;
     private string? _open;
@@ -35,14 +36,38 @@ internal sealed partial class NoteTools : Grid
         _window = owner; _app = app; _paper = paper; _editor = editor; _edit = edit;
         ColumnDefinitions.Add(new());
         ColumnDefinitions.Add(new() { Width = new GridLength(0) });
+        RowDefinitions.Add(new() { Height = GridLength.Auto });
         RowDefinitions.Add(new());
         RowDefinitions.Add(new() { Height = GridLength.Auto });
         RowDefinitions.Add(new() { Height = GridLength.Auto });
+
+        var zoomButtons = new StackPanel { Orientation = Orientation.Horizontal };
+        Button ZoomButton(string text, string title, Action action)
+        {
+            var button = ActionButton(title, action);
+            button.Content = text;
+            button.MinHeight = 21;
+            button.MinWidth = 22;
+            button.Padding = new Thickness(4, 0, 4, 0);
+            zoomButtons.Children.Add(button);
+            return button;
+        }
+        _zoomOut = ZoomButton("−", T("ZoomOut"), () => app.SetPaperTextZoom(paper, paper.TextZoom - PaperLayoutDefaults.NoteTextZoomStep));
+        _zoomReset = ZoomButton("", Strings.Get("ToolTipResetTextZoom"), () => app.SetPaperTextZoom(paper, 1.0));
+        _zoomReset.MinWidth = 42;
+        _zoomIn = ZoomButton("+", T("ZoomIn"), () => app.SetPaperTextZoom(paper, paper.TextZoom + PaperLayoutDefaults.NoteTextZoomStep));
+        var zoomFrame = new Border { Child = zoomButtons, CornerRadius = new CornerRadius(5), BorderThickness = new Thickness(1) };
+        zoomFrame.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
+        Children.Add(new Viewbox { Child = zoomFrame, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(4, 2, 8, 0) });
+        UpdateTextZoom(paper.TextZoom);
+
+        SetRow(content, 1);
         Children.Add(content);
         content.RowDefinitions.Add(new());
         content.RowDefinitions.Add(new() { Height = GridLength.Auto });
         content.RowDefinitions.Add(new() { Height = GridLength.Auto });
         var hint = Label(T("Blank"), editor.FontSize, weak: true);
+        hint.SetBinding(TextBlock.FontSizeProperty, new System.Windows.Data.Binding(nameof(editor.FontSize)) { Source = editor });
         hint.IsHitTestVisible = false;
         hint.VerticalAlignment = VerticalAlignment.Top;
         hint.Margin = editor.Margin;
@@ -64,7 +89,7 @@ internal sealed partial class NoteTools : Grid
         _status.Margin = new Thickness(12, 0, 12, 3);
         _status.TextWrapping = TextWrapping.Wrap;
         _status.Visibility = Visibility.Collapsed;
-        SetRow(_status, 1);
+        SetRow(_status, 2);
         Children.Add(_status);
 
         var bar = new UniformGrid { Rows = 1 };
@@ -104,7 +129,7 @@ internal sealed partial class NoteTools : Grid
         };
         var footer = new Border { Child = commands, Padding = new Thickness(4, 3, 8, 2), BorderThickness = new Thickness(0, 1, 0, 0) };
         footer.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
-        SetRow(footer, 2);
+        SetRow(footer, 3);
         Children.Add(footer);
         AllowDrop = true;
         PreviewDragOver += (_, e) =>
@@ -144,6 +169,16 @@ internal sealed partial class NoteTools : Grid
     }
 
     private readonly Action _refreshHint;
+
+    internal void UpdateTextZoom(double zoom)
+    {
+        _zoomReset.Content = $"{(int)Math.Round(zoom * 100)}%";
+        AutomationProperties.SetName(_zoomReset, $"{_zoomReset.Content}, {_zoomReset.ToolTip}");
+        _zoomOut.IsEnabled = zoom > PaperLayoutDefaults.MinNoteTextZoom;
+        _zoomIn.IsEnabled = zoom < PaperLayoutDefaults.MaxNoteTextZoom;
+        _zoomOut.Opacity = _zoomOut.IsEnabled ? 1 : 0.4;
+        _zoomIn.Opacity = _zoomIn.IsEnabled ? 1 : 0.4;
+    }
 
     private static TextBlock Label(string text, double size, bool weak = false)
     {

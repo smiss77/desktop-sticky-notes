@@ -23,6 +23,12 @@ public static class PaperLayoutDefaults
 
     public const double NoteDefaultWidth = 368;
     public const double NoteDefaultHeight = 396;
+    public const double MinNoteTextZoom = 0.5;
+    public const double MaxNoteTextZoom = 3.0;
+    public const double NoteTextZoomStep = 0.1;
+
+    public static double NormalizeNoteTextZoom(double zoom) =>
+        Math.Round(Math.Clamp(double.IsFinite(zoom) ? zoom : 1.0, MinNoteTextZoom, MaxNoteTextZoom), 1);
 }
 
 public static class MarkdownRenderModes

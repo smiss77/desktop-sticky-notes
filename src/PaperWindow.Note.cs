@@ -143,10 +143,9 @@ public sealed partial class PaperWindow
         }
         else
         {
-            var zoomHost = _textZoomIndicator?.Parent as UIElement;
             foreach (UIElement child in _shell.Children)
             {
-                if (Grid.GetRow(child) == 1 && !ReferenceEquals(child, zoomHost))
+                if (Grid.GetRow(child) == 1)
                 {
                     oldBodies.Add(child);
                 }
@@ -814,34 +813,13 @@ public sealed partial class PaperWindow
         }
 
         var zoom = CurrentTextZoom();
-        if (_noteBox != null)
-        {
-            var expectedFontSize = Math.Round(NoteTypography.FontSize * zoom, 1);
-            if (IsLoaded && Math.Abs(_noteBox.FontSize - expectedFontSize) > 0.001)
-            {
-                RebuildNoteBodyForMarkdownMode();
-            }
-            else
-            {
-                _noteBox.SetTextZoom(zoom);
-            }
-        }
-
-        if (_textZoomIndicator != null)
-        {
-            _textZoomIndicator.Text = $"{(int)Math.Round(zoom * 100)}%";
-            _textZoomIndicator.Foreground = WeakTextBrush;
-            _textZoomIndicator.Opacity = 0.55;
-            if (_textZoomIndicator.Parent is UIElement host)
-            {
-                host.Visibility = Math.Abs(zoom - 1.0) < 0.001 ? Visibility.Collapsed : Visibility.Visible;
-            }
-        }
+        _noteBox?.SetTextZoom(zoom);
+        _noteTools?.UpdateTextZoom(zoom);
     }
 
     private double CurrentTextZoom()
     {
-        return Math.Clamp(_paper.TextZoom, 0.5, 1.5);
+        return PaperLayoutDefaults.NormalizeNoteTextZoom(_paper.TextZoom);
     }
 
     private void OnWindowPreviewMouseWheel(object sender, MouseWheelEventArgs e)
@@ -856,8 +834,7 @@ public sealed partial class PaperWindow
             return;
         }
 
-        var step = e.Delta > 0 ? 0.1 : -0.1;
-        _controller.SetPaperTextZoom(_paper, _paper.TextZoom + step);
+        _controller.SetPaperTextZoom(_paper, CurrentTextZoom() + Math.Sign(e.Delta) * PaperLayoutDefaults.NoteTextZoomStep);
         e.Handled = true;
     }
 

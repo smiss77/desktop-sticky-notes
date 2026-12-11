@@ -183,7 +183,7 @@ public sealed partial class MarkdownTextBox : TextEditor
 
     public void SetTextZoom(double zoom)
     {
-        var normalized = Math.Clamp(zoom, 0.5, 1.5);
+        var normalized = PaperLayoutDefaults.NormalizeNoteTextZoom(zoom);
         if (Math.Abs(_textZoom - normalized) < 0.001 && Math.Abs(FontSize - ScaledFontSize(NoteTypography.FontSize)) < 0.001)
         {
             return;

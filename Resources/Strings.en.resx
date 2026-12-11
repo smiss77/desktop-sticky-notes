@@ -1088,6 +1088,8 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickyClearFormula" xml:space="preserve"><value>Clear</value></data>
   <data name="StickyInvalidFormula" xml:space="preserve"><value>Invalid expression</value></data>
   <data name="StickyHistoryQuery" xml:space="preserve"><value>Search copy history</value></data>
+  <data name="StickyZoomOut" xml:space="preserve"><value>Zoom out of note</value></data>
+  <data name="StickyZoomIn" xml:space="preserve"><value>Zoom into note</value></data>
   <data name="StickyNoHistoryHits" xml:space="preserve"><value>No matching copies</value></data>
   <data name="StickyEverythingHint" xml:space="preserve"><value>Fast file search uses Everything. Download and connect the official portable edition below.</value></data>
   <data name="StickyInstallEverything" xml:space="preserve"><value>Download and enable Everything</value></data>

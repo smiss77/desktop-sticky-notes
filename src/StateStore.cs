@@ -649,7 +649,7 @@ public sealed class StateStore
             {
                 paper.TextZoom = 1.0;
             }
-            paper.TextZoom = Math.Clamp(Math.Round(paper.TextZoom, 1), 0.5, 1.5);
+            paper.TextZoom = PaperLayoutDefaults.NormalizeNoteTextZoom(paper.TextZoom);
 
             paper.Width = NormalizePaperDimension(
                 paper.Width,

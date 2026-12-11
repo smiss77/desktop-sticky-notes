@@ -1088,6 +1088,8 @@ papertodo と PaperTodo_Bold（.ttf/.otf）の両方を置いてください。<
   <data name="StickyClearFormula" xml:space="preserve"><value>クリア</value></data>
   <data name="StickyInvalidFormula" xml:space="preserve"><value>式を確認してください</value></data>
   <data name="StickyHistoryQuery" xml:space="preserve"><value>コピー履歴を検索</value></data>
+  <data name="StickyZoomOut" xml:space="preserve"><value>本文を縮小</value></data>
+  <data name="StickyZoomIn" xml:space="preserve"><value>本文を拡大</value></data>
   <data name="StickyNoHistoryHits" xml:space="preserve"><value>一致する履歴はありません</value></data>
   <data name="StickyEverythingHint" xml:space="preserve"><value>高速検索には Everything を使います。下のボタンで公式ポータブル版をダウンロードして接続できます。</value></data>
   <data name="StickyInstallEverything" xml:space="preserve"><value>Everything をダウンロードして有効化</value></data>
