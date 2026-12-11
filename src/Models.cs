@@ -282,6 +282,7 @@ public sealed class AppState
     public string MarkdownRenderMode { get; set; } = MarkdownRenderModes.Enhanced;
     public string ImageReferenceTextMode { get; set; } = ImageReferenceTextModes.Hidden;
     public bool FullCalculator { get; set; }
+    public bool CalculatorRadians { get; set; }
     public string TodoVisualSize { get; set; } = TodoVisualSizes.Medium;
     public bool AutoClearCompletedTodos { get; set; }
     public bool AutoMoveCompletedTodosToBottom { get; set; }

@@ -139,47 +139,87 @@ internal sealed partial class NoteTools
     private UIElement CalculatorPage()
     {
         var dock = new DockPanel();
+        var display = new StackPanel();
+        DockPanel.SetDock(display, Dock.Top); dock.Children.Add(display);
         var sheet = new StackPanel();
         var modes = new UniformGrid { Rows = 1, Margin = new Thickness(0, 0, 0, 6) };
         var simple = ActionButton(T("Simple")); var full = ActionButton(T("Full"));
-        modes.Children.Add(simple); modes.Children.Add(full); sheet.Children.Add(modes);
+        var radians = _app.State.CalculatorRadians;
+        var angle = ActionButton(T("Degrees"));
+        modes.Children.Add(simple); modes.Children.Add(full); modes.Children.Add(angle); display.Children.Add(modes);
         var input = Input(T("Formula"));
-        input.MaxLength = 192; input.Text = _expression; input.CaretIndex = input.Text.Length;
-        sheet.Children.Add(WithHint(input, T("Formula")));
-        var answer = Label("0", 25); answer.Margin = new Thickness(4, 5, 4, 6); answer.TextAlignment = TextAlignment.Right;
-        sheet.Children.Add(answer);
+        input.MaxLength = NoteCalculator.MaxLength; input.Text = _expression; input.CaretIndex = input.Text.Length;
+        display.Children.Add(WithHint(input, T("Formula")));
+        var answer = Label("0", 25); answer.Margin = new Thickness(4, 3, 4, 4); answer.MinHeight = 30; answer.TextAlignment = TextAlignment.Right;
+        display.Children.Add(answer);
         var insert = PrimaryButton(T("InsertAnswer"), () =>
         {
-            if (!NoteCalculator.TryCalculate(input.Text, out var result)) return;
+            if (!NoteCalculator.TryCalculate(input.Text, out var result, radians)) return;
             var text = $"{input.Text} = {result}";
             _edit(); _window.Activate(); _editor.InsertToolText(text); _editor.Focus();
         });
         DockPanel.SetDock(insert, Dock.Bottom); dock.Children.Add(insert);
         void Evaluate()
         {
-            answer.Text = NoteCalculator.TryCalculate(input.Text, out var result) ? result : T("InvalidFormula");
+            answer.Text = NoteCalculator.TryCalculate(input.Text, out var result, radians) ? result : T("InvalidFormula");
             AutomationProperties.SetName(answer, answer.Text);
+            input.Focus(); input.CaretIndex = input.Text.Length;
         }
         void Update()
         {
             _expression = input.Text;
-            insert.IsEnabled = NoteCalculator.TryCalculate(input.Text, out _);
+            insert.IsEnabled = NoteCalculator.TryCalculate(input.Text, out var result, radians);
             insert.Opacity = insert.IsEnabled ? 1 : 0.55;
-            answer.Text = string.IsNullOrWhiteSpace(input.Text) ? "0" : "";
+            answer.Text = string.IsNullOrWhiteSpace(input.Text) ? "0" : result;
+            answer.ToolTip = answer.Text;
         }
         input.TextChanged += (_, _) => Update();
         input.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Evaluate(); } };
+        var scienceKeys = new UniformGrid { Columns = 5, Margin = new Thickness(0, 0, 0, 4) };
+        sheet.Children.Add(scienceKeys);
         var keys = new UniformGrid { Columns = 4 };
         sheet.Children.Add(keys);
         var actions = new UniformGrid { Columns = 2 };
-        sheet.Children.Add(actions);
+        DockPanel.SetDock(actions, Dock.Bottom); dock.Children.Add(actions);
         void AddKey(Panel group, string key, Action action)
         {
             var button = ActionButton(key, action);
-            button.FontSize = 15; button.Height = 30; button.Margin = new Thickness(2);
+            button.FontSize = group == scienceKeys ? 12 : 15;
+            button.Height = group == scienceKeys ? 25 : 30;
+            button.Padding = new Thickness(1); button.Margin = new Thickness(2, 1, 2, 1);
             button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
             button.SetResourceReference(Control.ForegroundProperty, "TextBrushKey");
             group.Children.Add(button);
+        }
+        void ReplaceSelection(string value, int caretInValue)
+        {
+            if (input.Text.Length - input.SelectionLength + value.Length > input.MaxLength) return;
+            var start = input.SelectionStart;
+            input.SelectedText = value;
+            input.Focus(); input.CaretIndex = start + caretInValue;
+        }
+        void FunctionKey(string prefix, string suffix)
+        {
+            // Apply to a selection or a completed expression, or leave the caret inside a new function.
+            if (input.SelectionLength == 0 && input.CaretIndex == input.Text.Length && insert.IsEnabled) input.SelectAll();
+            var selected = input.SelectedText;
+            var value = prefix + selected + suffix;
+            ReplaceSelection(value, selected.Length == 0 ? prefix.Length : value.Length);
+        }
+        foreach (var (face, prefix, suffix) in new[]
+        {
+            ("sin", "sin(", ")"), ("cos", "cos(", ")"), ("tan", "tan(", ")"), ("x²", "(", ")^2"), ("xʸ", "", "^"),
+            ("sin⁻¹", "asin(", ")"), ("cos⁻¹", "acos(", ")"), ("tan⁻¹", "atan(", ")"), ("√", "sqrt(", ")"), ("∛", "cbrt(", ")"),
+            ("ln", "ln(", ")"), ("log", "log(", ")"), ("eˣ", "exp(", ")"), ("|x|", "abs(", ")"), ("x!", "(", ")!"),
+            ("π", "", "π"), ("e", "", "e"), ("mod", "", " mod "), ("1/x", "1/(", ")"), ("10ˣ", "10^(", ")")
+        })
+        {
+            AddKey(scienceKeys, face, () =>
+            {
+                if (prefix.Length != 0) FunctionKey(prefix, suffix);
+                else if (suffix == "^" && input.SelectionLength > 0) FunctionKey("(", ")^");
+                else ReplaceSelection(suffix, suffix.Length);
+            });
         }
         foreach (var key in new[] { "(", ")", "%", "⌫", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "00", "+" })
         {
@@ -187,21 +227,32 @@ internal sealed partial class NoteTools
             {
                 if (key == "⌫" && input.SelectionLength == 0 && input.CaretIndex > 0) input.Select(input.CaretIndex - 1, 1);
                 string value = key == "⌫" ? "" : key;
-                if (input.Text.Length - input.SelectionLength + value.Length > input.MaxLength) return;
-                var caret = input.SelectionStart; input.SelectedText = value; input.CaretIndex = caret + value.Length; input.Focus();
+                if (key == ")" && input.SelectionLength == 0 && input.CaretIndex < input.Text.Length && input.Text[input.CaretIndex] == ')')
+                {
+                    input.Focus(); input.CaretIndex++; return;
+                }
+                ReplaceSelection(value, value.Length);
             });
         }
         AddKey(actions, T("ClearFormula"), () => { input.Clear(); input.Focus(); });
         AddKey(actions, "=", Evaluate);
         void Mode(bool expanded)
         {
-            keys.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+            scienceKeys.Visibility = angle.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
             foreach (var button in new[] { simple, full }) button.ClearValue(Control.BackgroundProperty);
             (expanded ? full : simple).SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
             if (_app.State.FullCalculator != expanded) { _app.State.FullCalculator = expanded; _app.MarkDirty(); }
         }
+        void UpdateAngle()
+        {
+            angle.Content = radians ? "RAD" : "DEG";
+            var name = T(radians ? "Radians" : "Degrees");
+            angle.ToolTip = name; AutomationProperties.SetName(angle, name);
+            Update();
+        }
+        angle.Click += (_, _) => { radians = !radians; _app.State.CalculatorRadians = radians; _app.MarkDirty(); UpdateAngle(); };
         simple.Click += (_, _) => Mode(false); full.Click += (_, _) => Mode(true);
-        Mode(_app.State.FullCalculator); Update(); dock.Children.Add(Scroll(sheet)); return dock;
+        Mode(_app.State.FullCalculator); UpdateAngle(); dock.Children.Add(Scroll(sheet)); return dock;
     }
 
     private static Grid WithHint(TextBox box, string hint)

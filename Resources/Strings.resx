@@ -1099,7 +1099,9 @@
   <data name="StickySaveDrawing" xml:space="preserve"><value>保存</value></data>
   <data name="StickyImageChanged" xml:space="preserve"><value>这张图片已从正文移除，请重新选择要编辑的图片。</value></data>
   <data name="StickySimple" xml:space="preserve"><value>简约</value></data>
-  <data name="StickyFull" xml:space="preserve"><value>完整</value></data>
+  <data name="StickyFull" xml:space="preserve"><value>完整（科学）</value></data>
+  <data name="StickyDegrees" xml:space="preserve"><value>角度制，点击切换为弧度制</value></data>
+  <data name="StickyRadians" xml:space="preserve"><value>弧度制，点击切换为角度制</value></data>
   <data name="StickyClearFormula" xml:space="preserve"><value>清除</value></data>
   <data name="StickyInvalidFormula" xml:space="preserve"><value>算式无效</value></data>
   <data name="StickyHistoryQuery" xml:space="preserve"><value>搜索复制历史</value></data>
