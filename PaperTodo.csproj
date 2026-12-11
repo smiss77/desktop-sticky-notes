@@ -17,8 +17,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Version>3.40</Version>
     <AssemblyVersion>3.40.0.0</AssemblyVersion>
-    <FileVersion>3.40.0.2</FileVersion>
-    <InformationalVersion>3.40-sticky.2</InformationalVersion>
+    <FileVersion>3.40.0.3</FileVersion>
+    <InformationalVersion>3.40-sticky.3</InformationalVersion>
     <!-- Keep tray header "PaperTodo v3.40" free of +commit suffixes from SourceLink. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>assets\PaperTodo.ico</ApplicationIcon>

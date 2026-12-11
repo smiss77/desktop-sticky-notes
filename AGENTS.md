@@ -115,6 +115,8 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 
 版本号显式维护在 `PaperTodo.csproj`，不要恢复自动递增版本号。
 
+便利贴试用版使用 `3.40-sticky.N` 形式的标签。`sticky-package.yml` 从标签构建 Windows x64 精简 ZIP，发布预览版时将该构建产物作为 Release 附件。
+
 普通编译：
 
 ```powershell
