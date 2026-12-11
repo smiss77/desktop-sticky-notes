@@ -296,32 +296,56 @@ internal sealed partial class NoteTools
     }
 
     private StackPanel? _historyList;
-    private Button? _older, _newer;
-    private int _page;
+    private Button? _historyMore;
+    private int _historyLimit;
+    private bool _historyOldestFirst;
     private string _historyQuery = "";
     private CancellationTokenSource? _historyRead;
     private UIElement HistoryPage()
     {
-        var dock = new DockPanel(); var strip = new WrapPanel();
+        var dock = new DockPanel();
         var search = Input(T("HistoryQuery")); search.MaxLength = 240; search.Text = _historyQuery;
         var filter = WithHint(search, T("HistoryQuery")); filter.Margin = new Thickness(0, 0, 0, 5);
         DockPanel.SetDock(filter, Dock.Top); dock.Children.Add(filter);
-        search.TextChanged += (_, _) => { _historyQuery = search.Text.Trim(); _page = 0; RefreshHistory(debounce: true); };
-        var pause = ActionButton(T("Pause"));
-        void UpdatePause() { var name = T(_app.State.PauseClipboardHistory ? "Resume" : "Pause"); pause.Content = name; AutomationProperties.SetName(pause, name); pause.ToolTip = name; }
-        pause.Click += (_, _) => { _app.State.PauseClipboardHistory = !_app.State.PauseClipboardHistory; _app.Journal.Pause(_app.State.PauseClipboardHistory); _app.MarkDirty(); UpdatePause(); };
-        UpdatePause(); strip.Children.Add(pause);
-        strip.Children.Add(ActionButton(T("Clear"), () =>
+
+        _historyList = new StackPanel();
+        var scroll = Scroll(_historyList);
+        var strip = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 3) };
+        var sort = ActionButton(T("SortHistory"));
+        void UpdateSortLabel()
         {
-            if (MessageBox.Show(_window, T("ClearQuestion"), T("HistoryTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
-            { _page = 0; _ = _app.Journal.ClearAsync(); }
-        }));
-        _newer = ActionButton(T("Newer"), () => { if (_page > 0) _page--; OnHistoryChanged(); });
-        _older = ActionButton(T("Older"), () => { _page++; OnHistoryChanged(); });
-        strip.Children.Add(_newer); strip.Children.Add(_older);
-        DockPanel.SetDock(strip, Dock.Bottom); dock.Children.Add(strip);
-        _historyList = new StackPanel(); dock.Children.Add(Scroll(_historyList)); _page = 0;
-        _app.Journal.Changed += OnHistoryChanged; OnHistoryChanged(); return dock;
+            var label = T(_historyOldestFirst ? "OldestFirst" : "NewestFirst");
+            sort.Content = (_historyOldestFirst ? "↑ " : "↓ ") + label;
+            AutomationProperties.SetName(sort, $"{sort.ToolTip}, {label}");
+        }
+        void Restart(bool debounce)
+        {
+            _historyLimit = ClipboardJournal.PageSize;
+            scroll.ScrollToTop();
+            _historyList.Children.Clear();
+            _historyMore!.Visibility = Visibility.Collapsed;
+            RefreshHistory(debounce);
+        }
+        search.TextChanged += (_, _) => { _historyQuery = search.Text.Trim(); Restart(debounce: true); };
+        sort.Click += (_, _) => { _historyOldestFirst = !_historyOldestFirst; UpdateSortLabel(); Restart(debounce: false); };
+        UpdateSortLabel();
+        strip.Children.Add(sort);
+        var clear = ActionButton(T("Clear"), () =>
+        {
+            if (MessageBox.Show(_sideWindow ?? (Window)_window, T("ClearQuestion"), T("HistoryTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+            {
+                _historyLimit = ClipboardJournal.PageSize;
+                _ = _app.Journal.ClearAsync();
+            }
+        });
+        DockPanel.SetDock(clear, Dock.Right); strip.Children.Add(clear);
+        DockPanel.SetDock(strip, Dock.Top); dock.Children.Add(strip);
+        _historyMore = ActionButton(T("LoadMoreHistory"), () => { _historyLimit += ClipboardJournal.PageSize; OnHistoryChanged(); });
+        DockPanel.SetDock(_historyMore, Dock.Bottom); dock.Children.Add(_historyMore);
+        dock.Children.Add(scroll);
+        _app.Journal.Changed += OnHistoryChanged;
+        Restart(debounce: false);
+        return dock;
     }
 
     private void OnHistoryChanged() => RefreshHistory(debounce: false);
@@ -330,18 +354,27 @@ internal sealed partial class NoteTools
     {
         _historyRead?.Cancel();
         using var request = new CancellationTokenSource(); _historyRead = request;
-        var page = _page;
+        var limit = _historyLimit;
+        var oldestFirst = _historyOldestFirst;
         var query = _historyQuery;
+        _historyMore!.IsEnabled = false;
         try
         {
             if (debounce) await Task.Delay(180, request.Token);
-            var list = await Task.Run(() => _app.Journal.ReadPage(page, query, request.Token), request.Token);
+            var list = await Task.Run(() => _app.Journal.ReadPage(0, query, request.Token, oldestFirst, limit), request.Token);
             if (request.IsCancellationRequested || _open != "History" || _historyList == null) return;
-            _historyList.Children.Clear(); _older!.IsEnabled = list.Length > ClipboardJournal.PageSize; _newer!.IsEnabled = page > 0;
+            var rows = _historyList.Children.OfType<Button>().ToDictionary(button => (Guid)button.Tag);
+            _historyList.Children.Clear();
+            _historyMore.Visibility = list.Length > limit ? Visibility.Visible : Visibility.Collapsed;
             if (_app.Journal.Error != null) Status(_app.Journal.Error);
             if (list.Length == 0) _historyList.Children.Add(Label(T(query.Length == 0 ? "EmptyHistory" : "NoHistoryHits"), 12, weak: true));
-            foreach (var entry in list.Take(ClipboardJournal.PageSize))
+            foreach (var entry in list.Take(limit))
             {
+                if (rows.TryGetValue(entry.Id, out var existing))
+                {
+                    _historyList.Children.Add(existing);
+                    continue;
+                }
                 var type = T(entry.Kind.ToString());
                 var detail = $"{entry.Time.ToLocalTime():yyyy-MM-dd HH:mm:ss}  ·  {type}";
                 BitmapImage? preview = null;
@@ -350,12 +383,17 @@ internal sealed partial class NoteTools
                     try { preview = new BitmapImage(); preview.BeginInit(); preview.DecodePixelWidth = 60; preview.CacheOption = BitmapCacheOption.OnLoad; preview.UriSource = new Uri(_app.Journal.Payload(entry)); preview.EndInit(); preview.Freeze(); }
                     catch (Exception) { preview = null; }
                 }
-                _historyList.Children.Add(ResultButton(entry.Preview, detail, () => InsertClip(entry), preview));
+                var button = ResultButton(entry.Preview, detail, () => InsertClip(entry), preview);
+                button.Tag = entry.Id;
+                _historyList.Children.Add(button);
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { if (_open == "History") Status(ex.Message); }
-        finally { if (ReferenceEquals(_historyRead, request)) _historyRead = null; }
+        catch (Exception ex) { if (!request.IsCancellationRequested && _open == "History") Status(ex.Message); }
+        finally
+        {
+            if (ReferenceEquals(_historyRead, request)) { _historyRead = null; _historyMore.IsEnabled = true; }
+        }
     }
 
     private async void InsertClip(ClipRecord entry)

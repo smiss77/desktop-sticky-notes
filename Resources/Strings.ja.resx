@@ -1065,12 +1065,14 @@ papertodo と PaperTodo_Bold（.ttf/.otf）の両方を置いてください。<
   <data name="StickySelectFile" xml:space="preserve"><value>ファイルを選ぶとメモに保存されます</value></data>
   <data name="StickyNoHits" xml:space="preserve"><value>一致するファイルがありません</value></data>
   <data name="StickySearchUnavailable" xml:space="preserve"><value>インデックスを利用できません。下から参照できます</value></data>
-  <data name="StickyPause" xml:space="preserve"><value>一時停止</value></data>
-  <data name="StickyResume" xml:space="preserve"><value>再開</value></data>
+  <data name="SettingsRecordClipboardHistory" xml:space="preserve"><value>コピー履歴を記録する</value></data>
+  <data name="TipRecordClipboardHistory" xml:space="preserve"><value>コピーしたテキスト、画像、ファイルのパスをこの PC に保存します。オフにした後も過去の履歴を表示できます。</value></data>
   <data name="StickyClear" xml:space="preserve"><value>消去</value></data>
   <data name="StickyClearQuestion" xml:space="preserve"><value>この PC のコピー履歴をすべて消去しますか？</value></data>
-  <data name="StickyNewer" xml:space="preserve"><value>新しい履歴</value></data>
-  <data name="StickyOlder" xml:space="preserve"><value>古い履歴</value></data>
+  <data name="StickySortHistory" xml:space="preserve"><value>時刻の並び順を切り替える</value></data>
+  <data name="StickyNewestFirst" xml:space="preserve"><value>新しい順</value></data>
+  <data name="StickyOldestFirst" xml:space="preserve"><value>古い順</value></data>
+  <data name="StickyLoadMoreHistory" xml:space="preserve"><value>履歴をさらに表示</value></data>
   <data name="StickyEmptyHistory" xml:space="preserve"><value>コピーした文字、画像、ファイルがここに表示されます</value></data>
   <data name="StickyText" xml:space="preserve"><value>テキスト</value></data>
   <data name="StickyImage" xml:space="preserve"><value>画像</value></data>

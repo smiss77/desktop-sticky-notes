@@ -1065,12 +1065,14 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickySelectFile" xml:space="preserve"><value>Choose a file to add it to this note</value></data>
   <data name="StickyNoHits" xml:space="preserve"><value>No matching files</value></data>
   <data name="StickySearchUnavailable" xml:space="preserve"><value>Search index unavailable. Browse files below.</value></data>
-  <data name="StickyPause" xml:space="preserve"><value>Pause</value></data>
-  <data name="StickyResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="SettingsRecordClipboardHistory" xml:space="preserve"><value>Record clipboard history</value></data>
+  <data name="TipRecordClipboardHistory" xml:space="preserve"><value>Save copied text, images and file paths on this PC. Turning this off keeps existing entries available.</value></data>
   <data name="StickyClear" xml:space="preserve"><value>Clear</value></data>
   <data name="StickyClearQuestion" xml:space="preserve"><value>Clear all clipboard history on this PC?</value></data>
-  <data name="StickyNewer" xml:space="preserve"><value>Newer</value></data>
-  <data name="StickyOlder" xml:space="preserve"><value>Older</value></data>
+  <data name="StickySortHistory" xml:space="preserve"><value>Switch time order</value></data>
+  <data name="StickyNewestFirst" xml:space="preserve"><value>Newest first</value></data>
+  <data name="StickyOldestFirst" xml:space="preserve"><value>Oldest first</value></data>
+  <data name="StickyLoadMoreHistory" xml:space="preserve"><value>Load more entries</value></data>
   <data name="StickyEmptyHistory" xml:space="preserve"><value>Copied text, images and files appear here</value></data>
   <data name="StickyText" xml:space="preserve"><value>Text</value></data>
   <data name="StickyImage" xml:space="preserve"><value>Image</value></data>

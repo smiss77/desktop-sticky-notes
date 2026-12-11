@@ -41,16 +41,22 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
     internal string Payload(ClipRecord entry) => Stem(entry) + (entry.Kind == ClipKind.Image ? ".png" : ".txt");
     private string Index(ClipRecord entry) => Stem(entry) + ".json";
 
-    private IEnumerable<string> IndexFiles() => Directory.Exists(directory)
-        ? Directory.EnumerateDirectories(directory, "????-??-??").OrderDescending(StringComparer.Ordinal)
-            .SelectMany(day => Directory.EnumerateFiles(day, "*.json").OrderDescending(StringComparer.Ordinal))
-        : [];
+    private IEnumerable<string> IndexFiles(bool oldestFirst = false)
+    {
+        if (!Directory.Exists(directory)) return [];
+        IOrderedEnumerable<string> Sort(IEnumerable<string> paths) => oldestFirst
+            ? paths.Order(StringComparer.Ordinal)
+            : paths.OrderDescending(StringComparer.Ordinal);
+        return Sort(Directory.EnumerateDirectories(directory, "????-??-??"))
+            .SelectMany(day => Sort(Directory.EnumerateFiles(day, "*.json")));
+    }
 
-    internal ClipRecord[] ReadPage(int page, string query = "", CancellationToken token = default)
+    internal ClipRecord[] ReadPage(int page, string query = "", CancellationToken token = default,
+        bool oldestFirst = false, int pageSize = PageSize)
     {
         var result = new List<ClipRecord>();
-        var skip = (long)Math.Max(0, page) * PageSize;
-        foreach (var path in IndexFiles())
+        var skip = (long)Math.Max(0, page) * pageSize;
+        foreach (var path in IndexFiles(oldestFirst))
         {
             token.ThrowIfCancellationRequested();
             try
@@ -59,7 +65,7 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
                 if (item == null || !string.Equals(Index(item), path, StringComparison.OrdinalIgnoreCase) || !Matches(item, query, token)) continue;
                 if (skip > 0) { skip--; continue; }
                 result.Add(item);
-                if (result.Count > PageSize) break;
+                if (result.Count > pageSize) break;
             }
             catch (FileNotFoundException) { }
             catch (JsonException) { /* A damaged event does not hide the other copies. */ }

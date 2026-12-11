@@ -1040,6 +1040,8 @@ public sealed partial class AppController
         leftColumn.Children.Add(WrapWithHint(_settingsStartupCheckBox, "TipStartup"));
         leftColumn.Children.Add(WrapWithHint(SettingsToggle(Strings.Get("SettingsEnableToolTips"), State.EnableToolTips, ToggleToolTips), "TipEnableToolTips"));
         leftColumn.Children.Add(WrapWithHint(SettingsToggle(Strings.Get("SettingsEnableAnimations"), State.EnableAnimations, ToggleAnimations), "TipEnableAnimations"));
+        leftColumn.Children.Add(WrapWithHint(SettingsToggle(Strings.Get("SettingsRecordClipboardHistory"), !State.PauseClipboardHistory,
+            () => SetClipboardHistoryPaused(!State.PauseClipboardHistory)), "TipRecordClipboardHistory"));
         if (advanced)
         {
             _settingsHidePapersFromTaskbarCheckBox = MarkAdvancedSetting(SettingsToggle(Strings.Get("SettingsHidePapersFromTaskbar"), State.HidePapersFromTaskbar, ToggleHidePapersFromTaskbar));
@@ -1338,6 +1340,7 @@ public sealed partial class AppController
         State.HidePapersFromWindowSwitcher = true;
         State.EnableToolTips = true;
         State.EnableAnimations = true;
+        SetClipboardHistoryPaused(false);
         State.FullscreenTopmostMode = FullscreenTopmostModes.Avoid;
         State.MarkdownRenderMode = MarkdownRenderModes.Enhanced;
         State.ShowTopBarNewTodoButton = true;
@@ -2352,6 +2355,14 @@ public sealed partial class AppController
         PaperWindow.EnsurePersistentScriptProcessForSettings(State);
         SaveNow();
         RefreshSettingsWindowContent();
+    }
+
+    private void SetClipboardHistoryPaused(bool paused)
+    {
+        if (State.PauseClipboardHistory == paused) return;
+        State.PauseClipboardHistory = paused;
+        Journal.Pause(paused);
+        MarkDirty();
     }
 
     private void ToggleToolTips()

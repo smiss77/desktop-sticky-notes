@@ -233,6 +233,7 @@ internal sealed partial class NoteTools : Grid
         _historyRead?.Cancel(); _historyRead = null;
         _app.Journal.Changed -= OnHistoryChanged;
         _historyList = null;
+        _historyMore = null;
         _attachmentPageList = null;
         _tabs[_open].ClearValue(Control.ForegroundProperty);
         _tabs[_open].ClearValue(Control.BackgroundProperty);

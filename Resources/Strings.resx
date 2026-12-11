@@ -1078,12 +1078,14 @@
   <data name="StickySelectFile" xml:space="preserve"><value>点选文件以存入便签</value></data>
   <data name="StickyNoHits" xml:space="preserve"><value>没有找到匹配的文件</value></data>
   <data name="StickySearchUnavailable" xml:space="preserve"><value>索引暂不可用，可以在下方浏览文件</value></data>
-  <data name="StickyPause" xml:space="preserve"><value>暂停记录</value></data>
-  <data name="StickyResume" xml:space="preserve"><value>继续记录</value></data>
+  <data name="SettingsRecordClipboardHistory" xml:space="preserve"><value>记录复制历史</value></data>
+  <data name="TipRecordClipboardHistory" xml:space="preserve"><value>在本机保存复制的文字、图片和文件路径。关闭后，已有记录仍可查看。</value></data>
   <data name="StickyClear" xml:space="preserve"><value>清空</value></data>
   <data name="StickyClearQuestion" xml:space="preserve"><value>清空本机所有复制历史？</value></data>
-  <data name="StickyNewer" xml:space="preserve"><value>较新</value></data>
-  <data name="StickyOlder" xml:space="preserve"><value>更早</value></data>
+  <data name="StickySortHistory" xml:space="preserve"><value>切换时间排序</value></data>
+  <data name="StickyNewestFirst" xml:space="preserve"><value>最新在前</value></data>
+  <data name="StickyOldestFirst" xml:space="preserve"><value>最早在前</value></data>
+  <data name="StickyLoadMoreHistory" xml:space="preserve"><value>加载更多记录</value></data>
   <data name="StickyEmptyHistory" xml:space="preserve"><value>复制的文字、图片和文件会出现在这里</value></data>
   <data name="StickyText" xml:space="preserve"><value>文字</value></data>
   <data name="StickyImage" xml:space="preserve"><value>图片</value></data>
