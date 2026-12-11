@@ -118,7 +118,7 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 
 桌面便利贴使用独立的三段版本号，唯一版本源是 `DesktopStickyNotes.csproj` 的 `Version`。修订号用于修复，次版本号用于新功能。Git 标签为 `v主版本.次版本.修订号`。
 
-`sticky-package.yml` 从与项目版本一致的标签构建 Windows x64 便携包。发布试用版时将 `Desktop-Sticky-Notes-v版本号-win-x64.zip` 作为 GitHub 预发布的附件。
+`sticky-package.yml` 从与项目版本一致的标签构建 Windows x64 轻量版和 Portable 版。试用版的 GitHub 预发布附件分别为 `Desktop-Sticky-Notes-v版本号-win-x64.zip` 和 `Desktop-Sticky-Notes-v版本号-win-x64-portable.zip`。给已有版本补包时，在 `main` 手动运行工作流并将 `tag` 设为原标签，只上传新增附件。
 
 普通编译：
 
@@ -126,7 +126,7 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 dotnet build DesktopStickyNotes.csproj -c Release
 ```
 
-便携包使用 .NET 10 Desktop Runtime，只提供 `DesktopStickyNotes.exe` 作为便签的启动入口。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
+轻量版使用电脑上的 .NET 10 Desktop Runtime，Portable 版随包分发运行时及其许可。两个包都使用 `DesktopStickyNotes.exe` 启动。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
 
 Release 附件上线后，再更新 Gist `80450bc432cb85945efa75898113ea10` 中的 `desktop-sticky-notes-version.txt` 为三段版本号。该文件供客户端匿名读取，仅写版本号。
 

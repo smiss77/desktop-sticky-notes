@@ -24,9 +24,12 @@
 
 ## 下载与运行
 
-1. 打开公开发行页，在最新版本的「Assets」中下载文件名以 `win-x64.zip` 结尾的便携包。[GitHub Releases](https://github.com/smiss77/desktop-sticky-notes/releases)
-2. 解压压缩包。
-3. 运行 `DesktopStickyNotes.exe`。需要 Windows x64 和 .NET 10 Desktop Runtime。
+打开公开发行页，在目标版本的「Assets」中选择一个 Windows x64 压缩包。[GitHub Releases](https://github.com/smiss77/desktop-sticky-notes/releases)
+
+- **Portable 版（推荐）**　文件名以 `-win-x64-portable.zip` 结尾，自带 .NET 10 桌面运行时，适合直接解压使用。
+- **轻量版**　文件名以 `-win-x64.zip` 结尾，下载体积更小，适合已安装 .NET 10 Desktop Runtime（x64）的电脑。
+
+将整个压缩包解压到可写的文件夹，双击 `DesktopStickyNotes.exe` 启动。
 
 升级时先从系统托盘退出应用，再把新版本解压到原来的程序目录，即可沿用便签、图片和附件。从早期版本升级后，请将旧快捷方式的目标改为 `DesktopStickyNotes.exe`。
 

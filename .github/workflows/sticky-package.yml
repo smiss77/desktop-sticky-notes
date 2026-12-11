@@ -16,6 +16,13 @@ permissions:
 jobs:
   package:
     runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - suffix: ''
+            self_contained: false
+          - suffix: '-portable'
+            self_contained: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,20 +47,27 @@ jobs:
       - name: Build native LMDB
         run: ./native/lmdb/build.ps1 -ForceRebuild
       - name: Publish Windows x64
+        env:
+          NUGET_PACKAGES: ${{ runner.temp }}/sticky-packages
         run: >-
-          dotnet publish DesktopStickyNotes.csproj -c Release -r win-x64 --self-contained false
+          dotnet publish DesktopStickyNotes.csproj -c Release -r win-x64 --self-contained ${{ matrix.self_contained }}
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=embedded
+          -p:CopyOutputSymbolsToPublishDirectory=false
           -o "$env:RUNNER_TEMP/sticky"
       - name: Include licenses
         run: Copy-Item -LiteralPath LICENSE.md,THIRD-PARTY-NOTICES.md -Destination "$env:RUNNER_TEMP/sticky"
+      - name: Include bundled runtime licenses
+        if: matrix.self_contained
+        run: |
+          $licenses = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/sticky/licenses/dotnet" -Force
+          $packs = "$env:RUNNER_TEMP/sticky-packages"
+          $core = Get-Item "$packs/microsoft.netcore.app.runtime.win-x64/10.*"
+          $desktop = Get-Item "$packs/microsoft.windowsdesktop.app.runtime.win-x64/10.*"
+          Copy-Item -LiteralPath "$core/LICENSE.TXT","$core/THIRD-PARTY-NOTICES.TXT" -Destination $licenses
+          Copy-Item -LiteralPath "$desktop/LICENSE" -Destination "$licenses/WindowsDesktop-LICENSE.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: Desktop-Sticky-Notes-${{ steps.meta.outputs.tag }}-win-x64
-          path: |
-            ${{ runner.temp }}/sticky/DesktopStickyNotes.exe
-            ${{ runner.temp }}/sticky/native/everything/es.exe
-            ${{ runner.temp }}/sticky/native/everything/LICENSE.txt
-            ${{ runner.temp }}/sticky/LICENSE.md
-            ${{ runner.temp }}/sticky/THIRD-PARTY-NOTICES.md
+          name: Desktop-Sticky-Notes-${{ steps.meta.outputs.tag }}-win-x64${{ matrix.suffix }}
+          path: ${{ runner.temp }}/sticky/
           if-no-files-found: error
           retention-days: 3
