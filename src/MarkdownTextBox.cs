@@ -4581,13 +4581,6 @@ public sealed partial class MarkdownTextBox : TextEditor
             });
         }
 
-        private void HideImageReferenceText(DocumentLine line, int length)
-        {
-            // Preserve the line's metrics so entering edit mode does not shift the image or
-            // invalidate the preview point that is being translated into an editor caret.
-            MarkSymbol(line, 0, length, Brushes.Transparent);
-        }
-
         private void MarkHeading(DocumentLine line, int startInLine, int length, double fontSize, Brush? foreground)
         {
             Change(line, startInLine, length, element =>

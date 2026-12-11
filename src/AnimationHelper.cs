@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -9,7 +8,6 @@ public static class AnimationHelper
 {
     public static readonly IEasingFunction SmoothEase = new CubicEase { EasingMode = EasingMode.EaseOut };
     public static readonly IEasingFunction QuickEase = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-    public static readonly IEasingFunction SnapEase = new BackEase { Amplitude = 0.3, EasingMode = EasingMode.EaseOut };
 
     // 确保元素有 RenderTransform（TransformGroup 包含 ScaleTransform 和 TranslateTransform）
     public static void EnsureTransform(UIElement element)
@@ -59,12 +57,6 @@ public static class AnimationHelper
         FadeTo(element, 1, duration, QuickEase, onComplete);
     }
 
-    // 淡出
-    public static void FadeOut(UIElement element, double duration = 150, EventHandler? onComplete = null)
-    {
-        FadeTo(element, 0, duration, QuickEase, onComplete);
-    }
-
     // 淡化到指定透明度；最终值写回基础属性，避免动画结束后继续覆盖交互状态。
     public static void FadeTo(
         UIElement element,
@@ -76,15 +68,6 @@ public static class AnimationHelper
         AnimateDouble(element, UIElement.OpacityProperty, opacity, duration, easing ?? QuickEase, onComplete);
     }
 
-    // 缩放到指定比例
-    public static void ScaleTo(UIElement element, double scale, double duration = 200, IEasingFunction? easing = null)
-    {
-        var transform = GetScaleTransform(element);
-        var ease = easing ?? SmoothEase;
-        AnimateDouble(transform, ScaleTransform.ScaleXProperty, scale, duration, ease);
-        AnimateDouble(transform, ScaleTransform.ScaleYProperty, scale, duration, ease);
-    }
-
     // 平移到指定位置
     public static void TranslateTo(UIElement element, double x, double y, double duration = 200, IEasingFunction? easing = null, EventHandler? onComplete = null)
     {
@@ -92,40 +75,6 @@ public static class AnimationHelper
         var ease = easing ?? SmoothEase;
         AnimateDouble(transform, TranslateTransform.XProperty, x, duration, ease);
         AnimateDouble(transform, TranslateTransform.YProperty, y, duration, ease, onComplete);
-    }
-
-    // 颜色过渡
-    public static void TransitionColor(Brush brush, Color toColor, double duration = 300)
-    {
-        if (brush is not SolidColorBrush solidBrush) return;
-
-        var anim = new ColorAnimation(toColor, TimeSpan.FromMilliseconds(duration))
-        {
-            EasingFunction = SmoothEase
-        };
-        solidBrush.BeginAnimation(SolidColorBrush.ColorProperty, anim);
-    }
-
-    // 取消所有动画
-    public static void StopAllAnimations(UIElement element)
-    {
-        element.BeginAnimation(UIElement.OpacityProperty, null);
-        if (element.RenderTransform is TransformGroup group)
-        {
-            foreach (var transform in group.Children)
-            {
-                if (transform is ScaleTransform st)
-                {
-                    st.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-                    st.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-                }
-                else if (transform is TranslateTransform tt)
-                {
-                    tt.BeginAnimation(TranslateTransform.XProperty, null);
-                    tt.BeginAnimation(TranslateTransform.YProperty, null);
-                }
-            }
-        }
     }
 
     // 快速弹跳（用于强调）
@@ -172,23 +121,4 @@ public static class AnimationHelper
         target.BeginAnimation(property, animation);
     }
 
-    // 闪烁高亮（用于撤销提示）
-    public static void FlashHighlight(Border element, Color highlightColor, double duration = 120)
-    {
-        var originalBg = element.Background;
-        var highlightBrush = new SolidColorBrush(Colors.Transparent);
-        element.Background = highlightBrush;
-
-        var flashAnim = new ColorAnimation
-        {
-            From = Colors.Transparent,
-            To = Color.FromArgb((byte)(highlightColor.A * 0.4), highlightColor.R, highlightColor.G, highlightColor.B),
-            Duration = TimeSpan.FromMilliseconds(duration),
-            AutoReverse = true,
-            EasingFunction = new QuadraticEase()
-        };
-        flashAnim.Completed += (s, e) => element.Background = originalBg;
-
-        highlightBrush.BeginAnimation(SolidColorBrush.ColorProperty, flashAnim);
-    }
 }
