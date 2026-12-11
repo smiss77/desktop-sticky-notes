@@ -10,7 +10,7 @@ namespace PaperTodo;
 internal sealed partial class NoteTools
 {
     private Window? _sideWindow;
-    private Grid? _preview;
+    private Image? _previewImage;
 
     private void ShowSidePage()
     {
@@ -101,12 +101,12 @@ internal sealed partial class NoteTools
     {
         CloseImagePreview();
         if (!_app.ImageStore.TryGetAsset(id, out var asset) || asset.NoteId != _paper.Id) return;
-        var scale = VisualTreeHelper.GetDpi(_content).DpiScaleX;
-        var bitmap = _app.ImageStore.GetBitmapSource(id, Math.Max(160, _content.ActualWidth * scale));
+        var bitmap = _app.ImageStore.GetBitmapSourceForClipboard(id);
         if (bitmap == null) { Status(Strings.Get("ImageMissing")); return; }
         var anchor = _editor.Document.CreateAnchor(offset);
         anchor.MovementType = AnchorMovementType.AfterInsertion;
         var image = new Image { Source = bitmap, Stretch = Stretch.Uniform, Margin = new Thickness(6), ContextMenu = _editor.CreateImageContextMenu(id, anchor, true) };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
         var view = new Grid { Focusable = true };
         view.SetResourceReference(BackgroundProperty, "PaperBrushKey");
         view.Children.Add(image);
@@ -119,14 +119,16 @@ internal sealed partial class NoteTools
         {
             if (e.ClickCount == 2) { e.Handled = true; OpenImage(id); }
         };
-        SetRowSpan(view, RowDefinitions.Count); SetZIndex(view, 5); Children.Add(view); _preview = view;
+        SetRowSpan(view, RowDefinitions.Count); SetZIndex(view, 5); Children.Add(view); _previewImage = image;
         view.Focus();
     }
 
     internal bool CloseImagePreview()
     {
-        if (_preview == null) return false;
-        Children.Remove(_preview); _preview = null;
+        if (_previewImage == null) return false;
+        _previewImage.Source = null;
+        Children.Remove((Grid)_previewImage.Parent);
+        _previewImage = null;
         return true;
     }
 

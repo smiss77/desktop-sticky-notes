@@ -2488,9 +2488,9 @@ public sealed partial class MarkdownTextBox : TextEditor
     private Size InlineImageSize(MarkdownImageDisplayOptions options, double width, double height)
     {
         var row = Math.Max(1, TextArea.TextView.DefaultLineHeight);
-        var limit = Math.Min(ImageTargetWidth() * 0.55, 180 * _textZoom);
+        var limit = Math.Min(ImageTargetWidth() * 0.75, 300 * _textZoom);
         var desired = Math.Min(limit, ResolveImageDisplayWidth(options, width, limit));
-        var rows = Math.Clamp(Math.Floor((desired * height / width + 2) / row), 1, 3);
+        var rows = Math.Clamp(Math.Floor((desired * height / width + 2) / row), 1, 5);
         var boxHeight = rows * row;
         return new Size(Math.Min(desired, (boxHeight - 2) * width / height) + 4, boxHeight);
     }

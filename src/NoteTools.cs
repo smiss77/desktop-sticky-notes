@@ -18,7 +18,6 @@ internal sealed partial class NoteTools : Grid
     private readonly PaperData _paper;
     private readonly MarkdownTextBox _editor;
     private readonly Action _edit;
-    private readonly Grid _content;
     private readonly StackPanel _attachments = new();
     private readonly Border _panel = new() { Padding = new Thickness(12, 8, 12, 10), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7) };
     private readonly TextBlock _status = Label("", 11);
@@ -33,7 +32,7 @@ internal sealed partial class NoteTools : Grid
 
     internal NoteTools(PaperWindow owner, AppController app, PaperData paper, MarkdownTextBox editor, Grid content, Action edit)
     {
-        _window = owner; _app = app; _paper = paper; _editor = editor; _content = content; _edit = edit;
+        _window = owner; _app = app; _paper = paper; _editor = editor; _edit = edit;
         ColumnDefinitions.Add(new());
         ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         RowDefinitions.Add(new());
@@ -216,7 +215,7 @@ internal sealed partial class NoteTools : Grid
 
     internal bool PasteInPreview()
     {
-        if (_panel.IsKeyboardFocusWithin || _preview != null || !_editor.IsPreviewMode || !IsVisible) return false;
+        if (_panel.IsKeyboardFocusWithin || _previewImage != null || !_editor.IsPreviewMode || !IsVisible) return false;
         _edit();
         _editor.Paste();
         _editor.Focus();
