@@ -413,7 +413,7 @@ public sealed class NoteImageStore : IDisposable
             return new PreparedImage(bytes, mime, originalName, width, height, Path.GetFullPath(path));
         }
 
-        var encoded = CompressImageBytes(bytes, mime, width, height);
+        var encoded = CompressImage(bytes.Length, mime, () => DecodeForCompression(bytes, width, height));
         if (!TryReadBitmapMetadata(encoded.Bytes, out width, out height))
         {
             throw new InvalidDataException(Strings.Get("ImageImportCompressionFailed"));
@@ -443,22 +443,12 @@ public sealed class NoteImageStore : IDisposable
             throw new InvalidDataException(Strings.Get("ImageImportCompressionFailed"), ex);
         }
 
-        if (!AutoCompressLargeImages)
+        if (!AutoCompressLargeImages && originalBytes.Length > MaxImageBytes)
         {
-            if (originalBytes.Length > MaxImageBytes)
-            {
-                throw new InvalidDataException(Strings.Format("ImageImportTooLargeCompressionDisabled", MaxImageBytes / 1024 / 1024));
-            }
-
-            return new PreparedImage(
-                originalBytes,
-                "image/png",
-                "clipboard",
-                source.PixelWidth,
-                source.PixelHeight);
+            throw new InvalidDataException(Strings.Format("ImageImportTooLargeCompressionDisabled", MaxImageBytes / 1024 / 1024));
         }
 
-        if (!RequiresAutomaticCompression(originalBytes.Length, source.PixelWidth, source.PixelHeight))
+        if (!AutoCompressLargeImages || !RequiresAutomaticCompression(originalBytes.Length, source.PixelWidth, source.PixelHeight))
         {
             return new PreparedImage(
                 originalBytes,
@@ -468,7 +458,7 @@ public sealed class NoteImageStore : IDisposable
                 source.PixelHeight);
         }
 
-        var encoded = CompressImage(source, originalBytes, "image/png");
+        var encoded = CompressImage(originalBytes.Length, "image/png", () => ResizeBitmapSource(source, AutoCompressedDimension));
         if (!TryReadBitmapMetadata(encoded.Bytes, out var width, out var height))
         {
             throw new InvalidDataException(Strings.Get("ImageImportCompressionFailed"));
@@ -899,24 +889,6 @@ public sealed class NoteImageStore : IDisposable
             : fileName[..textElementStarts[maxTextElements]] + "…";
     }
 
-    private NoteImageAsset AddEncodedImage(
-        string noteId,
-        byte[] bytes,
-        string mime,
-        string originalName,
-        int width = 0,
-        int height = 0)
-    {
-        if ((width <= 0 || height <= 0) &&
-            !TryReadBitmapMetadata(bytes, out width, out height))
-        {
-            throw new InvalidDataException(Strings.Get("ImageImportUnsupported"));
-        }
-
-        var image = new PreparedImage(bytes, mime, originalName, width, height);
-        return AddEncodedImages(noteId, new[] { image })[0];
-    }
-
     private IReadOnlyList<NoteImageAsset> AddEncodedImages(
         string noteId,
         IReadOnlyList<PreparedImage> images)
@@ -1095,62 +1067,6 @@ public sealed class NoteImageStore : IDisposable
         }
     }
 
-    private static (byte[] Bytes, string Mime) CompressImageBytes(
-        byte[] originalBytes,
-        string originalMime,
-        int sourceWidth,
-        int sourceHeight)
-    {
-        if (originalMime is "image/gif" or "image/tiff")
-        {
-            throw new InvalidDataException(Strings.Get("ImageImportCompressionUnsafe"));
-        }
-
-        try
-        {
-            var resized = DecodeForCompression(originalBytes, sourceWidth, sourceHeight);
-            (byte[] Bytes, string Mime) encoded;
-            if (string.Equals(originalMime, "image/jpeg", StringComparison.OrdinalIgnoreCase))
-            {
-                encoded = (EncodeJpeg(resized, 82), "image/jpeg");
-            }
-            else
-            {
-                var png = EncodePng(resized);
-                encoded = (png, "image/png");
-
-                if (png.Length > MaxImageBytes && !HasAlphaChannel(resized))
-                {
-                    var jpeg = EncodeJpeg(resized, 82);
-                    if (jpeg.Length < png.Length)
-                    {
-                        encoded = (jpeg, "image/jpeg");
-                    }
-                }
-            }
-
-            if (encoded.Bytes.Length >= originalBytes.Length)
-            {
-                throw new InvalidDataException(Strings.Get("ImageImportCompressionNotSmaller"));
-            }
-
-            if (encoded.Bytes.Length > MaxImageBytes)
-            {
-                throw new InvalidDataException(Strings.Format("ImageImportCompressedTooLarge", MaxImageBytes / 1024 / 1024));
-            }
-
-            return encoded;
-        }
-        catch (InvalidDataException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidDataException(Strings.Get("ImageImportCompressionFailed"), ex);
-        }
-    }
-
     private static BitmapSource DecodeForCompression(
         byte[] bytes,
         int sourceWidth,
@@ -1181,9 +1097,9 @@ public sealed class NoteImageStore : IDisposable
     }
 
     private static (byte[] Bytes, string Mime) CompressImage(
-        BitmapSource source,
-        byte[] originalBytes,
-        string originalMime)
+        int originalLength,
+        string originalMime,
+        Func<BitmapSource> prepareBitmap)
     {
         // Re-encoding these formats would silently discard animation or additional frames.
         if (originalMime is "image/gif" or "image/tiff")
@@ -1193,7 +1109,7 @@ public sealed class NoteImageStore : IDisposable
 
         try
         {
-            var resized = ResizeBitmapSource(source, AutoCompressedDimension);
+            var resized = prepareBitmap();
             (byte[] Bytes, string Mime) encoded;
             if (string.Equals(originalMime, "image/jpeg", StringComparison.OrdinalIgnoreCase))
             {
@@ -1216,7 +1132,7 @@ public sealed class NoteImageStore : IDisposable
 
             // Automatic compression has no original-file fallback: a failed, oversized, or
             // non-beneficial result aborts the entire import before the LMDB transaction starts.
-            if (encoded.Bytes.Length >= originalBytes.Length)
+            if (encoded.Bytes.Length >= originalLength)
             {
                 throw new InvalidDataException(Strings.Get("ImageImportCompressionNotSmaller"));
             }
@@ -1388,18 +1304,9 @@ public sealed class NoteImageStore : IDisposable
 
     private static int DecodePixelWidth(NoteImageAsset asset, double targetPixelWidth)
     {
-        if (targetPixelWidth <= 0 || asset.Width <= 0)
-        {
-            return 0;
-        }
-
-        var requested = (int)Math.Ceiling(targetPixelWidth);
-        if (requested <= 0 || requested >= asset.Width)
-        {
-            return 0;
-        }
-
-        return Math.Clamp(requested, 32, asset.Width);
+        if (targetPixelWidth <= 0) return 0;
+        var requested = Math.Max(32, Math.Ceiling(targetPixelWidth));
+        return requested < asset.Width ? (int)requested : 0;
     }
 
     private static string? MimeFromEncodedBytes(ReadOnlySpan<byte> bytes)

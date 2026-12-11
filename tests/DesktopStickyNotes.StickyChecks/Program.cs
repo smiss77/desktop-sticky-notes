@@ -23,6 +23,7 @@ internal static class Program
             var image = BitmapSource.Create(2, 1, 96, 96, PixelFormats.Bgr32, null, new byte[] { 30, 90, 160, 0, 0, 30, 100, 0 }, 8);
             image.Freeze();
             CheckNote(temp.FullName, image);
+            CheckImageCompression(temp.FullName);
             CheckJournal(temp.FullName, image);
             CheckHistoryPolicy(temp.FullName);
             Console.WriteLine("PASS arithmetic, mixed note, moved original, restore, attachments, ink, clipboard images/files/repeats/pause/paging/clear/privacy/damaged history");
@@ -74,10 +75,28 @@ internal static class Program
         reopened.Load();
         var id = MarkdownImageReferences.CollectImageIds(restored.Content).Single();
         Require(reopened.GetBitmapSourceForClipboard(id)?.PixelWidth == 2, "independent image restore");
+        Require(reopened.GetBitmapSource(id, targetPixelWidth: 1)?.PixelWidth == 2, "a narrow image should use its original pixels");
         var kept = new HashSet<string>();
         Require(stateStore.TryCollectProtectedImageIds(state, out _, kept), "attachment protection");
         NoteAttachment.CollectUnused(root, kept);
         Require(File.Exists(attachment.StoredPath(root)) && !File.Exists(duplicate.StoredPath(root)), "file collection");
+    }
+
+    private static void CheckImageCompression(string root)
+    {
+        const int width = 3072, height = 48, stride = width * 3;
+        var pixels = new byte[stride * height];
+        new Random(7).NextBytes(pixels);
+        var bitmap = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr24, null, pixels, stride);
+        var file = Path.Combine(root, "wide.png");
+        File.WriteAllBytes(file, NoteImageStore.EncodePng(bitmap));
+        using var store = new NoteImageStore(Path.Combine(root, "compression.lmdb"));
+        store.Load();
+        var fromFile = store.ImportImageFiles("note", [file]).Single();
+        var fromClipboard = store.ImportBitmapSource("note", bitmap);
+        foreach (var asset in new[] { fromFile, fromClipboard })
+            Require(asset.Width == 2048 && asset.Height == 32 && asset.Mime == "image/png" && asset.ByteLength < new FileInfo(file).Length,
+                "automatic compression must shrink file and clipboard images");
     }
 
     private static void CheckHistoryPolicy(string root)
