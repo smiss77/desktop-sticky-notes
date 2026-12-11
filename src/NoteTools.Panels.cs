@@ -330,19 +330,21 @@ internal sealed partial class NoteTools
 
     private static ScrollViewer Scroll(UIElement child) => new() { Content = child, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
 
-    private Button ResultButton(string title, string detail, Action action, ImageSource? image = null)
+    private static StackPanel ResultLabels(string title, string detail)
+    {
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(Label(title, 12));
+        text.Children.Add(Label(detail, 10, weak: true));
+        return text;
+    }
+
+    private Button ResultButton(string title, string detail, Action action)
     {
         var button = ActionButton(title, action);
-        var row = new DockPanel { LastChildFill = true };
-        if (image != null)
-        {
-            var thumb = new Image { Source = image, Width = 34, Height = 30, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 6, 0) };
-            DockPanel.SetDock(thumb, Dock.Left); row.Children.Add(thumb);
-        }
-        var text = new StackPanel(); text.Children.Add(Label(title, 12)); text.Children.Add(Label(detail, 10, weak: true)); row.Children.Add(text);
+        var text = ResultLabels(title, detail);
         // The host icon template centers its presenter. Bind its content width so long paths trim inside the note.
-        button.SizeChanged += (_, e) => row.Width = Math.Max(0, e.NewSize.Width - 14);
-        button.Content = row; button.ToolTip = title + "\n" + detail;
+        button.SizeChanged += (_, e) => text.Width = Math.Max(0, e.NewSize.Width - 14);
+        button.Content = text; button.ToolTip = title + "\n" + detail;
         return button;
     }
 
@@ -414,29 +416,14 @@ internal sealed partial class NoteTools
             if (debounce) await Task.Delay(180, request.Token);
             var list = await Task.Run(() => _app.Journal.ReadPage(0, query, request.Token, oldestFirst, limit), request.Token);
             if (request.IsCancellationRequested || _open != "History" || _historyList == null) return;
-            var rows = _historyList.Children.OfType<Button>().ToDictionary(button => (Guid)button.Tag);
+            var rows = _historyList.Children.OfType<DockPanel>().ToDictionary(row => (Guid)row.Tag);
             _historyList.Children.Clear();
             _historyMore.Visibility = list.Length > limit ? Visibility.Visible : Visibility.Collapsed;
             if (_app.Journal.Error != null) Status(_app.Journal.Error);
             if (list.Length == 0) _historyList.Children.Add(Label(T(query.Length == 0 ? "EmptyHistory" : "NoHistoryHits"), 12, weak: true));
             foreach (var entry in list.Take(limit))
             {
-                if (rows.TryGetValue(entry.Id, out var existing))
-                {
-                    _historyList.Children.Add(existing);
-                    continue;
-                }
-                var type = T(entry.Kind.ToString());
-                var detail = $"{entry.Time.ToLocalTime():yyyy-MM-dd HH:mm:ss}  ·  {type}";
-                BitmapImage? preview = null;
-                if (entry.Kind == ClipKind.Image)
-                {
-                    try { preview = new BitmapImage(); preview.BeginInit(); preview.DecodePixelWidth = 60; preview.CacheOption = BitmapCacheOption.OnLoad; preview.UriSource = new Uri(_app.Journal.Payload(entry)); preview.EndInit(); preview.Freeze(); }
-                    catch (Exception) { preview = null; }
-                }
-                var button = ResultButton(entry.Preview, detail, () => InsertClip(entry), preview);
-                button.Tag = entry.Id;
-                _historyList.Children.Add(button);
+                _historyList.Children.Add(rows.TryGetValue(entry.Id, out var existing) ? existing : HistoryRow(entry));
             }
         }
         catch (OperationCanceledException) { }
@@ -447,21 +434,51 @@ internal sealed partial class NoteTools
         }
     }
 
-    private async void InsertClip(ClipRecord entry)
+    private DockPanel HistoryRow(ClipRecord entry)
     {
-        try
+        var detail = $"{entry.Time.ToLocalTime():yyyy-MM-dd HH:mm:ss}  ·  {T(entry.Kind.ToString())}";
+        var row = new DockPanel { Tag = entry.Id, Margin = new Thickness(3, 3, 2, 3) };
+        var copyTitle = Strings.Get("MenuCopy");
+        var copy = ActionButton(copyTitle);
+        var face = ToolFace("\uE8C8", copyTitle);
+        copy.Content = face;
+        copy.Margin = new Thickness(6, 0, 0, 0);
+        copy.VerticalAlignment = VerticalAlignment.Center;
+        copy.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
+        AutomationProperties.SetName(copy, $"{copyTitle} · {entry.Preview}");
+        copy.Click += async (_, _) =>
         {
-            _edit();
-            switch (entry.Kind)
+            try
             {
-                case ClipKind.Text:
-                    var text = await File.ReadAllTextAsync(_app.Journal.Payload(entry));
-                    if (IsLoaded) { _edit(); _editor.InsertToolText(text); _editor.Focus(); }
-                    break;
-                case ClipKind.Image: _editor.InsertImagesFromFiles([_app.Journal.Payload(entry)]); break;
-                case ClipKind.Files: await AddFilesAsync(entry.Files ?? []); break;
+                if (!await _app.Journal.CopyToClipboardAsync(entry)) return;
+                var done = ToolFace("\uE73E", copyTitle);
+                copy.Content = done;
+                await Task.Delay(900);
+                if (ReferenceEquals(copy.Content, done)) copy.Content = face;
             }
+            catch (Exception ex) { Status(ex.Message); }
+        };
+        DockPanel.SetDock(copy, Dock.Right);
+        row.Children.Add(copy);
+
+        if (entry.Kind == ClipKind.Image)
+        {
+            try
+            {
+                var preview = new BitmapImage();
+                preview.BeginInit();
+                preview.DecodePixelWidth = 60;
+                preview.CacheOption = BitmapCacheOption.OnLoad;
+                preview.UriSource = new Uri(_app.Journal.Payload(entry));
+                preview.EndInit();
+                preview.Freeze();
+                row.Children.Add(new Image { Source = preview, Width = 34, Height = 30, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 6, 0) });
+            }
+            catch (Exception) { /* Keep the record visible when its thumbnail cannot be loaded. */ }
         }
-        catch (Exception ex) { Status(ex.Message); }
+        var text = ResultLabels(entry.Preview, detail);
+        text.ToolTip = entry.Preview + "\n" + detail;
+        row.Children.Add(text);
+        return row;
     }
 }

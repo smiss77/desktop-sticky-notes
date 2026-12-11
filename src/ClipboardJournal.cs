@@ -18,6 +18,7 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
     private Task _writes = Task.CompletedTask;
     private HwndSource? _source;
     private uint _lastSequence;
+    private int _copyRequest;
     private bool _paused;
     private bool _disposed;
     internal string? Error { get; private set; }
@@ -40,6 +41,50 @@ internal sealed class ClipboardJournal(string directory) : IDisposable
     private string Stem(ClipRecord entry) => Path.Combine(directory, entry.Time.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), $"{entry.Time.UtcTicks:D19}-{entry.Id:N}");
     internal string Payload(ClipRecord entry) => Stem(entry) + (entry.Kind == ClipKind.Image ? ".png" : ".txt");
     private string Index(ClipRecord entry) => Stem(entry) + ".json";
+
+    internal async Task<bool> CopyToClipboardAsync(ClipRecord entry)
+    {
+        var request = ++_copyRequest;
+        var data = new DataObject();
+        switch (entry.Kind)
+        {
+            case ClipKind.Text:
+                data.SetText(await File.ReadAllTextAsync(Payload(entry)), TextDataFormat.UnicodeText);
+                break;
+            case ClipKind.Image:
+                using (var png = new MemoryStream(await File.ReadAllBytesAsync(Payload(entry)), writable: false))
+                {
+                    var bitmap = await Task.Run(() =>
+                    {
+                        var image = new BitmapImage();
+                        image.BeginInit();
+                        image.CacheOption = BitmapCacheOption.OnLoad;
+                        image.StreamSource = png;
+                        image.EndInit();
+                        image.Freeze();
+                        return image;
+                    });
+                    png.Position = 0;
+                    data.SetData("PNG", png, autoConvert: false);
+                    data.SetImage(bitmap);
+                    return Publish();
+                }
+            case ClipKind.Files when entry.Files is { Length: > 0 } paths:
+                data.SetData(DataFormats.FileDrop, paths);
+                break;
+            default:
+                throw new InvalidDataException();
+        }
+        return Publish();
+
+        bool Publish()
+        {
+            // A slower image read must not replace a later selection on the clipboard.
+            if (request != _copyRequest || _disposed) return false;
+            Clipboard.SetDataObject(data, copy: true);
+            return true;
+        }
+    }
 
     private IEnumerable<string> IndexFiles(bool oldestFirst = false)
     {
