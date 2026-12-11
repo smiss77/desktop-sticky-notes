@@ -1,0 +1,105 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Ink;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using PaperTodo;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        var temp = Directory.CreateTempSubdirectory("PaperTodo-StickyChecks-");
+        try
+        {
+            CheckCalculator();
+            var image = BitmapSource.Create(2, 1, 96, 96, PixelFormats.Bgr32, null, new byte[] { 30, 90, 160, 0, 0, 30, 100, 0 }, 8);
+            image.Freeze();
+            CheckNote(temp.FullName, image);
+            CheckJournal(temp.FullName, image);
+            Console.WriteLine("PASS arithmetic, mixed note, moved original, restore, attachments, ink, clipboard images/files/repeats/pause/paging/clear");
+        }
+        finally { temp.Delete(recursive: true); }
+    }
+
+    private static void Require(bool value, string reason) { if (!value) throw new InvalidOperationException(reason); }
+
+    private static void CheckCalculator()
+    {
+        foreach (var (text, answer) in new[] { ("(18 + 6) × 2.5", "60"), ("0.1+0.2", "0.3"), ("-20*15%", "-3"), ("10 - 6 ÷ (-2)", "13") })
+            Require(NoteCalculator.TryCalculate(text, out var result) && result == answer, text);
+        foreach (var invalid in new[] { "1/0", "0..4", "(2+3", "2 3", "1+", "1e999", "exec()" })
+            Require(!NoteCalculator.TryCalculate(invalid, out _), invalid);
+    }
+
+    private static void CheckNote(string root, BitmapSource image)
+    {
+        var stateStore = new StateStore(root, DurableAtomicFileWriter.Shared);
+        File.WriteAllText(stateStore.FilePath, "{\"papers\":[{\"type\":\"note\",\"content\":\"meeting\"}]}");
+        var state = stateStore.Load();
+        var note = state.Papers.Single();
+        Require(note.Attachments.Count == 0 && note.SketchInk == null && note.Content == "meeting", "3.40 import");
+        var file = Path.Combine(root, "附件 1.pdf");
+        var original = "%PDF-1.4\nPaperTodo attachment roundtrip\n%%EOF"u8.ToArray();
+        File.WriteAllBytes(file, original);
+        var attachment = NoteAttachment.ImportAsync(root, file, default).GetAwaiter().GetResult();
+        note.Attachments.Add(attachment);
+        var duplicate = NoteAttachment.ImportAsync(root, file, default).GetAwaiter().GetResult();
+        Require(attachment.StoredPath(root) != duplicate.StoredPath(root), "same filename collision");
+        File.Move(file, file + ".moved");
+        using (var images = new NoteImageStore(Path.Combine(root, "note-assets.lmdb")))
+        {
+            images.Load();
+            var asset = images.ImportBitmapSource(note.Id, image);
+            note.Content += Environment.NewLine + MarkdownImageReferences.CreateReference(asset.Id);
+        }
+        var strokes = new StrokeCollection { new Stroke(new StylusPointCollection { new StylusPoint(1, 1), new StylusPoint(35, 70) }) };
+        using var ink = new MemoryStream(); strokes.Save(ink); note.SketchInk = Convert.ToBase64String(ink.ToArray());
+        note.OnDesktop = true;
+        stateStore.SaveJsonSync(stateStore.SerializeState(state), 1);
+        var restored = new StateStore(root, DurableAtomicFileWriter.Shared).Load().Papers.Single();
+        Require(restored.OnDesktop && restored.Content.StartsWith("meeting"), "note restore");
+        Require(File.ReadAllBytes(restored.Attachments.Single().StoredPath(root)).SequenceEqual(original), "PDF copy after moving original");
+        using var input = new MemoryStream(Convert.FromBase64String(restored.SketchInk!));
+        Require(new StrokeCollection(input).Single().StylusPoints.Count == 2, "ink restore");
+        using var reopened = new NoteImageStore(Path.Combine(root, "note-assets.lmdb"));
+        reopened.Load();
+        var id = MarkdownImageReferences.CollectImageIds(restored.Content).Single();
+        Require(reopened.GetBitmapSourceForClipboard(id)?.PixelWidth == 2, "independent image restore");
+        var kept = new HashSet<string>();
+        Require(stateStore.TryCollectProtectedImageIds(state, out _, kept), "attachment protection");
+        NoteAttachment.CollectUnused(root, kept);
+        Require(File.Exists(attachment.StoredPath(root)) && !File.Exists(duplicate.StoredPath(root)), "file collection");
+    }
+
+    private static void CheckJournal(string root, BitmapSource image)
+    {
+        var dir = Path.Combine(root, "clipboard-history"); var now = DateTimeOffset.Now;
+        var journal = new ClipboardJournal(dir);
+        for (int i = 0; i < 31; i++) journal.Record(new DataObject(DataFormats.UnicodeText, i == 1 ? "B" : "A"), now.AddSeconds(i));
+        var bitmap = new DataObject(); ClipboardHelper.AddImageFormats(bitmap, image);
+        Require(MarkdownTextBox.TryGetBitmapSource(bitmap, out _, out _), "clipboard bitmap decoder");
+        journal.Record(bitmap, now.AddSeconds(32));
+        journal.Record(new DataObject(DataFormats.FileDrop, new[] { Path.Combine(root, "demo.pdf") }), now.AddSeconds(33));
+        journal.Pause(true);
+        journal.Record(new DataObject(DataFormats.UnicodeText, "not retained"), now.AddSeconds(34));
+        journal.Pause(false);
+        var excluded = new DataObject(DataFormats.UnicodeText, "private"); excluded.SetData("ExcludeClipboardContentFromMonitorProcessing", new byte[] { 1 });
+        journal.Record(excluded, now.AddSeconds(35));
+        journal.Dispose();
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Require(journal.Error == null, journal.Error ?? "journal error");
+        using var restored = new ClipboardJournal(dir);
+        var entries = restored.ReadPage(0).Take(ClipboardJournal.PageSize).Concat(restored.ReadPage(1)).Reverse().ToArray();
+        Require(entries.Length == 33 && entries.Select(x => x.Id).Distinct().Count() == 33,
+            $"Expected 33 events, read {entries.Length}, found {Directory.GetFiles(dir, "*.json", SearchOption.AllDirectories).Length} saved indexes. Types: {string.Join(',', entries.GroupBy(e => e.Kind).Select(g => $"{g.Key}={g.Count()}"))}");
+        Require(string.Concat(entries.Take(3).Select(x => File.ReadAllText(restored.Payload(x)))) == "ABA", "copy order");
+        Require(entries[2].Time - entries[0].Time == TimeSpan.FromSeconds(2), "copy time");
+        Require(entries[^1].Kind == ClipKind.Files && entries[^1].Files![0].EndsWith("demo.pdf"), "file history");
+        Require(entries[^2].Kind == ClipKind.Image && File.ReadAllBytes(restored.Payload(entries[^2])).Take(4).SequenceEqual(new byte[] { 137, 80, 78, 71 }), "image history");
+        restored.ClearAsync().GetAwaiter().GetResult();
+        Require(!Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Any(), "history clearing");
+    }
+}

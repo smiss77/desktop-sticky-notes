@@ -1,0 +1,1114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppStartupFailureMessage" xml:space="preserve">
+    <value>启动失败：无法加载数据文件（文件可能被占用或损坏）。
+为避免覆盖现有数据，程序已停止启动。
+
+错误信息：{0}</value>
+  </data>
+  <data name="ResourceTextVersion" xml:space="preserve">
+    <value>3.1</value>
+  </data>
+  <data name="AppStartupFailureTitle" xml:space="preserve">
+    <value>PaperTodo - 启动失败</value>
+  </data>
+  <data name="AppUnhandledExceptionMessage" xml:space="preserve">
+    <value>程序发生未处理错误，已写入崩溃日志 PaperTodo.crash.log。
+
+请重启程序。近期改动依赖自动保存与 data.backup.json。
+
+错误信息：{0}</value>
+  </data>
+  <data name="AppUnhandledExceptionTitle" xml:space="preserve">
+    <value>PaperTodo - 异常退出</value>
+  </data>
+  <data name="AppDesktopRuntimeLoadFailureTitle" xml:space="preserve">
+    <value>PaperTodo - .NET 运行环境组件加载失败</value>
+  </data>
+  <data name="AppDesktopRuntimeLoadFailureMessage" xml:space="preserve">
+    <value>.NET 运行环境组件加载失败，程序将完全退出。已写入崩溃日志 PaperTodo.crash.log。
+
+请手动重新打开 PaperTodo。若反复出现，请重启电脑，或修复 / 重装 .NET Desktop Runtime。
+
+错误信息：{0}</value>
+  </data>
+  <data name="AppendAreaToolTip" xml:space="preserve">
+    <value>点击添加内容；拖到这里删除</value>
+  </data>
+  <data name="CapsuleNote" xml:space="preserve">
+    <value>笔记</value>
+  </data>
+  <data name="CapsuleTodo" xml:space="preserve">
+    <value>待办</value>
+  </data>
+  <data name="CapsuleTodoCount" xml:space="preserve">
+    <value>{0}项</value>
+  </data>
+  <data name="CommonCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="CommonOk" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="DeletePaperBody" xml:space="preserve">
+    <value>删除后将永久移除，不能从托盘恢复。</value>
+  </data>
+  <data name="DeletePaperQuestion" xml:space="preserve">
+    <value>删除这张纸？</value>
+  </data>
+  <data name="DeletePaperTitle" xml:space="preserve">
+    <value>删除纸片</value>
+  </data>
+  <data name="DragSortToolTip" xml:space="preserve">
+    <value>拖动排序</value>
+  </data>
+  <data name="EmptyNotePaper" xml:space="preserve">
+    <value>空笔记纸</value>
+  </data>
+  <data name="EmptyTodoPaper" xml:space="preserve">
+    <value>空待办纸</value>
+  </data>
+  <data name="MarkdownDefaultLinkLabel" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="ToolTipDragNoteToTodo" xml:space="preserve">
+    <value>拖到待办项以关联当前纸片</value>
+  </data>
+  <data name="ToolTipOpenLinkedNote" xml:space="preserve">
+    <value>打开关联笔记：{0}</value>
+  </data>
+  <data name="ToolTipRunLinkedScriptCapsule" xml:space="preserve">
+    <value>运行关联脚本：{0}</value>
+  </data>
+  <data name="MarkdownRenderBasic" xml:space="preserve">
+    <value>基础</value>
+  </data>
+  <data name="MarkdownRenderEnhanced" xml:space="preserve">
+    <value>增强</value>
+  </data>
+  <data name="MarkdownRenderOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="FullscreenTopmostModeAvoid" xml:space="preserve">
+    <value>避让</value>
+  </data>
+  <data name="FullscreenTopmostModeStayOnTop" xml:space="preserve">
+    <value>保持置顶</value>
+  </data>
+  <data name="MarkdownPreviewFailure" xml:space="preserve">
+    <value>*预览失败，已保留原文。错误信息：{0}*</value>
+  </data>
+  <data name="OpenMarkdownFailureMessage" xml:space="preserve">
+    <value>无法调用默认 {0} 编辑器：
+{1}</value>
+  </data>
+  <data name="OpenMarkdownFailureTitle" xml:space="preserve">
+    <value>外部打开失败</value>
+  </data>
+  <data name="ScriptCapsuleEmptyMessage" xml:space="preserve">
+    <value>脚本胶囊没有可运行内容。</value>
+  </data>
+  <data name="ScriptCapsuleEditMenu" xml:space="preserve">
+    <value>编辑脚本胶囊</value>
+  </data>
+  <data name="ScriptCapsuleExitFailureMessage" xml:space="preserve">
+    <value>脚本运行失败（退出码 {0}）。
+{1}</value>
+  </data>
+  <data name="ScriptCapsuleFailureTitle" xml:space="preserve">
+    <value>脚本运行失败</value>
+  </data>
+  <data name="ScriptCapsuleNoOutput" xml:space="preserve">
+    <value>没有输出。</value>
+  </data>
+  <data name="ScriptCapsuleStartFailureMessage" xml:space="preserve">
+    <value>无法启动 PowerShell。</value>
+  </data>
+  <data name="ScriptCapsulePowerShell7NotFound" xml:space="preserve">
+    <value>未找到 PowerShell 7（pwsh.exe）。</value>
+  </data>
+  <data name="MenuBold" xml:space="preserve">
+    <value>加粗</value>
+  </data>
+  <data name="MenuClearDone" xml:space="preserve">
+    <value>清理已完成</value>
+  </data>
+  <data name="MenuCodeBlock" xml:space="preserve">
+    <value>代码块</value>
+  </data>
+  <data name="MenuCollapseToCapsule" xml:space="preserve">
+    <value>折叠为胶囊</value>
+  </data>
+  <data name="MenuDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="MenuDeleteItem" xml:space="preserve">
+    <value>删除这一项</value>
+  </data>
+  <data name="MenuFormat" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="MenuHeading" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="MenuHide" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="MenuInsertLink" xml:space="preserve">
+    <value>插入链接</value>
+  </data>
+  <data name="MenuInsertImage" xml:space="preserve">
+    <value>插入图片</value>
+  </data>
+  <data name="MenuCopyImage" xml:space="preserve">
+    <value>复制图片</value>
+  </data>
+  <data name="MenuDeleteImage" xml:space="preserve">
+    <value>删除图片引用</value>
+  </data>
+  <data name="ImageMissing" xml:space="preserve">
+    <value>图片不可用</value>
+  </data>
+  <data name="ImageCorrupted" xml:space="preserve">
+    <value>图片已损坏</value>
+  </data>
+  <data name="ImageFileDialogFilter" xml:space="preserve">
+    <value>图片文件|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|所有文件|*.*</value>
+  </data>
+  <data name="ImageImportFailureTitle" xml:space="preserve">
+    <value>图片插入失败</value>
+  </data>
+  <data name="ImageImportFailureMessage" xml:space="preserve">
+    <value>无法插入图片：
+{0}</value>
+  </data>
+  <data name="TodoPasteTruncatedTitle" xml:space="preserve">
+    <value>粘贴内容已截断</value>
+  </data>
+  <data name="TodoPasteItemLimitMessage" xml:space="preserve">
+    <value>本次最多插入前 {0} 条待办，其余未插入。</value>
+  </data>
+  <data name="TodoPasteTextLimitMessage" xml:space="preserve">
+    <value>待办最多支持 {0} 个字符，超出部分未插入。</value>
+  </data>
+  <data name="NoteInputLimitTitle" xml:space="preserve">
+    <value>笔记已达上限</value>
+  </data>
+  <data name="NoteInputLimitMessage" xml:space="preserve">
+    <value>笔记最多支持 {0} 个字符。请删除部分内容后再继续输入。</value>
+  </data>
+  <data name="NotePasteRejectedTitle" xml:space="preserve">
+    <value>无法粘贴</value>
+  </data>
+  <data name="NotePasteRejectedMessage" xml:space="preserve">
+    <value>粘贴内容超过单次 30000 字符、单行 6000 字符或笔记 100000 字符上限，未插入任何内容。</value>
+  </data>
+  <data name="ImageStoreUnavailable" xml:space="preserve">
+    <value>图片数据文件无法加载。为避免覆盖现有图片，当前已停止写入图片数据。</value>
+  </data>
+  <data name="ImageImportInvalidNote" xml:space="preserve">
+    <value>无法确定要绑定的笔记。</value>
+  </data>
+  <data name="ImageImportFileMissing" xml:space="preserve">
+    <value>图片文件不存在。</value>
+  </data>
+  <data name="ImageImportUnsupported" xml:space="preserve">
+    <value>未找到可插入的图片，或图片格式不受支持。</value>
+  </data>
+  <data name="ImageImportUnsupportedFiles" xml:space="preserve">
+    <value>不支持以下图片文件：{0}。</value>
+  </data>
+  <data name="ImageImportUnknownFile" xml:space="preserve">
+    <value>未命名文件</value>
+  </data>
+  <data name="ImageImportAdditionalFiles" xml:space="preserve">
+    <value>，另有 {0} 个文件</value>
+  </data>
+  <data name="ImageImportDimensionsTooLarge" xml:space="preserve">
+    <value>图片尺寸超过上限，宽和高均不能超过 {0} 像素。</value>
+  </data>
+  <data name="ImageImportTooLargeCompressionDisabled" xml:space="preserve">
+    <value>图片超过 {0} MB；当前已关闭自动压缩，请启用后重试。</value>
+  </data>
+  <data name="ImageImportCompressionUnsafe" xml:space="preserve">
+    <value>无法在保留图片内容的情况下安全压缩，已取消导入。</value>
+  </data>
+  <data name="ImageImportCompressionFailed" xml:space="preserve">
+    <value>图片压缩失败，已取消导入。</value>
+  </data>
+  <data name="ImageImportCompressionNotSmaller" xml:space="preserve">
+    <value>压缩后的文件没有变小，已取消导入。</value>
+  </data>
+  <data name="ImageImportCompressedTooLarge" xml:space="preserve">
+    <value>图片压缩后仍超过 {0} MB，已取消导入。</value>
+  </data>
+  <data name="ImageImportTooLarge" xml:space="preserve">
+    <value>单张图片最多可保存 {0} MB。</value>
+  </data>
+  <data name="ImageImportSourceTooLarge" xml:space="preserve">
+    <value>源图片文件过大，读取前的大小上限为 {0} MB。</value>
+  </data>
+  <data name="ExternalMarkdownImageExportFailed" xml:space="preserve">
+    <value>无法导出笔记中的图片，已取消打开外部编辑器。</value>
+  </data>
+  <data name="ImageImportTotalTooLarge" xml:space="preserve">
+    <value>图片总容量已达到上限（{0} MB）。</value>
+  </data>
+  <data name="MenuOpenLinkedNote" xml:space="preserve">
+    <value>打开关联纸片：{0}</value>
+  </data>
+  <data name="MenuEditLinkedScriptCapsule" xml:space="preserve">
+    <value>编辑关联脚本：{0}</value>
+  </data>
+  <data name="MenuUnlinkNote" xml:space="preserve">
+    <value>解除纸片关联</value>
+  </data>
+  <data name="MenuItalic" xml:space="preserve">
+    <value>斜体</value>
+  </data>
+  <data name="MenuList" xml:space="preserve">
+    <value>列表</value>
+  </data>
+  <data name="MenuQuick" xml:space="preserve">
+    <value>快捷</value>
+  </data>
+  <data name="MenuNew" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="MenuNewNotePaper" xml:space="preserve">
+    <value>＋ 笔记纸</value>
+  </data>
+  <data name="MenuNewTodoPaper" xml:space="preserve">
+    <value>＋ 待办纸</value>
+  </data>
+  <data name="MenuQuote" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="MenuRenameTitle" xml:space="preserve">
+    <value>重命名标题</value>
+  </data>
+  <data name="MenuRestoreWindow" xml:space="preserve">
+    <value>展开为纸片</value>
+  </data>
+  <data name="MenuStrikethrough" xml:space="preserve">
+    <value>删除线</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="MenuPaste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="MenuSelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="MenuText" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="MenuThisPaper" xml:space="preserve">
+    <value>这张纸</value>
+  </data>
+  <data name="MenuTodo" xml:space="preserve">
+    <value>待办</value>
+  </data>
+  <data name="MenuTodoItem" xml:space="preserve">
+    <value>事项</value>
+  </data>
+  <data name="PaperKindNote" xml:space="preserve">
+    <value>笔记</value>
+  </data>
+  <data name="PaperKindTodo" xml:space="preserve">
+    <value>待办</value>
+  </data>
+  <data name="PaperLabelFormat" xml:space="preserve">
+    <value>{0} {1} · {2}</value>
+  </data>
+  <data name="PaperLimitMessage" xml:space="preserve">
+    <value>纸片已达到 100 张上限。
+请删除不再需要的纸片后再新建。</value>
+  </data>
+  <data name="PaperLimitTitle" xml:space="preserve">
+    <value>纸片数量已满</value>
+  </data>
+  <data name="Pin" xml:space="preserve">
+    <value>置顶</value>
+  </data>
+  <data name="SaveFailureIgnore" xml:space="preserve">
+    <value>忽略本次</value>
+  </data>
+  <data name="ExitSaveFailureMessage" xml:space="preserve">
+    <value>PaperTodo 保存失败，即将退出。本次未保存的修改可能丢失。</value>
+  </data>
+  <data name="SaveFailureMessage" xml:space="preserve">
+    <value>保存数据失败：
+{0}
+请检查磁盘空间或权限。</value>
+  </data>
+  <data name="SaveFailureTitle" xml:space="preserve">
+    <value>保存失败</value>
+  </data>
+  <data name="StateLoadFailed" xml:space="preserve">
+    <value>数据加载失败，文件可能被其他程序占用或内容已损坏。</value>
+  </data>
+  <data name="StartupFailureMessage" xml:space="preserve">
+    <value>开机自启动配置失败，可能权限不足或被安全软件拦截。</value>
+  </data>
+  <data name="StartupFailureTitle" xml:space="preserve">
+    <value>设置自启动失败</value>
+  </data>
+  <data name="SettingsColorScheme" xml:space="preserve">
+    <value>配色方案</value>
+  </data>
+  <data name="SettingsUiFont" xml:space="preserve">
+    <value>字体</value>
+  </data>
+  <data name="UiFontDefault" xml:space="preserve">
+    <value>语言默认</value>
+  </data>
+  <data name="UiFontYaHei" xml:space="preserve">
+    <value>雅黑</value>
+  </data>
+  <data name="UiFontDengXian" xml:space="preserve">
+    <value>等线</value>
+  </data>
+  <data name="SettingsTextRenderingProfile" xml:space="preserve">
+    <value>文字渲染</value>
+  </data>
+  <data name="TextRenderingStandard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="TextRenderingSoft" xml:space="preserve">
+    <value>柔和</value>
+  </data>
+  <data name="TextRenderingSharp" xml:space="preserve">
+    <value>锐利</value>
+  </data>
+  <data name="ColorSchemeWarm" xml:space="preserve">
+    <value>暖纸</value>
+  </data>
+  <data name="ColorSchemeInk" xml:space="preserve">
+    <value>墨</value>
+  </data>
+  <data name="ColorSchemeForest" xml:space="preserve">
+    <value>林</value>
+  </data>
+  <data name="ColorSchemeRose" xml:space="preserve">
+    <value>霞</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="ToolTipCollapseToCapsule" xml:space="preserve">
+    <value>折叠为胶囊</value>
+  </data>
+  <data name="ToolTipHideThisPaper" xml:space="preserve">
+    <value>隐藏这张纸</value>
+  </data>
+  <data name="ToolTipEditTitle" xml:space="preserve">
+    <value>点击修改标题</value>
+  </data>
+  <data name="ToolTipOpenMarkdownEditor" xml:space="preserve">
+    <value>用{0}编辑器打开</value>
+  </data>
+  <data name="ToolTipResetTextZoom" xml:space="preserve">
+    <value>点击恢复为 100%</value>
+  </data>
+  <data name="ToolTipNewNotePaper" xml:space="preserve">
+    <value>新建笔记纸</value>
+  </data>
+  <data name="ToolTipNewTodoPaper" xml:space="preserve">
+    <value>新建待办纸</value>
+  </data>
+  <data name="TrayCapsuleMode" xml:space="preserve">
+    <value>胶囊模式</value>
+  </data>
+  <data name="TrayDeepCapsuleMode" xml:space="preserve">
+    <value>胶囊贴边模式</value>
+  </data>
+  <data name="SettingsMaxTitleLength" xml:space="preserve">
+    <value>标题字数上限</value>
+  </data>
+  <data name="SettingsCapsuleCollapseAll" xml:space="preserve">
+    <value>显示主胶囊</value>
+  </data>
+  <data name="SettingsShowDeepCapsuleWhileExpanded" xml:space="preserve">
+    <value>展开时保留边缘胶囊</value>
+  </data>
+  <data name="SettingsRememberDeepCapsuleExpandedPosition" xml:space="preserve">
+    <value>记住展开位置</value>
+  </data>
+  <data name="SettingsCollapseExpandedDeepCapsuleOnClick" xml:space="preserve">
+    <value>再次点击胶囊收回纸片</value>
+  </data>
+  <data name="SettingsHideEdgeCapsuleCloseButtonOnHover" xml:space="preserve">
+    <value>悬停时隐藏关闭按钮</value>
+  </data>
+  <data name="CapsuleCollapseAllLabel" xml:space="preserve">
+    <value>收起</value>
+  </data>
+  <data name="CapsuleCollapseAllExpandedTip" xml:space="preserve">
+    <value>收起当前胶囊队列</value>
+  </data>
+  <data name="CapsuleCollapseAllCollapsedTip" xml:space="preserve">
+    <value>展开当前胶囊队列</value>
+  </data>
+  <data name="CapsuleCollapseAllCountFormat" xml:space="preserve">
+    <value>{0} 个</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="TrayHideAll" xml:space="preserve">
+    <value>隐藏全部纸片</value>
+  </data>
+  <data name="TrayMarkdownRenderMode" xml:space="preserve">
+    <value>Markdown 显示</value>
+  </data>
+  <data name="SettingsFullscreenTopmostMode" xml:space="preserve">
+    <value>避让全屏窗口</value>
+  </data>
+  <data name="SettingsTodoVisualSize" xml:space="preserve">
+    <value>待办大小</value>
+  </data>
+  <data name="TodoVisualSizeSmall" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="TodoVisualSizeMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="TodoVisualSizeLarge" xml:space="preserve">
+    <value>大</value>
+  </data>
+  <data name="TodoVisualSizeExtraLarge" xml:space="preserve">
+    <value>特大</value>
+  </data>
+  <data name="TrayInlineConfirmDelete" xml:space="preserve">
+    <value>⚠ 删除</value>
+  </data>
+  <data name="TrayInlineConfirmAction" xml:space="preserve">
+    <value>确认</value>
+  </data>
+  <data name="TrayNewNote" xml:space="preserve">
+    <value>新建笔记纸</value>
+  </data>
+  <data name="TrayNewTodo" xml:space="preserve">
+    <value>新建待办纸</value>
+  </data>
+  <data name="TrayPapers" xml:space="preserve">
+    <value>纸片</value>
+  </data>
+  <data name="TrayShowAll" xml:space="preserve">
+    <value>显示全部纸片</value>
+  </data>
+  <data name="TraySettings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="SettingsExternalMarkdownExtension" xml:space="preserve">
+    <value>外部打开文件类型</value>
+  </data>
+  <data name="SettingsQuickActions" xml:space="preserve">
+    <value>快捷操作</value>
+  </data>
+  <data name="SettingsDisplay" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="SettingsExternalOpen" xml:space="preserve">
+    <value>外部打开</value>
+  </data>
+  <data name="SettingsScriptCapsule" xml:space="preserve">
+    <value>脚本胶囊</value>
+  </data>
+  <data name="SettingsTopBarButtons" xml:space="preserve">
+    <value>顶栏按钮</value>
+  </data>
+  <data name="SettingsBehavior" xml:space="preserve">
+    <value>基础行为</value>
+  </data>
+  <data name="SettingsAdvancedMode" xml:space="preserve">
+    <value>高级模式</value>
+  </data>
+  <data name="SettingsRestorePageDefaults" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="TipAdvancedSettingsMode" xml:space="preserve">
+    <value>开启后显示高级设置。
+关闭后只隐藏对应项，不会改动已选配置。</value>
+  </data>
+  <data name="SettingsCapsule" xml:space="preserve">
+    <value>胶囊</value>
+  </data>
+  <data name="SettingsTodoNote" xml:space="preserve">
+    <value>待办与笔记</value>
+  </data>
+  <data name="SettingsRunLinkedScriptCapsulesOnClick" xml:space="preserve">
+    <value>关联脚本直接运行</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>通用</value>
+  </data>
+  <data name="TipThemeMode" xml:space="preserve">
+    <value>浅色、深色，或跟随 Windows 系统主题。</value>
+  </data>
+  <data name="TipColorScheme" xml:space="preserve">
+    <value>切换纸片配色：背景、强调色与弱化文字。</value>
+  </data>
+  <data name="TipUiFont" xml:space="preserve">
+    <value>语言默认会分别为界面与笔记正文挑选系统字体。
+选雅黑或等线后，界面、托盘、胶囊、待办和笔记统一用该字体。
+程序目录有 papertodo.ttf / .otf 时优先用它。</value>
+  </data>
+  <data name="TipTextRenderingProfile" xml:space="preserve">
+    <value>标准：沿用 Windows/WPF 默认路径，兼容性最好。
+柔和：双向灰阶平滑，部分缩放比例下可能偏软。
+锐利：像素对齐更强，轮廓更清，个别字体字宽可能略变。</value>
+  </data>
+  <data name="SettingsCustomFontEnhancedBold" xml:space="preserve">
+    <value>自定义字体增强加粗</value>
+  </data>
+  <data name="TipCustomFontEnhancedBold" xml:space="preserve">
+    <value>勾选了「加粗」的文字，改用程序目录中的粗体文件。
+需同时放置 papertodo 与 PaperTodo_Bold（.ttf/.otf）。</value>
+  </data>
+  <data name="TipMarkdownRender" xml:space="preserve">
+    <value>基础：为md渲染轻量高亮。
+增强：标题、列表和强调更美观。</value>
+  </data>
+  <data name="TipFullscreenTopmostMode" xml:space="preserve">
+    <value>检测到视频、游戏等全屏时，纸片与边缘胶囊可暂时避让；
+「保持置顶」则始终可见。</value>
+  </data>
+  <data name="TipTodoVisualSize" xml:space="preserve">
+    <value>调整待办文字、行高与间距。</value>
+  </data>
+  <data name="TipEnableTodoNoteLinks" xml:space="preserve">
+    <value>允许把待办项关联到其他待办纸或笔记纸；点击关联入口可打开目标纸片。</value>
+  </data>
+  <data name="TipShowLinkedNoteName" xml:space="preserve">
+    <value>在待办项右侧显示关联纸片或快启路径的名称。</value>
+  </data>
+  <data name="TipAllowLongLinkedNoteTitles" xml:space="preserve">
+    <value>允许关联名称使用更多横向空间；关闭时保持紧凑显示。</value>
+  </data>
+  <data name="TipHideLinkedNotesFromCapsules" xml:space="preserve">
+    <value>被待办关联的纸片可退出贴边胶囊队列；解除关联后恢复。</value>
+  </data>
+  <data name="TipRunLinkedScriptCapsulesOnClick" xml:space="preserve">
+    <value>关联到脚本胶囊时：左键运行，右键打开编辑。</value>
+  </data>
+  <data name="TipAutoClearCompletedTodos" xml:space="preserve">
+    <value>勾选完成后立即从当前纸片移除；可用撤销恢复。</value>
+  </data>
+  <data name="TipAutoCompressLargeImages" xml:space="preserve">
+    <value>超过 8 MB，或任一边超过 2048 像素时，尝试缩到最长边 2048 并重编码。
+压缩不安全、失败、仍超 8 MB 或没有变小则取消导入。
+关闭时不压缩，超过 8 MB 直接拒绝。
+无论开关，任一边超过 4096 像素都拒绝。</value>
+  </data>
+  <data name="TipNewTodoButton" xml:space="preserve">
+    <value>在纸片顶栏显示「新建待办」。</value>
+  </data>
+  <data name="TipNewNoteButton" xml:space="preserve">
+    <value>在纸片顶栏显示「新建笔记」。</value>
+  </data>
+  <data name="TipExternalOpenButton" xml:space="preserve">
+    <value>顶栏显示外部打开：把当前笔记写入临时文件，交给系统默认程序。</value>
+  </data>
+  <data name="TipExternalExtension" xml:space="preserve">
+    <value>外部打开时使用的后缀，例如 .md、.txt。</value>
+  </data>
+  <data name="TipCapsuleMode" xml:space="preserve">
+    <value>允许纸片折成小胶囊，少占桌面；贴边等功能需先开此项。</value>
+  </data>
+  <data name="TipDeepCapsuleMode" xml:space="preserve">
+    <value>胶囊停靠屏幕边缘并排成队列，悬停时滑出。</value>
+  </data>
+  <data name="TipShowDeepCapsuleWhileExpanded" xml:space="preserve">
+    <value>从边缘胶囊展开纸片后仍保留该入口；关闭则打开期间暂时隐藏。</value>
+  </data>
+  <data name="TipRememberDeepCapsuleExpandedPosition" xml:space="preserve">
+    <value>从边缘展开时，恢复上次位置与大小；无记忆或不可用时仍按边缘展开。</value>
+  </data>
+  <data name="TipCollapseExpandedDeepCapsuleOnClick" xml:space="preserve">
+    <value>再次点击已展开的边缘胶囊可收回纸片；关联纸片不显示为胶囊时，再次点击待办中的关联按钮可隐藏纸片。</value>
+  </data>
+  <data name="TipCapsuleCollapseAll" xml:space="preserve">
+    <value>队列顶部显示主胶囊，一键收起或展开当前队列。</value>
+  </data>
+  <data name="TipHideEdgeCapsuleCloseButtonOnHover" xml:space="preserve">
+    <value>开启后仍会正常伸长；延长区域作为普通胶囊区域使用，不显示关闭按钮。需要关闭时可在右键菜单中选择「隐藏」。</value>
+  </data>
+  <data name="TipMaxTitleLength" xml:space="preserve">
+    <value>纸片标题与胶囊显示的最大字数。</value>
+  </data>
+  <data name="TipStartup" xml:space="preserve">
+    <value>开机时自动启动 PaperTodo。</value>
+  </data>
+  <data name="SettingsEnableToolTips" xml:space="preserve">
+    <value>显示悬停提示</value>
+  </data>
+  <data name="SettingsHidePapersFromTaskbar" xml:space="preserve">
+    <value>从任务栏隐藏图标</value>
+  </data>
+  <data name="TipHidePapersFromTaskbar" xml:space="preserve">
+    <value>展开的纸片不出现在任务栏。
+仍可用托盘、桌面纸片与胶囊访问。
+开启「从窗口切换中隐藏」时会一并启用。</value>
+  </data>
+  <data name="SettingsHidePapersFromWindowSwitcher" xml:space="preserve">
+    <value>从窗口切换中隐藏纸片</value>
+  </data>
+  <data name="TipHidePapersFromWindowSwitcher" xml:space="preserve">
+    <value>展开的纸片不出现在 Alt+Tab 与任务视图，并同时隐藏任务栏图标。
+仍可用托盘、桌面纸片与胶囊访问。</value>
+  </data>
+  <data name="TipEnableToolTips" xml:space="preserve">
+    <value>指针停在按钮或可操作区时显示简短说明。
+设置页的说明图标始终可用。</value>
+  </data>
+  <data name="SettingsEnableAnimations" xml:space="preserve">
+    <value>启用动画效果</value>
+  </data>
+  <data name="TipEnableAnimations" xml:space="preserve">
+    <value>常见操作使用过渡动画；关闭后响应更直接。</value>
+  </data>
+  <data name="SettingsResizeGripMode" xml:space="preserve">
+    <value>缩放把手</value>
+  </data>
+  <data name="TipResizeGripMode" xml:space="preserve">
+    <value>纸片调整大小方式：标准为右下角不透明点阵；柔和为约 50% 透明点阵；隐藏不显示点阵，可拖动纸片四边或四角缩放。
+点色以 Windows 系统深浅反色为主，并略微带上当前配色；点阵样式不变。</value>
+  </data>
+  <data name="ResizeGripModeStandard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="ResizeGripModeSoft" xml:space="preserve">
+    <value>柔和</value>
+  </data>
+  <data name="ResizeGripModeHidden" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="TipPersistentPowerShellProcess" xml:space="preserve">
+    <value>!pf / !powerf 使用常驻进程，启动更快，但变量与状态可能跨脚本保留。
+关闭后结束该进程。</value>
+  </data>
+  <data name="TipPreferPowerShell7" xml:space="preserve">
+    <value>优先 pwsh.exe（PowerShell 7）；找不到则回退 Windows PowerShell。
+脚本内也可用 !pwsh / !ps5 指定。</value>
+  </data>
+  <data name="TipHideScriptRunWindow" xml:space="preserve">
+    <value>隐藏脚本运行窗口。
+!p / !power 会等待结束并捕获错误；!pf / !powerf 只投递到常驻进程。</value>
+  </data>
+  <data name="SettingsEnableTodoNoteLinks" xml:space="preserve">
+    <value>待办关联纸片</value>
+  </data>
+  <data name="SettingsAutoClearCompletedTodos" xml:space="preserve">
+    <value>完成后自动清除待办</value>
+  </data>
+  <data name="SettingsAutoCompressLargeImages" xml:space="preserve">
+    <value>自动压缩过大图片</value>
+  </data>
+  <data name="SettingsPersistentPowerShellProcess" xml:space="preserve">
+    <value>常驻 PowerShell 进程</value>
+  </data>
+  <data name="SettingsPreferPowerShell7" xml:space="preserve">
+    <value>优先使用 PowerShell 7</value>
+  </data>
+  <data name="SettingsHideScriptRunWindow" xml:space="preserve">
+    <value>隐藏脚本窗口</value>
+  </data>
+  <data name="SettingsShowTopBarNewTodoButton" xml:space="preserve">
+    <value>显示新建待办按钮</value>
+  </data>
+  <data name="SettingsShowTopBarNewNoteButton" xml:space="preserve">
+    <value>显示新建笔记按钮</value>
+  </data>
+  <data name="SettingsShowTopBarExternalOpenButton" xml:space="preserve">
+    <value>显示外部打开按钮</value>
+  </data>
+  <data name="SettingsShowLinkedNoteName" xml:space="preserve">
+    <value>显示关联名称</value>
+  </data>
+  <data name="SettingsAllowLongLinkedNoteTitles" xml:space="preserve">
+    <value>允许较长关联名称</value>
+  </data>
+  <data name="SettingsHideLinkedNotesFromCapsules" xml:space="preserve">
+    <value>关联纸片退出胶囊队列</value>
+  </data>
+  <data name="SettingsResetNoteZoom" xml:space="preserve">
+    <value>恢复笔记缩放</value>
+  </data>
+  <data name="SettingsRestoreAllCapsules" xml:space="preserve">
+    <value>展开所有胶囊</value>
+  </data>
+  <data name="TrayStartup" xml:space="preserve">
+    <value>开机自启动</value>
+  </data>
+  <data name="TrayThemeMode" xml:space="preserve">
+    <value>主题模式</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>取消置顶</value>
+  </data>
+  <data name="SettingsShortcuts" xml:space="preserve">
+    <value>快捷键</value>
+  </data>
+  <data name="SettingsVisual" xml:space="preserve">
+    <value>视觉</value>
+  </data>
+  <data name="SettingsOverallFontScale" xml:space="preserve">
+    <value>整体字体大小</value>
+  </data>
+  <data name="TipOverallFontScale" xml:space="preserve">
+    <value>整体文字 80%–120%，步进 5%。
+单个笔记的百分比缩放会继续叠加。</value>
+  </data>
+  <data name="SettingsImageReferenceText" xml:space="preserve">
+    <value>图片标记显示</value>
+  </data>
+  <data name="TipImageReferenceText" xml:space="preserve">
+    <value>控制图片对应 Markdown 标记的显示。
+「仅编辑时」：浏览态隐藏；
+「始终隐藏」：文字透明显示，可被选中。</value>
+  </data>
+  <data name="ImageReferenceTextAlways" xml:space="preserve">
+    <value>始终显示</value>
+  </data>
+  <data name="ImageReferenceTextEditing" xml:space="preserve">
+    <value>仅编辑时</value>
+  </data>
+  <data name="ImageReferenceTextHidden" xml:space="preserve">
+    <value>始终隐藏</value>
+  </data>
+  <data name="SettingsTextBold" xml:space="preserve">
+    <value>加粗</value>
+  </data>
+  <data name="SettingsNoteBodyText" xml:space="preserve">
+    <value>笔记正文</value>
+  </data>
+  <data name="TipNoteBodyTextStyle" xml:space="preserve">
+    <value>在整体字号上再设小 / 中 / 大，并可加粗。
+单个笔记的百分比缩放会继续叠加。</value>
+  </data>
+  <data name="SettingsTodoBodyText" xml:space="preserve">
+    <value>待办正文</value>
+  </data>
+  <data name="TipTodoBodyTextStyle" xml:space="preserve">
+    <value>待办正文与行高：小 / 中 / 大，并可加粗。</value>
+  </data>
+  <data name="SettingsTitleText" xml:space="preserve">
+    <value>标题文字</value>
+  </data>
+  <data name="TipTitleTextStyle" xml:space="preserve">
+    <value>纸片顶栏标题：小 / 中 / 大，并可加粗。</value>
+  </data>
+  <data name="SettingsCapsuleText" xml:space="preserve">
+    <value>胶囊文字</value>
+  </data>
+  <data name="TipCapsuleTextStyle" xml:space="preserve">
+    <value>普通、贴边、拖动与主胶囊文字：统一小 / 中 / 大与加粗。</value>
+  </data>
+  <data name="SettingsDeepCapsuleTitleMeasureLimit" xml:space="preserve">
+    <value>边缘标题最大长度</value>
+  </data>
+  <data name="TipDeepCapsuleTitleMeasureLimit" xml:space="preserve">
+    <value>仅用标题前 N 个字符计算边缘胶囊宽度；标题本身不截断，普通胶囊不受影响。
+「全部」保持原有宽度。</value>
+  </data>
+  <data name="SettingsAllCharacters" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="ShortcutEnabledHeader" xml:space="preserve">
+    <value>启用</value>
+  </data>
+  <data name="ShortcutEnableTip" xml:space="preserve">
+    <value>切换后立即注册或注销此全局快捷键。</value>
+  </data>
+  <data name="ShortcutStatusDisabled" xml:space="preserve">
+    <value>未启用</value>
+  </data>
+  <data name="ShortcutGroupGeneral" xml:space="preserve">
+    <value>常用</value>
+  </data>
+  <data name="ShortcutGroupEdgeSequences" xml:space="preserve">
+    <value>快速启动侧边胶囊</value>
+  </data>
+  <data name="ShortcutGroupEdgeSequencesTip" xml:space="preserve">
+    <value>修饰键 + 数字 1–9 打开侧边队列第 N 个胶囊。
+主胶囊不计入序号。</value>
+  </data>
+  <data name="ShortcutEdgeEnableTip" xml:space="preserve">
+    <value>切换后立即注册或注销本侧 1–9 整组快捷键。</value>
+  </data>
+  <data name="ShortcutEdgeKeyTip" xml:space="preserve">
+    <value>同时按下并松开 2～3 个修饰键（Ctrl / Alt / Shift / Win）完成录入。
+数字 1–9 固定；左右队列不能用相同修饰键。</value>
+  </data>
+  <data name="ShortcutEdgeLeftSequence" xml:space="preserve">
+    <value>左侧队列</value>
+  </data>
+  <data name="ShortcutEdgeRightSequence" xml:space="preserve">
+    <value>右侧队列</value>
+  </data>
+  <data name="ShortcutEdgeLeftTip" xml:space="preserve">
+    <value>优先本显示器左侧队列 1–9，再对侧与邻屏。
+默认修饰键：Ctrl+Shift。</value>
+  </data>
+  <data name="ShortcutEdgeRightTip" xml:space="preserve">
+    <value>优先本显示器右侧队列 1–9，再对侧与邻屏。
+默认修饰键：Ctrl+Alt。</value>
+  </data>
+  <data name="ShortcutEdgeDigitsFixed" xml:space="preserve">
+    <value>1–9</value>
+  </data>
+  <data name="ShortcutEdgeDigitsFixedTip" xml:space="preserve">
+    <value>数字固定 1–9，只能改前面的修饰键。</value>
+  </data>
+  <data name="SettingsOpenEdgeCapsuleShortcutAtCursor" xml:space="preserve">
+    <value>快捷键打开到鼠标位置</value>
+  </data>
+  <data name="TipOpenEdgeCapsuleShortcutAtCursor" xml:space="preserve">
+    <value>开启后，队列快捷键展开纸片时放到当前鼠标位置。
+关闭时仍按贴边或记住的展开位置打开。</value>
+  </data>
+  <data name="ShortcutCommandHeader" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="ShortcutKeyHeader" xml:space="preserve">
+    <value>快捷键</value>
+  </data>
+  <data name="ShortcutStatusHeader" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="ShortcutRecording" xml:space="preserve">
+    <value>按下组合键</value>
+  </data>
+  <data name="ShortcutUnassigned" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="ShortcutRestoreDefault" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="ShortcutRestoreAll" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="ShortcutStatusUnassigned" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="ShortcutStatusRegistered" xml:space="preserve">
+    <value>已注册</value>
+  </data>
+  <data name="ShortcutStatusDuplicate" xml:space="preserve">
+    <value>应用内重复</value>
+  </data>
+  <data name="ShortcutStatusSystemOccupied" xml:space="preserve">
+    <value>系统占用</value>
+  </data>
+  <data name="ShortcutStatusRegistrationFailed" xml:space="preserve">
+    <value>注册失败</value>
+  </data>
+  <data name="ShortcutShowAll" xml:space="preserve">
+    <value>显示全部</value>
+  </data>
+  <data name="ShortcutHideAll" xml:space="preserve">
+    <value>隐藏全部</value>
+  </data>
+  <data name="ShortcutToggleVisibility" xml:space="preserve">
+    <value>切换显隐</value>
+  </data>
+  <data name="ShortcutNewTodo" xml:space="preserve">
+    <value>新建待办</value>
+  </data>
+  <data name="ShortcutNewNote" xml:space="preserve">
+    <value>新建笔记</value>
+  </data>
+  <data name="ShortcutExit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="SettingsUiLanguage" xml:space="preserve">
+    <value>界面语言</value>
+  </data>
+  <data name="TipSettingsUiLanguage" xml:space="preserve">
+    <value>选择 PaperTodo 的界面语言；保存后重启程序生效。显式启动语言参数仍优先。</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="UiLanguageZhHans" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="UiLanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="UiLanguageJapanese" xml:space="preserve">
+    <value>日本語</value>
+  </data>
+  <data name="UiLanguageKorean" xml:space="preserve">
+    <value>한국어</value>
+  </data>
+  <data name="SettingsDeepCapsuleGap" xml:space="preserve">
+    <value>边缘胶囊间距</value>
+  </data>
+  <data name="TipSettingsDeepCapsuleGap" xml:space="preserve">
+    <value>调整贴边胶囊队列的纵向间距；标准保持旧版 4 DIP。</value>
+  </data>
+  <data name="DeepCapsuleGapNarrow" xml:space="preserve">
+    <value>较窄</value>
+  </data>
+  <data name="DeepCapsuleGapStandard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="DeepCapsuleGapWide" xml:space="preserve">
+    <value>较宽</value>
+  </data>
+  <data name="SettingsDistinguishNumpadShortcutDigits" xml:space="preserve">
+    <value>区分小键盘数字键</value>
+  </data>
+  <data name="TipSettingsDistinguishNumpadShortcutDigits" xml:space="preserve">
+    <value>开启后数字键与小键盘数字键可分别注册；关闭后两者混合响应，但不会修改已保存的快捷键。快速启动侧边胶囊不受影响。</value>
+  </data>
+  <data name="ShortcutNumpadModeConflictTitle" xml:space="preserve">
+    <value>小键盘快捷键冲突</value>
+  </data>
+  <data name="ShortcutNumpadModeConflictMessage" xml:space="preserve">
+    <value>无法切换小键盘模式：现有快捷键存在数字键/小键盘冲突，或混合响应所需的组合已被其他程序占用。现有快捷键不会被修改。</value>
+  </data>
+  <data name="LinkedPathDropFailureMessage" xml:space="preserve">
+    <value>无法关联该文件或文件夹：{0}</value>
+  </data>
+  <data name="LinkedPathDropFailureTitle" xml:space="preserve">
+    <value>无法关联路径</value>
+  </data>
+  <data name="LinkedPathMissingMessage" xml:space="preserve">
+    <value>找不到该文件或文件夹：{0}</value>
+  </data>
+  <data name="LinkedPathOpenFailureMessage" xml:space="preserve">
+    <value>无法打开该路径：{0}</value>
+  </data>
+  <data name="LinkedPathOpenFailureTitle" xml:space="preserve">
+    <value>无法打开路径</value>
+  </data>
+  <data name="LinkedPathSingleDropMessage" xml:space="preserve">
+    <value>每个待办一次只能关联一个文件或文件夹。</value>
+  </data>
+  <data name="MenuOpenLinkedPath" xml:space="preserve">
+    <value>打开快启路径</value>
+  </data>
+  <data name="MenuOpenLinkedPathLocation" xml:space="preserve">
+    <value>打开所在位置</value>
+  </data>
+  <data name="MenuUnlinkPath" xml:space="preserve">
+    <value>解除快启路径</value>
+  </data>
+  <data name="SettingsAutoMoveCompletedTodosToBottom" xml:space="preserve">
+    <value>已完成待办自动置底</value>
+  </data>
+  <data name="SettingsShowLinkedPathExtensionOnly" xml:space="preserve">
+    <value>短路径名称仅显示扩展名</value>
+  </data>
+  <data name="TipAutoMoveCompletedTodosToBottom" xml:space="preserve">
+    <value>完成待办时移到已完成区域末尾，取消完成时移到未完成区域末尾；自动清除已完成待办时暂不执行。</value>
+  </data>
+  <data name="TipShowLinkedPathExtensionOnly" xml:space="preserve">
+    <value>关闭较长关联名称时，文件快启可只显示扩展名；文件夹仍显示名称。</value>
+  </data>
+  <data name="ToolTipLinkedPathMissing" xml:space="preserve">
+    <value>路径已失效：{0}</value>
+  </data>
+  <data name="ToolTipOpenLinkedPath" xml:space="preserve">
+    <value>打开：{0}</value>
+  </data>
+  <data name="SettingsCompactMasterCapsule" xml:space="preserve">
+    <value>主胶囊缩短</value>
+  </data>
+  <data name="TipCompactMasterCapsule" xml:space="preserve">
+    <value>主胶囊仅显示展开／收起箭头，并缩短宽度；关闭后恢复原有文字与数量显示。</value>
+  </data>
+  <data name="StickyAttach" xml:space="preserve"><value>附件</value></data>
+  <data name="StickyDraw" xml:space="preserve"><value>画笔</value></data>
+  <data name="StickyCalc" xml:space="preserve"><value>计算器</value></data>
+  <data name="StickySearch" xml:space="preserve"><value>搜索</value></data>
+  <data name="StickyHistory" xml:space="preserve"><value>复制历史</value></data>
+  <data name="StickyDrawTitle" xml:space="preserve"><value>画板</value></data>
+  <data name="StickyCalcTitle" xml:space="preserve"><value>计算器</value></data>
+  <data name="StickySearchTitle" xml:space="preserve"><value>查找文件</value></data>
+  <data name="StickyHistoryTitle" xml:space="preserve"><value>复制历史</value></data>
+  <data name="StickyBlank" xml:space="preserve"><value>写点什么…</value></data>
+  <data name="StickyDropHint" xml:space="preserve"><value>粘贴截图，或把文件拖到这里</value></data>
+  <data name="StickyLayer" xml:space="preserve"><value>便签层级</value></data>
+  <data name="StickyLayerNormal" xml:space="preserve"><value>普通窗口</value></data>
+  <data name="StickyLayerDesktop" xml:space="preserve"><value>贴在桌面</value></data>
+  <data name="StickyLayerTop" xml:space="preserve"><value>始终置顶</value></data>
+  <data name="StickyBack" xml:space="preserve"><value>返回便签</value></data>
+  <data name="StickyPickFiles" xml:space="preserve"><value>浏览文件…</value></data>
+  <data name="StickyAllFiles" xml:space="preserve"><value>所有文件</value></data>
+  <data name="StickySaving" xml:space="preserve"><value>正在保存附件…</value></data>
+  <data name="StickyFileActions" xml:space="preserve"><value>附件操作</value></data>
+  <data name="StickySaveAs" xml:space="preserve"><value>另存为…</value></data>
+  <data name="StickyRemove" xml:space="preserve"><value>从这张便签移除</value></data>
+  <data name="StickyInvalidFile" xml:space="preserve"><value>附件文件名无效</value></data>
+  <data name="StickyClipboardUnavailable" xml:space="preserve"><value>暂时无法读取系统剪贴板</value></data>
+  <data name="StickyInk" xml:space="preserve"><value>墨黑</value></data>
+  <data name="StickyGreen" xml:space="preserve"><value>松绿</value></data>
+  <data name="StickyCoral" xml:space="preserve"><value>珊瑚红</value></data>
+  <data name="StickyEraser" xml:space="preserve"><value>橡皮</value></data>
+  <data name="StickyFormula" xml:space="preserve"><value>输入算式</value></data>
+  <data name="StickyInsertAnswer" xml:space="preserve"><value>将算式插入便签</value></data>
+  <data name="StickyQuery" xml:space="preserve"><value>文件名</value></data>
+  <data name="StickySearchHint" xml:space="preserve"><value>输入文件名，按回车搜索</value></data>
+  <data name="StickySearching" xml:space="preserve"><value>正在搜索…</value></data>
+  <data name="StickySelectFile" xml:space="preserve"><value>点选文件以存入便签</value></data>
+  <data name="StickyNoHits" xml:space="preserve"><value>没有找到匹配的文件</value></data>
+  <data name="StickySearchUnavailable" xml:space="preserve"><value>索引暂不可用，可以在下方浏览文件</value></data>
+  <data name="StickyPause" xml:space="preserve"><value>暂停记录</value></data>
+  <data name="StickyResume" xml:space="preserve"><value>继续记录</value></data>
+  <data name="StickyClear" xml:space="preserve"><value>清空</value></data>
+  <data name="StickyClearQuestion" xml:space="preserve"><value>清空本机所有复制历史？</value></data>
+  <data name="StickyNewer" xml:space="preserve"><value>较新</value></data>
+  <data name="StickyOlder" xml:space="preserve"><value>更早</value></data>
+  <data name="StickyEmptyHistory" xml:space="preserve"><value>复制的文字、图片和文件会出现在这里</value></data>
+  <data name="StickyText" xml:space="preserve"><value>文字</value></data>
+  <data name="StickyImage" xml:space="preserve"><value>图片</value></data>
+  <data name="StickyFiles" xml:space="preserve"><value>文件</value></data>
+  <data name="StickyTools" xml:space="preserve"><value>工具</value></data>
+  <data name="StickyAttachTitle" xml:space="preserve"><value>附件</value></data>
+  <data name="StickyEmptyFiles" xml:space="preserve"><value>将文件拖入便签，或从下方选择文件</value></data>
+  <data name="StickyClosePage" xml:space="preserve"><value>关闭侧页</value></data>
+  <data name="StickyClosePreview" xml:space="preserve"><value>关闭预览</value></data>
+  <data name="StickyEditImage" xml:space="preserve"><value>用画板编辑</value></data>
+  <data name="StickySaveDrawing" xml:space="preserve"><value>保存</value></data>
+  <data name="StickyImageChanged" xml:space="preserve"><value>这张图片已从正文移除，请重新选择要编辑的图片。</value></data>
+  <data name="StickySimple" xml:space="preserve"><value>简约</value></data>
+  <data name="StickyFull" xml:space="preserve"><value>完整</value></data>
+  <data name="StickyClearFormula" xml:space="preserve"><value>清除</value></data>
+  <data name="StickyInvalidFormula" xml:space="preserve"><value>算式无效</value></data>
+  <data name="StickyHistoryQuery" xml:space="preserve"><value>搜索复制历史</value></data>
+  <data name="StickyNoHistoryHits" xml:space="preserve"><value>没有匹配的复制记录</value></data>
+  <data name="StickyEverythingHint" xml:space="preserve"><value>文件快搜需要 Everything。点下方按钮即可下载并连接官方便携版。</value></data>
+  <data name="StickyInstallEverything" xml:space="preserve"><value>下载并启用 Everything</value></data>
+  <data name="StickyDownloading" xml:space="preserve"><value>正在下载、校验并连接 Everything…</value></data>
+  <data name="StickyConnecting" xml:space="preserve"><value>正在连接 Everything…</value></data>
+  <data name="StickySetupFailed" xml:space="preserve"><value>连接失败，可点击按钮重试。</value></data>
+  <data name="StickyDownloadInvalid" xml:space="preserve"><value>安装包校验失败，请重新下载。</value></data>
+  <data name="StickyEngineUnavailable" xml:space="preserve"><value>Everything 尚未启动，请重试。</value></data>
+  <data name="StickySearchingIndex" xml:space="preserve"><value>正在查询 Everything，首次建立索引可能需要几分钟…</value></data>
+  <data name="StickyIndexBusy" xml:space="preserve"><value>Everything 索引尚未就绪，稍后按回车重试。</value></data>
+</root>

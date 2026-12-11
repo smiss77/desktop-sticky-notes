@@ -1,0 +1,378 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Ink;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using ICSharpCode.AvalonEdit.Document;
+
+namespace PaperTodo;
+
+internal sealed partial class NoteTools
+{
+    private readonly Border _sketchPreview = new() { Visibility = Visibility.Collapsed, MaxHeight = 90, Margin = new Thickness(10, 1, 10, 3), Cursor = Cursors.Pen };
+    private StrokeCollection _ink = new();
+    private Size? _draftSize;
+    private static readonly Brush SketchPaper = Brushes.White;
+    private const int SketchWidth = 640, SketchHeight = 360;
+
+    private void RestoreSketchPreview()
+    {
+        _sketchPreview.MouseLeftButtonUp += (_, e) => { if (_open != "Draw") SelectTool("Draw"); e.Handled = true; };
+        if (string.IsNullOrEmpty(_paper.SketchInk)) return;
+        try { using var stream = new MemoryStream(Convert.FromBase64String(_paper.SketchInk)); SetInk(new StrokeCollection(stream)); }
+        catch (Exception ex) { Status(ex.Message); }
+    }
+
+    private void SetInk(StrokeCollection strokes)
+    {
+        _ink = strokes;
+        var surface = new Grid { Width = SketchWidth, Height = SketchHeight, Background = SketchPaper, ClipToBounds = true };
+        surface.Children.Add(new InkPresenter { Strokes = strokes });
+        _sketchPreview.Child = new Viewbox { Child = surface, Stretch = Stretch.Uniform };
+        _sketchPreview.ToolTip = T("DrawTitle");
+        _sketchPreview.Visibility = strokes.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        _draftSize = new Size(SketchWidth, SketchHeight);
+    }
+
+    private UIElement DrawingPage(TextAnchor? anchor, string? imageId)
+    {
+        var original = imageId == null ? null : _app.ImageStore.GetBitmapSourceForClipboard(imageId);
+        if (imageId != null && original == null) return Label(Strings.Get("ImageMissing"), 13);
+        var ink = new InkCanvas { Strokes = imageId == null ? _ink : new StrokeCollection(), Background = original == null ? SketchPaper : new ImageBrush(original) { Stretch = Stretch.Fill }, ClipToBounds = true };
+        AutomationProperties.SetName(ink, T("DrawTitle"));
+        var dock = new DockPanel();
+        var strip = new DockPanel { Margin = new Thickness(0, 5, 0, 0) };
+        DockPanel.SetDock(strip, Dock.Bottom); dock.Children.Add(strip);
+        var tools = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+        var save = PrimaryButton(T("SaveDrawing"), Save);
+        save.MinWidth = 62; save.Margin = new Thickness(4, 0, 0, 0);
+        DockPanel.SetDock(save, Dock.Right); strip.Children.Add(save); strip.Children.Add(tools);
+        var pens = new List<Button>();
+        void Choose(Button button)
+        {
+            foreach (var pen in pens) pen.ClearValue(Control.BackgroundProperty);
+            button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
+        }
+        foreach (var (name, color) in new[] { ("Ink", Color.FromRgb(48, 59, 55)), ("Green", Color.FromRgb(44, 115, 93)), ("Coral", Color.FromRgb(193, 92, 67)) })
+        {
+            var pen = ActionButton(T(name));
+            pen.Content = new System.Windows.Shapes.Ellipse { Width = 13, Height = 13, Fill = new SolidColorBrush(color) };
+            pen.Width = 29;
+            void SetPen() { ink.EditingMode = InkCanvasEditingMode.Ink; ink.DefaultDrawingAttributes = new DrawingAttributes { Color = color, Width = 4, Height = 4, FitToCurve = true }; Choose(pen); }
+            pen.Click += (_, _) => SetPen();
+            pens.Add(pen); tools.Children.Add(pen);
+            if (pens.Count == 1) SetPen();
+        }
+        var eraser = ActionButton(T("Eraser"));
+        eraser.Click += (_, _) => { ink.EditingMode = InkCanvasEditingMode.EraseByStroke; Choose(eraser); };
+        pens.Add(eraser); tools.Children.Add(eraser);
+        var frame = new Border { BorderThickness = new Thickness(1), Background = SketchPaper, ClipToBounds = true };
+        frame.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
+        var viewport = new Viewbox { Child = ink, Stretch = Stretch.Uniform };
+        frame.Child = viewport;
+        Size? editingSize = null;
+        frame.SizeChanged += (_, e) =>
+        {
+            if (e.NewSize.Width < 4 || e.NewSize.Height < 4) return;
+            var available = new Size(e.NewSize.Width - 2, e.NewSize.Height - 2);
+            if (original == null && _ink.Count == 0) _draftSize = available;
+            var size = original == null ? _draftSize ?? available : (editingSize ??= Fit(original.PixelWidth, original.PixelHeight, available));
+            ink.Width = size.Width; ink.Height = size.Height;
+        };
+        dock.Children.Add(frame);
+        return dock;
+
+        static Size Fit(double width, double height, Size available)
+        {
+            var scale = Math.Min(available.Width / width, available.Height / height);
+            return new Size(width * scale, height * scale);
+        }
+
+        void Save()
+        {
+            if (ink.ActualWidth <= 0 || ink.ActualHeight <= 0 || (original == null && ink.Strokes.Count == 0)) return;
+            try
+            {
+                _edit();
+                if (anchor != null && imageId != null && !_editor.TrySelectInlineImage(anchor, imageId))
+                { Status(T("ImageChanged")); return; }
+                var width = original?.PixelWidth ?? (int)Math.Ceiling(ink.ActualWidth * 2);
+                var height = original?.PixelHeight ?? (int)Math.Ceiling(ink.ActualHeight * 2);
+                var rect = new Rect(0, 0, ink.ActualWidth, ink.ActualHeight);
+                var visual = new DrawingVisual();
+                using (var dc = visual.RenderOpen())
+                {
+                    dc.PushTransform(new ScaleTransform(width / rect.Width, height / rect.Height));
+                    if (original == null) dc.DrawRectangle(SketchPaper, null, rect); else dc.DrawImage(original, rect);
+                    ink.Strokes.Draw(dc); dc.Pop();
+                }
+                var output = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+                output.Render(visual); output.Freeze();
+                _editor.ImportAndInsertBitmap(output, repairMissingAlpha: false);
+                if (imageId == null)
+                {
+                    _ink = new(); _draftSize = null; _paper.SketchInk = null;
+                    _sketchPreview.Child = null; _sketchPreview.Visibility = Visibility.Collapsed; _refreshHint();
+                }
+                ClosePanel(); _window.Activate(); _editor.Focus(); _app.MarkDirty();
+            }
+            catch (Exception ex) { Status(ex.Message); }
+        }
+    }
+
+    private static TextBox Input(string label)
+    {
+        var box = new TextBox { FontSize = 15, Padding = new Thickness(6, 5, 6, 5), VerticalContentAlignment = VerticalAlignment.Center, BorderThickness = new Thickness(0, 0, 0, 1), Background = Brushes.Transparent };
+        box.SetResourceReference(Control.ForegroundProperty, "TextBrushKey");
+        box.SetResourceReference(Control.BorderBrushProperty, "TitleBarDividerBrushKey");
+        box.SetResourceReference(TextBox.CaretBrushProperty, "TextBrushKey");
+        AutomationProperties.SetName(box, label);
+        box.Loaded += (_, _) => box.Focus();
+        return box;
+    }
+
+    private string _expression = "";
+    private UIElement CalculatorPage()
+    {
+        var dock = new DockPanel();
+        var sheet = new StackPanel();
+        var modes = new UniformGrid { Rows = 1, Margin = new Thickness(0, 0, 0, 6) };
+        var simple = ActionButton(T("Simple")); var full = ActionButton(T("Full"));
+        modes.Children.Add(simple); modes.Children.Add(full); sheet.Children.Add(modes);
+        var input = Input(T("Formula"));
+        input.MaxLength = 192; input.Text = _expression; input.CaretIndex = input.Text.Length;
+        sheet.Children.Add(WithHint(input, T("Formula")));
+        var answer = Label("0", 25); answer.Margin = new Thickness(4, 5, 4, 6); answer.TextAlignment = TextAlignment.Right;
+        sheet.Children.Add(answer);
+        var insert = PrimaryButton(T("InsertAnswer"), () =>
+        {
+            if (!NoteCalculator.TryCalculate(input.Text, out var result)) return;
+            var text = $"{input.Text} = {result}";
+            _edit(); _window.Activate(); _editor.InsertToolText(text); _editor.Focus();
+        });
+        DockPanel.SetDock(insert, Dock.Bottom); dock.Children.Add(insert);
+        void Evaluate()
+        {
+            answer.Text = NoteCalculator.TryCalculate(input.Text, out var result) ? result : T("InvalidFormula");
+            AutomationProperties.SetName(answer, answer.Text);
+        }
+        void Update()
+        {
+            _expression = input.Text;
+            insert.IsEnabled = NoteCalculator.TryCalculate(input.Text, out _);
+            insert.Opacity = insert.IsEnabled ? 1 : 0.55;
+            answer.Text = string.IsNullOrWhiteSpace(input.Text) ? "0" : "";
+        }
+        input.TextChanged += (_, _) => Update();
+        input.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Evaluate(); } };
+        var keys = new UniformGrid { Columns = 4 };
+        sheet.Children.Add(keys);
+        var actions = new UniformGrid { Columns = 2 };
+        sheet.Children.Add(actions);
+        void AddKey(Panel group, string key, Action action)
+        {
+            var button = ActionButton(key, action);
+            button.FontSize = 15; button.Height = 30; button.Margin = new Thickness(2);
+            button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
+            button.SetResourceReference(Control.ForegroundProperty, "TextBrushKey");
+            group.Children.Add(button);
+        }
+        foreach (var key in new[] { "(", ")", "%", "⌫", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "00", "+" })
+        {
+            AddKey(keys, key, () =>
+            {
+                if (key == "⌫" && input.SelectionLength == 0 && input.CaretIndex > 0) input.Select(input.CaretIndex - 1, 1);
+                string value = key == "⌫" ? "" : key;
+                if (input.Text.Length - input.SelectionLength + value.Length > input.MaxLength) return;
+                var caret = input.SelectionStart; input.SelectedText = value; input.CaretIndex = caret + value.Length; input.Focus();
+            });
+        }
+        AddKey(actions, T("ClearFormula"), () => { input.Clear(); input.Focus(); });
+        AddKey(actions, "=", Evaluate);
+        void Mode(bool expanded)
+        {
+            keys.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var button in new[] { simple, full }) button.ClearValue(Control.BackgroundProperty);
+            (expanded ? full : simple).SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
+            if (_app.State.FullCalculator != expanded) { _app.State.FullCalculator = expanded; _app.MarkDirty(); }
+        }
+        simple.Click += (_, _) => Mode(false); full.Click += (_, _) => Mode(true);
+        Mode(_app.State.FullCalculator); Update(); dock.Children.Add(Scroll(sheet)); return dock;
+    }
+
+    private static Grid WithHint(TextBox box, string hint)
+    {
+        var grid = new Grid(); grid.Children.Add(box);
+        var label = Label(hint, 13, weak: true); label.Margin = new Thickness(7, 0, 7, 0); label.IsHitTestVisible = false;
+        void Update() => label.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        box.TextChanged += (_, _) => Update(); Update(); grid.Children.Add(label); return grid;
+    }
+
+    private UIElement SearchPage()
+    {
+        var dock = new DockPanel();
+        var top = new DockPanel();
+        var box = Input(T("Query")); box.MaxLength = 240;
+        var results = new StackPanel();
+        var info = Label("", 11, weak: true); info.Margin = new Thickness(3, 5, 0, 5); info.TextWrapping = TextWrapping.Wrap;
+        var setup = new StackPanel { Margin = new Thickness(0, 3, 0, 4) };
+        var dependency = Label(T("EverythingHint"), 12, weak: true); dependency.TextWrapping = TextWrapping.Wrap;
+        var install = PrimaryButton(T("InstallEverything"));
+        install.Click += (_, _) => Connect(download: true);
+        setup.Children.Add(dependency); setup.Children.Add(install);
+        void State()
+        {
+            var ready = NoteFileSearch.ActiveInstance() != null;
+            setup.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
+            info.Text = ready ? "Everything" : T("SearchHint");
+        }
+        async void Connect(bool download)
+        {
+            if (_setup != null) return;
+            using var request = new CancellationTokenSource(); _setup = request;
+            install.IsEnabled = false; dependency.Text = T(download ? "Downloading" : "Connecting");
+            try
+            {
+                await NoteFileSearch.EnsureEverythingAsync(download, request.Token);
+                if (request.IsCancellationRequested) return;
+                State(); if (box.Text.Trim().Length != 0) Find();
+            }
+            catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+            catch (Exception ex) { if (!request.IsCancellationRequested) dependency.Text = T("SetupFailed") + " " + ex.Message; }
+            finally { if (ReferenceEquals(_setup, request)) _setup = null; install.IsEnabled = true; }
+        }
+        async void Find()
+        {
+            _search?.Cancel();
+            results.Children.Clear();
+            var query = box.Text.Trim();
+            if (query.Length == 0) { State(); return; }
+            using var request = new CancellationTokenSource();
+            _search = request;
+            info.Text = NoteFileSearch.ActiveInstance() != null ? T("SearchingIndex") : T("Searching");
+            try
+            {
+                var (engine, paths) = await NoteFileSearch.FindAsync(query, request.Token);
+                if (request.IsCancellationRequested) return;
+                info.Text = $"{engine} · " + (paths.Length == 0 ? T("NoHits") : T("SelectFile"));
+                foreach (var path in paths) results.Children.Add(ResultButton(Path.GetFileName(path), path, () => { _ = AddFilesAsync([path]); }));
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { if (!request.IsCancellationRequested) info.Text = ex is IOException ? ex.Message : T("SearchUnavailable"); }
+            finally { if (ReferenceEquals(_search, request)) _search = null; }
+        }
+        var go = ActionButton(T("Search"), Find); DockPanel.SetDock(go, Dock.Right); top.Children.Add(go); top.Children.Add(WithHint(box, T("Query")));
+        box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Find(); } };
+        box.TextChanged += (_, _) => { _search?.Cancel(); results.Children.Clear(); State(); };
+        DockPanel.SetDock(top, Dock.Top); dock.Children.Add(top);
+        DockPanel.SetDock(setup, Dock.Top); dock.Children.Add(setup);
+        DockPanel.SetDock(info, Dock.Top); dock.Children.Add(info);
+        var browse = ActionButton(T("PickFiles"), PickFiles); DockPanel.SetDock(browse, Dock.Bottom); dock.Children.Add(browse);
+        dock.Children.Add(Scroll(results)); State();
+        if (NoteFileSearch.ActiveInstance() == null && NoteFileSearch.CanStart) Connect(download: false);
+        return dock;
+    }
+
+    private static ScrollViewer Scroll(UIElement child) => new() { Content = child, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+
+    private Button ResultButton(string title, string detail, Action action, ImageSource? image = null)
+    {
+        var button = ActionButton(title, action);
+        var row = new DockPanel { LastChildFill = true };
+        if (image != null)
+        {
+            var thumb = new Image { Source = image, Width = 34, Height = 30, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 6, 0) };
+            DockPanel.SetDock(thumb, Dock.Left); row.Children.Add(thumb);
+        }
+        var text = new StackPanel(); text.Children.Add(Label(title, 12)); text.Children.Add(Label(detail, 10, weak: true)); row.Children.Add(text);
+        // The host icon template centers its presenter. Bind its content width so long paths trim inside the note.
+        button.SizeChanged += (_, e) => row.Width = Math.Max(0, e.NewSize.Width - 14);
+        button.Content = row; button.ToolTip = title + "\n" + detail;
+        return button;
+    }
+
+    private StackPanel? _historyList;
+    private Button? _older, _newer;
+    private int _page;
+    private string _historyQuery = "";
+    private CancellationTokenSource? _historyRead;
+    private UIElement HistoryPage()
+    {
+        var dock = new DockPanel(); var strip = new WrapPanel();
+        var search = Input(T("HistoryQuery")); search.MaxLength = 240; search.Text = _historyQuery;
+        var filter = WithHint(search, T("HistoryQuery")); filter.Margin = new Thickness(0, 0, 0, 5);
+        DockPanel.SetDock(filter, Dock.Top); dock.Children.Add(filter);
+        search.TextChanged += (_, _) => { _historyQuery = search.Text.Trim(); _page = 0; RefreshHistory(debounce: true); };
+        var pause = ActionButton(T("Pause"));
+        void UpdatePause() { var name = T(_app.State.PauseClipboardHistory ? "Resume" : "Pause"); pause.Content = name; AutomationProperties.SetName(pause, name); pause.ToolTip = name; }
+        pause.Click += (_, _) => { _app.State.PauseClipboardHistory = !_app.State.PauseClipboardHistory; _app.Journal.Pause(_app.State.PauseClipboardHistory); _app.MarkDirty(); UpdatePause(); };
+        UpdatePause(); strip.Children.Add(pause);
+        strip.Children.Add(ActionButton(T("Clear"), () =>
+        {
+            if (MessageBox.Show(_window, T("ClearQuestion"), T("HistoryTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+            { _page = 0; _ = _app.Journal.ClearAsync(); }
+        }));
+        _newer = ActionButton(T("Newer"), () => { if (_page > 0) _page--; OnHistoryChanged(); });
+        _older = ActionButton(T("Older"), () => { _page++; OnHistoryChanged(); });
+        strip.Children.Add(_newer); strip.Children.Add(_older);
+        DockPanel.SetDock(strip, Dock.Bottom); dock.Children.Add(strip);
+        _historyList = new StackPanel(); dock.Children.Add(Scroll(_historyList)); _page = 0;
+        _app.Journal.Changed += OnHistoryChanged; OnHistoryChanged(); return dock;
+    }
+
+    private void OnHistoryChanged() => RefreshHistory(debounce: false);
+
+    private async void RefreshHistory(bool debounce)
+    {
+        _historyRead?.Cancel();
+        using var request = new CancellationTokenSource(); _historyRead = request;
+        var page = _page;
+        var query = _historyQuery;
+        try
+        {
+            if (debounce) await Task.Delay(180, request.Token);
+            var list = await Task.Run(() => _app.Journal.ReadPage(page, query, request.Token), request.Token);
+            if (request.IsCancellationRequested || _open != "History" || _historyList == null) return;
+            _historyList.Children.Clear(); _older!.IsEnabled = list.Length > ClipboardJournal.PageSize; _newer!.IsEnabled = page > 0;
+            if (_app.Journal.Error != null) Status(_app.Journal.Error);
+            if (list.Length == 0) _historyList.Children.Add(Label(T(query.Length == 0 ? "EmptyHistory" : "NoHistoryHits"), 12, weak: true));
+            foreach (var entry in list.Take(ClipboardJournal.PageSize))
+            {
+                var type = T(entry.Kind.ToString());
+                var detail = $"{entry.Time.ToLocalTime():yyyy-MM-dd HH:mm:ss}  ·  {type}";
+                BitmapImage? preview = null;
+                if (entry.Kind == ClipKind.Image)
+                {
+                    try { preview = new BitmapImage(); preview.BeginInit(); preview.DecodePixelWidth = 60; preview.CacheOption = BitmapCacheOption.OnLoad; preview.UriSource = new Uri(_app.Journal.Payload(entry)); preview.EndInit(); preview.Freeze(); }
+                    catch (Exception) { preview = null; }
+                }
+                _historyList.Children.Add(ResultButton(entry.Preview, detail, () => InsertClip(entry), preview));
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { if (_open == "History") Status(ex.Message); }
+        finally { if (ReferenceEquals(_historyRead, request)) _historyRead = null; }
+    }
+
+    private async void InsertClip(ClipRecord entry)
+    {
+        try
+        {
+            _edit();
+            switch (entry.Kind)
+            {
+                case ClipKind.Text:
+                    var text = await File.ReadAllTextAsync(_app.Journal.Payload(entry));
+                    if (IsLoaded) { _edit(); _editor.InsertToolText(text); _editor.Focus(); }
+                    break;
+                case ClipKind.Image: _editor.InsertImagesFromFiles([_app.Journal.Payload(entry)]); break;
+                case ClipKind.Files: await AddFilesAsync(entry.Files ?? []); break;
+            }
+        }
+        catch (Exception ex) { Status(ex.Message); }
+    }
+}

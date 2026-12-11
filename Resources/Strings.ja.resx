@@ -1,0 +1,1101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppStartupFailureMessage" xml:space="preserve">
+    <value>起動に失敗しました: データファイルを読み込めません。ファイルが使用中、または破損している可能性があります。&#x0A;既存データの上書きを避けるため、アプリは起動を停止しました。&#x0A;&#x0A;エラー: {0}</value>
+  </data>
+  <data name="ResourceTextVersion" xml:space="preserve">
+    <value>3.1</value>
+  </data>
+  <data name="AppStartupFailureTitle" xml:space="preserve">
+    <value>PaperTodo - 起動失敗</value>
+  </data>
+  <data name="AppUnhandledExceptionMessage" xml:space="preserve">
+    <value>未処理のエラーが発生しました。クラッシュログを PaperTodo.crash.log に書き込みました。&#x0A;&#x0A;アプリを再起動してください。直近の変更は自動保存と data.backup.json に依存します。&#x0A;&#x0A;エラー: {0}</value>
+  </data>
+  <data name="AppUnhandledExceptionTitle" xml:space="preserve">
+    <value>PaperTodo - 異常終了</value>
+  </data>
+  <data name="AppDesktopRuntimeLoadFailureTitle" xml:space="preserve">
+    <value>PaperTodo - .NET 実行環境コンポーネントの読み込み失敗</value>
+  </data>
+  <data name="AppDesktopRuntimeLoadFailureMessage" xml:space="preserve">
+    <value>.NET 実行環境コンポーネントを読み込めなかったため、アプリを完全に終了します。クラッシュログを PaperTodo.crash.log に書き込みました。
+
+PaperTodo を手動でもう一度開いてください。問題が繰り返される場合は、PC を再起動するか、.NET Desktop Runtime を修復 / 再インストールしてください。
+
+エラー: {0}</value>
+  </data>
+  <data name="AppendAreaToolTip" xml:space="preserve">
+    <value>クリックして内容を追加、ドラッグして削除</value>
+  </data>
+  <data name="CapsuleNote" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="CapsuleTodo" xml:space="preserve">
+    <value>ToDo</value>
+  </data>
+  <data name="CapsuleTodoCount" xml:space="preserve">
+    <value>{0}件</value>
+  </data>
+  <data name="CommonCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="CommonOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="DeletePaperBody" xml:space="preserve">
+    <value>削除すると完全に取り除かれ、トレイからは復元できません。</value>
+  </data>
+  <data name="DeletePaperQuestion" xml:space="preserve">
+    <value>この紙片を削除しますか？</value>
+  </data>
+  <data name="DeletePaperTitle" xml:space="preserve">
+    <value>紙片を削除</value>
+  </data>
+  <data name="DragSortToolTip" xml:space="preserve">
+    <value>ドラッグして並べ替え</value>
+  </data>
+  <data name="EmptyNotePaper" xml:space="preserve">
+    <value>空のメモ紙</value>
+  </data>
+  <data name="EmptyTodoPaper" xml:space="preserve">
+    <value>空のToDo紙</value>
+  </data>
+  <data name="MarkdownDefaultLinkLabel" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="ToolTipDragNoteToTodo" xml:space="preserve">
+    <value>ToDo 項目へドラッグしてこの紙を関連付ける</value>
+  </data>
+  <data name="ToolTipOpenLinkedNote" xml:space="preserve">
+    <value>関連メモを開く: {0}</value>
+  </data>
+  <data name="ToolTipRunLinkedScriptCapsule" xml:space="preserve">
+    <value>関連スクリプトを実行: {0}</value>
+  </data>
+  <data name="MarkdownRenderBasic" xml:space="preserve">
+    <value>基本</value>
+  </data>
+  <data name="MarkdownRenderEnhanced" xml:space="preserve">
+    <value>強化</value>
+  </data>
+  <data name="MarkdownRenderOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="FullscreenTopmostModeAvoid" xml:space="preserve">
+    <value>避ける</value>
+  </data>
+  <data name="FullscreenTopmostModeStayOnTop" xml:space="preserve">
+    <value>最前面のまま</value>
+  </data>
+  <data name="MarkdownPreviewFailure" xml:space="preserve">
+    <value>*プレビューに失敗しました。原文は保持されました。エラー: {0}*</value>
+  </data>
+  <data name="OpenMarkdownFailureMessage" xml:space="preserve">
+    <value>既定の {0} エディターを起動できませんでした:&#x0A;{1}</value>
+  </data>
+  <data name="OpenMarkdownFailureTitle" xml:space="preserve">
+    <value>外部で開けません</value>
+  </data>
+  <data name="ScriptCapsuleEmptyMessage" xml:space="preserve">
+    <value>このスクリプトカプセルには実行できる内容がありません。</value>
+  </data>
+  <data name="ScriptCapsuleEditMenu" xml:space="preserve">
+    <value>スクリプトカプセルを編集</value>
+  </data>
+  <data name="ScriptCapsuleExitFailureMessage" xml:space="preserve">
+    <value>スクリプトが終了コード {0} で失敗しました。&#x0A;{1}</value>
+  </data>
+  <data name="ScriptCapsuleFailureTitle" xml:space="preserve">
+    <value>スクリプト実行に失敗</value>
+  </data>
+  <data name="ScriptCapsuleNoOutput" xml:space="preserve">
+    <value>出力はありません。</value>
+  </data>
+  <data name="ScriptCapsuleStartFailureMessage" xml:space="preserve">
+    <value>PowerShell を起動できません。</value>
+  </data>
+  <data name="ScriptCapsulePowerShell7NotFound" xml:space="preserve">
+    <value>PowerShell 7（pwsh.exe）が見つかりません。</value>
+  </data>
+  <data name="MenuBold" xml:space="preserve">
+    <value>太字</value>
+  </data>
+  <data name="MenuClearDone" xml:space="preserve">
+    <value>完了済みを消去</value>
+  </data>
+  <data name="MenuCodeBlock" xml:space="preserve">
+    <value>コードブロック</value>
+  </data>
+  <data name="MenuCollapseToCapsule" xml:space="preserve">
+    <value>カプセルに折りたたむ</value>
+  </data>
+  <data name="MenuDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="MenuDeleteItem" xml:space="preserve">
+    <value>この項目を削除</value>
+  </data>
+  <data name="MenuFormat" xml:space="preserve">
+    <value>書式</value>
+  </data>
+  <data name="MenuHeading" xml:space="preserve">
+    <value>見出し</value>
+  </data>
+  <data name="MenuHide" xml:space="preserve">
+    <value>隠す</value>
+  </data>
+  <data name="MenuInsertLink" xml:space="preserve">
+    <value>リンクを挿入</value>
+  </data>
+  <data name="MenuInsertImage" xml:space="preserve">
+    <value>画像を挿入</value>
+  </data>
+  <data name="MenuCopyImage" xml:space="preserve">
+    <value>画像をコピー</value>
+  </data>
+  <data name="MenuDeleteImage" xml:space="preserve">
+    <value>画像参照を削除</value>
+  </data>
+  <data name="ImageMissing" xml:space="preserve">
+    <value>画像を表示できません</value>
+  </data>
+  <data name="ImageCorrupted" xml:space="preserve">
+    <value>画像が破損しています</value>
+  </data>
+  <data name="ImageFileDialogFilter" xml:space="preserve">
+    <value>画像ファイル|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|すべてのファイル|*.*</value>
+  </data>
+  <data name="ImageImportFailureTitle" xml:space="preserve">
+    <value>画像の挿入に失敗</value>
+  </data>
+  <data name="ImageImportFailureMessage" xml:space="preserve">
+    <value>画像を挿入できませんでした:&#x0A;{0}</value>
+  </data>
+  <data name="TodoPasteTruncatedTitle" xml:space="preserve">
+    <value>貼り付け内容を切り詰めました</value>
+  </data>
+  <data name="TodoPasteItemLimitMessage" xml:space="preserve">
+    <value>先頭の {0} 件だけを挿入し、残りは挿入しませんでした。</value>
+  </data>
+  <data name="TodoPasteTextLimitMessage" xml:space="preserve">
+    <value>ToDo は最大 {0} 文字です。超えた部分は挿入しませんでした。</value>
+  </data>
+  <data name="NoteInputLimitTitle" xml:space="preserve">
+    <value>ノートの上限に達しました</value>
+  </data>
+  <data name="NoteInputLimitMessage" xml:space="preserve">
+    <value>ノートは最大 {0} 文字です。続けて入力するには一部の内容を削除してください。</value>
+  </data>
+  <data name="NotePasteRejectedTitle" xml:space="preserve">
+    <value>貼り付けできません</value>
+  </data>
+  <data name="NotePasteRejectedMessage" xml:space="preserve">
+    <value>貼り付け内容が 30,000 文字、1 行 6,000 文字、またはメモ全体の 100,000 文字の上限を超えるため、何も挿入されませんでした。</value>
+  </data>
+  <data name="ImageStoreUnavailable" xml:space="preserve">
+    <value>画像データファイルを読み込めませんでした。既存画像の上書きを避けるため、画像データの書き込みを停止しています。</value>
+  </data>
+  <data name="ImageImportInvalidNote" xml:space="preserve">
+    <value>画像を関連付けるメモを特定できません。</value>
+  </data>
+  <data name="ImageImportFileMissing" xml:space="preserve">
+    <value>画像ファイルが存在しません。</value>
+  </data>
+  <data name="ImageImportUnsupported" xml:space="preserve">
+    <value>挿入できる画像が見つからないか、画像形式が対応していません。</value>
+  </data>
+  <data name="ImageImportUnsupportedFiles" xml:space="preserve">
+    <value>次の画像ファイルはサポートされていません：{0}。</value>
+  </data>
+  <data name="ImageImportUnknownFile" xml:space="preserve">
+    <value>名前のないファイル</value>
+  </data>
+  <data name="ImageImportAdditionalFiles" xml:space="preserve">
+    <value>、ほか {0} 件</value>
+  </data>
+  <data name="ImageImportDimensionsTooLarge" xml:space="preserve">
+    <value>画像サイズが上限を超えています。幅と高さはいずれも {0} ピクセル以下である必要があります。</value>
+  </data>
+  <data name="ImageImportTooLargeCompressionDisabled" xml:space="preserve">
+    <value>画像が {0} MB を超えています。自動圧縮が無効なため、有効にしてから再試行してください。</value>
+  </data>
+  <data name="ImageImportCompressionUnsafe" xml:space="preserve">
+    <value>画像の内容を保ったまま安全に圧縮できないため、インポートを中止しました。</value>
+  </data>
+  <data name="ImageImportCompressionFailed" xml:space="preserve">
+    <value>画像の圧縮に失敗したため、インポートを中止しました。</value>
+  </data>
+  <data name="ImageImportCompressionNotSmaller" xml:space="preserve">
+    <value>圧縮後のファイルが小さくならなかったため、インポートを中止しました。</value>
+  </data>
+  <data name="ImageImportCompressedTooLarge" xml:space="preserve">
+    <value>圧縮後も画像が {0} MB を超えているため、インポートを中止しました。</value>
+  </data>
+  <data name="ImageImportTooLarge" xml:space="preserve">
+    <value>画像 1 枚の上限は {0} MB です。</value>
+  </data>
+  <data name="ImageImportSourceTooLarge" xml:space="preserve">
+    <value>元の画像ファイルが大きすぎます。読み込み前の上限は {0} MB です。</value>
+  </data>
+  <data name="ExternalMarkdownImageExportFailed" xml:space="preserve">
+    <value>ノート内の画像をエクスポートできなかったため、外部エディターを開く操作を中止しました。</value>
+  </data>
+  <data name="ImageImportTotalTooLarge" xml:space="preserve">
+    <value>画像保存容量の上限（{0} MB）に達しました。</value>
+  </data>
+  <data name="MenuOpenLinkedNote" xml:space="preserve">
+    <value>関連紙を開く：{0}</value>
+  </data>
+  <data name="MenuEditLinkedScriptCapsule" xml:space="preserve">
+    <value>関連スクリプトを編集: {0}</value>
+  </data>
+  <data name="MenuUnlinkNote" xml:space="preserve">
+    <value>紙の関連を解除</value>
+  </data>
+  <data name="MenuItalic" xml:space="preserve">
+    <value>斜体</value>
+  </data>
+  <data name="MenuList" xml:space="preserve">
+    <value>リスト</value>
+  </data>
+  <data name="MenuQuick" xml:space="preserve">
+    <value>クイック</value>
+  </data>
+  <data name="MenuNew" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="MenuNewNotePaper" xml:space="preserve">
+    <value>＋ メモ紙</value>
+  </data>
+  <data name="MenuNewTodoPaper" xml:space="preserve">
+    <value>＋ ToDo紙</value>
+  </data>
+  <data name="MenuQuote" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="MenuRenameTitle" xml:space="preserve">
+    <value>タイトルを変更</value>
+  </data>
+  <data name="MenuRestoreWindow" xml:space="preserve">
+    <value>紙片として展開</value>
+  </data>
+  <data name="MenuStrikethrough" xml:space="preserve">
+    <value>取り消し線</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="MenuPaste" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="MenuSelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="MenuText" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="MenuThisPaper" xml:space="preserve">
+    <value>この紙片</value>
+  </data>
+  <data name="MenuTodo" xml:space="preserve">
+    <value>ToDo</value>
+  </data>
+  <data name="MenuTodoItem" xml:space="preserve">
+    <value>項目</value>
+  </data>
+  <data name="PaperKindNote" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="PaperKindTodo" xml:space="preserve">
+    <value>ToDo</value>
+  </data>
+  <data name="PaperLabelFormat" xml:space="preserve">
+    <value>{0} {1} · {2}</value>
+  </data>
+  <data name="PaperLimitMessage" xml:space="preserve">
+    <value>紙片の数が上限の 100 枚に達しました。&#x0A;不要な紙片を削除してから新規作成してください。</value>
+  </data>
+  <data name="PaperLimitTitle" xml:space="preserve">
+    <value>紙片数が上限です</value>
+  </data>
+  <data name="Pin" xml:space="preserve">
+    <value>最前面に固定</value>
+  </data>
+  <data name="SaveFailureIgnore" xml:space="preserve">
+    <value>今回は無視</value>
+  </data>
+  <data name="ExitSaveFailureMessage" xml:space="preserve">
+    <value>PaperTodo は保存に失敗したため終了します。未保存の変更は失われる可能性があります。</value>
+  </data>
+  <data name="SaveFailureMessage" xml:space="preserve">
+    <value>データの保存に失敗しました:&#x0A;{0}&#x0A;ディスク容量または権限を確認してください。</value>
+  </data>
+  <data name="SaveFailureTitle" xml:space="preserve">
+    <value>保存失敗</value>
+  </data>
+  <data name="StateLoadFailed" xml:space="preserve">
+    <value>データの読み込みに失敗しました。ファイルが使用中、または破損している可能性があります。</value>
+  </data>
+  <data name="StartupFailureMessage" xml:space="preserve">
+    <value>自動起動の設定に失敗しました。権限が不足しているか、セキュリティソフトにブロックされている可能性があります。</value>
+  </data>
+  <data name="StartupFailureTitle" xml:space="preserve">
+    <value>自動起動の設定失敗</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="SettingsColorScheme" xml:space="preserve">
+    <value>配色</value>
+  </data>
+  <data name="SettingsUiFont" xml:space="preserve">
+    <value>フォント</value>
+  </data>
+  <data name="UiFontDefault" xml:space="preserve">
+    <value>言語既定</value>
+  </data>
+  <data name="UiFontYaHei" xml:space="preserve">
+    <value>YaHei</value>
+  </data>
+  <data name="UiFontDengXian" xml:space="preserve">
+    <value>DengXian</value>
+  </data>
+  <data name="SettingsTextRenderingProfile" xml:space="preserve">
+    <value>文字レンダリング</value>
+  </data>
+  <data name="TextRenderingStandard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="TextRenderingSoft" xml:space="preserve">
+    <value>ソフト</value>
+  </data>
+  <data name="TextRenderingSharp" xml:space="preserve">
+    <value>シャープ</value>
+  </data>
+  <data name="ColorSchemeWarm" xml:space="preserve">
+    <value>紙</value>
+  </data>
+  <data name="ColorSchemeInk" xml:space="preserve">
+    <value>墨</value>
+  </data>
+  <data name="ColorSchemeForest" xml:space="preserve">
+    <value>森</value>
+  </data>
+  <data name="ColorSchemeRose" xml:space="preserve">
+    <value>霞</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>システムに合わせる</value>
+  </data>
+  <data name="ToolTipCollapseToCapsule" xml:space="preserve">
+    <value>カプセルに折りたたむ</value>
+  </data>
+  <data name="ToolTipHideThisPaper" xml:space="preserve">
+    <value>この紙片を隠す</value>
+  </data>
+  <data name="ToolTipEditTitle" xml:space="preserve">
+    <value>クリックしてタイトルを編集</value>
+  </data>
+  <data name="ToolTipOpenMarkdownEditor" xml:space="preserve">
+    <value>{0} エディターで開く</value>
+  </data>
+  <data name="ToolTipResetTextZoom" xml:space="preserve">
+    <value>クリックして 100% に戻す</value>
+  </data>
+  <data name="ToolTipNewNotePaper" xml:space="preserve">
+    <value>メモ紙を新規作成</value>
+  </data>
+  <data name="ToolTipNewTodoPaper" xml:space="preserve">
+    <value>ToDo紙を新規作成</value>
+  </data>
+  <data name="TrayCapsuleMode" xml:space="preserve">
+    <value>カプセルモード</value>
+  </data>
+  <data name="TrayDeepCapsuleMode" xml:space="preserve">
+    <value>カプセル端寄せモード</value>
+  </data>
+  <data name="SettingsMaxTitleLength" xml:space="preserve">
+    <value>タイトル文字数上限</value>
+  </data>
+  <data name="SettingsCapsuleCollapseAll" xml:space="preserve">
+    <value>メインカプセルを表示</value>
+  </data>
+  <data name="SettingsShowDeepCapsuleWhileExpanded" xml:space="preserve">
+    <value>展開中も端のカプセルを残す</value>
+  </data>
+  <data name="SettingsRememberDeepCapsuleExpandedPosition" xml:space="preserve">
+    <value>展開位置を記憶</value>
+  </data>
+  <data name="SettingsCollapseExpandedDeepCapsuleOnClick" xml:space="preserve">
+    <value>再クリックで紙を閉じる</value>
+  </data>
+  <data name="SettingsHideEdgeCapsuleCloseButtonOnHover" xml:space="preserve">
+    <value>閉じるボタンを隠す</value>
+  </data>
+  <data name="CapsuleCollapseAllLabel" xml:space="preserve">
+    <value>折りたたむ</value>
+  </data>
+  <data name="CapsuleCollapseAllExpandedTip" xml:space="preserve">
+    <value>現在のカプセル列を折りたたむ</value>
+  </data>
+  <data name="CapsuleCollapseAllCollapsedTip" xml:space="preserve">
+    <value>現在のカプセル列を展開</value>
+  </data>
+  <data name="CapsuleCollapseAllCountFormat" xml:space="preserve">
+    <value>{0} 個</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="TrayHideAll" xml:space="preserve">
+    <value>すべての紙片を隠す</value>
+  </data>
+  <data name="TrayMarkdownRenderMode" xml:space="preserve">
+    <value>Markdown 表示</value>
+  </data>
+  <data name="SettingsFullscreenTopmostMode" xml:space="preserve">
+    <value>全画面を避ける</value>
+  </data>
+  <data name="SettingsTodoVisualSize" xml:space="preserve">
+    <value>ToDo サイズ</value>
+  </data>
+  <data name="TodoVisualSizeSmall" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="TodoVisualSizeMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="TodoVisualSizeLarge" xml:space="preserve">
+    <value>大</value>
+  </data>
+  <data name="TodoVisualSizeExtraLarge" xml:space="preserve">
+    <value>特大</value>
+  </data>
+  <data name="TrayInlineConfirmDelete" xml:space="preserve">
+    <value>⚠ 削除</value>
+  </data>
+  <data name="TrayInlineConfirmAction" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="TrayNewNote" xml:space="preserve">
+    <value>メモ紙を作成</value>
+  </data>
+  <data name="TrayNewTodo" xml:space="preserve">
+    <value>ToDo紙を作成</value>
+  </data>
+  <data name="TrayPapers" xml:space="preserve">
+    <value>紙片</value>
+  </data>
+  <data name="TrayShowAll" xml:space="preserve">
+    <value>すべての紙片を表示</value>
+  </data>
+  <data name="TraySettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="SettingsExternalMarkdownExtension" xml:space="preserve">
+    <value>外部で開くファイル形式</value>
+  </data>
+  <data name="SettingsQuickActions" xml:space="preserve">
+    <value>クイック操作</value>
+  </data>
+  <data name="SettingsDisplay" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="SettingsExternalOpen" xml:space="preserve">
+    <value>外部で開く</value>
+  </data>
+  <data name="SettingsScriptCapsule" xml:space="preserve">
+    <value>スクリプトカプセル</value>
+  </data>
+  <data name="SettingsTopBarButtons" xml:space="preserve">
+    <value>上部バーのボタン</value>
+  </data>
+  <data name="SettingsBehavior" xml:space="preserve">
+    <value>基本動作</value>
+  </data>
+  <data name="SettingsAdvancedMode" xml:space="preserve">
+    <value>詳細モード</value>
+  </data>
+  <data name="SettingsRestorePageDefaults" xml:space="preserve">
+    <value>既定に戻す</value>
+  </data>
+  <data name="TipAdvancedSettingsMode" xml:space="preserve">
+    <value>オンにすると詳細設定を表示します。
+オフにしても項目が隠れるだけで、選択済みの値は変わりません。</value>
+  </data>
+  <data name="SettingsCapsule" xml:space="preserve">
+    <value>カプセル</value>
+  </data>
+  <data name="SettingsTodoNote" xml:space="preserve">
+    <value>ToDo とノート</value>
+  </data>
+  <data name="SettingsRunLinkedScriptCapsulesOnClick" xml:space="preserve">
+    <value>関連スクリプトを直接実行</value>
+  </data>
+  <data name="SettingsGeneral" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="TipThemeMode" xml:space="preserve">
+    <value>ライト、ダーク、または Windows のシステムテーマに合わせます。</value>
+  </data>
+  <data name="TipColorScheme" xml:space="preserve">
+    <value>紙片の配色：背景、アクセント、弱い文字色。</value>
+  </data>
+  <data name="TipUiFont" xml:space="preserve">
+    <value>言語既定では、UI とノート本文にそれぞれ適したシステムフォントを使います。
+YaHei または DengXian を選ぶと、UI・トレイ・カプセル・ToDo・ノートをそのフォントに統一します。
+アプリフォルダーに papertodo.ttf / .otf がある場合はそれを優先します。</value>
+  </data>
+  <data name="TipTextRenderingProfile" xml:space="preserve">
+    <value>標準：Windows/WPF 既定経路。互換性重視。
+ソフト：縦横グレースケール平滑化。表示倍率によっては柔らかく見えることがあります。
+シャープ：ピクセル位置合わせを強化。輪郭は明瞭ですが、一部フォントで文字幅がわずかに変わる場合があります。</value>
+  </data>
+  <data name="SettingsCustomFontEnhancedBold" xml:space="preserve">
+    <value>カスタムフォントの太字強化</value>
+  </data>
+  <data name="TipCustomFontEnhancedBold" xml:space="preserve">
+    <value>「太字」にした文字は、アプリフォルダーの太字ファイルを使います。
+papertodo と PaperTodo_Bold（.ttf/.otf）の両方を置いてください。</value>
+  </data>
+  <data name="TipMarkdownRender" xml:space="preserve">
+    <value>基本：Markdown の軽いハイライト。
+拡張：見出し・リスト・強調をより整えて表示。</value>
+  </data>
+  <data name="TipFullscreenTopmostMode" xml:space="preserve">
+    <value>動画やゲームなどの全画面を検出したとき、紙片と端のカプセルを一時的に避けられます。
+「最前面のまま」なら常に表示します。</value>
+  </data>
+  <data name="TipTodoVisualSize" xml:space="preserve">
+    <value>ToDo の文字、行高、間隔を調整します。</value>
+  </data>
+  <data name="TipEnableTodoNoteLinks" xml:space="preserve">
+    <value>ToDo 項目を別の ToDo 紙またはノート紙に関連付けます。</value>
+  </data>
+  <data name="TipShowLinkedNoteName" xml:space="preserve">
+    <value>関連する紙またはクイック起動パスの名前を ToDo に表示します。</value>
+  </data>
+  <data name="TipAllowLongLinkedNoteTitles" xml:space="preserve">
+    <value>関連名により広い横幅を使えるようにします。</value>
+  </data>
+  <data name="TipHideLinkedNotesFromCapsules" xml:space="preserve">
+    <value>ToDo から関連付けられた紙を、解除されるまで端のカプセル列から外せます。</value>
+  </data>
+  <data name="TipRunLinkedScriptCapsulesOnClick" xml:space="preserve">
+    <value>関連先がスクリプトカプセルのとき：左クリックで実行、右クリックで編集。</value>
+  </data>
+  <data name="TipNewTodoButton" xml:space="preserve">
+    <value>紙片上部バーに「新規 ToDo」を表示します。</value>
+  </data>
+  <data name="TipNewNoteButton" xml:space="preserve">
+    <value>紙片上部バーに「新規ノート」を表示します。</value>
+  </data>
+  <data name="TipExternalOpenButton" xml:space="preserve">
+    <value>上部バーの外部で開く：ノートを一時ファイルに書き、既定アプリに渡します。</value>
+  </data>
+  <data name="TipExternalExtension" xml:space="preserve">
+    <value>外部で開くときの拡張子。例：.md、.txt。</value>
+  </data>
+  <data name="TipCapsuleMode" xml:space="preserve">
+    <value>紙片を小さなカプセルに折りたたみ、デスクトップを空けます。端寄せなどは先にこれをオンにします。</value>
+  </data>
+  <data name="TipDeepCapsuleMode" xml:space="preserve">
+    <value>カプセルを画面端に固定して列に並べ、ホバーでスライド表示します。</value>
+  </data>
+  <data name="TipShowDeepCapsuleWhileExpanded" xml:space="preserve">
+    <value>端のカプセルから開いた後も入口を残します。オフでは開いている間だけ隠します。</value>
+  </data>
+  <data name="TipRememberDeepCapsuleExpandedPosition" xml:space="preserve">
+    <value>端から開くとき、前回の位置とサイズを復元します。使えない場合は端寄せで開きます。</value>
+  </data>
+  <data name="TipCollapseExpandedDeepCapsuleOnClick" xml:space="preserve">
+    <value>展開中の端カプセルを再クリックすると紙を折りたたみます。カプセルから除外した関連紙は、ToDo の関連ボタンを再クリックすると非表示になります。</value>
+  </data>
+  <data name="TipCapsuleCollapseAll" xml:space="preserve">
+    <value>列の先頭にメインカプセルを表示し、現在の列を一括で折りたたみ／展開します。</value>
+  </data>
+  <data name="TipHideEdgeCapsuleCloseButtonOnHover" xml:space="preserve">
+    <value>ホバー時も通常どおり伸びますが、追加領域は閉じるボタンのない通常のカプセル領域として動作します。閉じる場合は右クリックメニューの「隠す」を使います。</value>
+  </data>
+  <data name="TipMaxTitleLength" xml:space="preserve">
+    <value>紙片タイトルとカプセルに表示する最大文字数。</value>
+  </data>
+  <data name="TipStartup" xml:space="preserve">
+    <value>Windows 起動時に PaperTodo を自動起動します。</value>
+  </data>
+  <data name="SettingsEnableToolTips" xml:space="preserve">
+    <value>ホバー時のヒントを表示</value>
+  </data>
+  <data name="SettingsHidePapersFromTaskbar" xml:space="preserve">
+    <value>タスクバーからアイコンを隠す</value>
+  </data>
+  <data name="TipHidePapersFromTaskbar" xml:space="preserve">
+    <value>展開中の紙片をタスクバーに出しません。
+トレイ、デスクトップ上の紙片、カプセルからは引き続き開けます。
+「ウィンドウ切り替えから隠す」をオンにすると同時に有効になります。</value>
+  </data>
+  <data name="SettingsHidePapersFromWindowSwitcher" xml:space="preserve">
+    <value>ウィンドウ切り替えから紙片を隠す</value>
+  </data>
+  <data name="TipHidePapersFromWindowSwitcher" xml:space="preserve">
+    <value>展開中の紙片を Alt+Tab とタスクビューから隠し、タスクバーアイコンも同時に隠します。
+トレイ、デスクトップ上の紙片、カプセルからは引き続き開けます。</value>
+  </data>
+  <data name="TipEnableToolTips" xml:space="preserve">
+    <value>ボタンや操作できる領域にポインターを置いたとき短い説明を表示します。
+設定の説明アイコンは常に使えます。</value>
+  </data>
+  <data name="SettingsEnableAnimations" xml:space="preserve">
+    <value>アニメーションを有効化</value>
+  </data>
+  <data name="TipEnableAnimations" xml:space="preserve">
+    <value>よく使う操作に遷移アニメーションを付けます。オフにすると反応がより直接的になります。</value>
+  </data>
+  <data name="SettingsResizeGripMode" xml:space="preserve">
+    <value>リサイズグリップ</value>
+  </data>
+  <data name="TipResizeGripMode" xml:space="preserve">
+    <value>紙のサイズ変更：標準は右下に不透明のドットを表示し、柔和は約 50% 透明にします。非表示はドットを消し、紙の四辺または四隅をドラッグしてサイズ変更できます。
+色は Windows の明暗を主に、配色をごく薄く乗せます。形はそのままです。</value>
+  </data>
+  <data name="ResizeGripModeStandard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="ResizeGripModeSoft" xml:space="preserve">
+    <value>柔和</value>
+  </data>
+  <data name="ResizeGripModeHidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="TipPersistentPowerShellProcess" xml:space="preserve">
+    <value>!pf / !powerf は常駐プロセスを使い起動を速くしますが、変数や状態がスクリプト間に残ることがあります。
+オフにするとそのプロセスを終了します。</value>
+  </data>
+  <data name="TipPreferPowerShell7" xml:space="preserve">
+    <value>pwsh.exe（PowerShell 7）を優先し、なければ Windows PowerShell に戻ります。
+スクリプト内で !pwsh / !ps5 も指定できます。</value>
+  </data>
+  <data name="TipHideScriptRunWindow" xml:space="preserve">
+    <value>スクリプト実行ウィンドウを隠します。
+!p / !power は終了を待ってエラーを取得し、!pf / !powerf は常駐プロセスへ投入するだけです。</value>
+  </data>
+  <data name="TipAutoClearCompletedTodos" xml:space="preserve">
+    <value>完了にした直後、現在の紙片から削除します。元に戻すで復元できます。</value>
+  </data>
+  <data name="TipAutoCompressLargeImages" xml:space="preserve">
+    <value>8 MB 超、またはいずれかの辺が 2048 ピクセル超のとき、最長辺 2048 まで縮小して再エンコードを試みます。
+安全に圧縮できない・失敗・なお 8 MB 超・小さくならない場合はインポートを中止します。
+オフでは圧縮せず、8 MB 超は直ちに拒否します。
+設定に関係なく、いずれかの辺が 4096 ピクセル超なら拒否します。</value>
+  </data>
+  <data name="SettingsEnableTodoNoteLinks" xml:space="preserve">
+    <value>ToDo の紙リンク</value>
+  </data>
+  <data name="SettingsAutoClearCompletedTodos" xml:space="preserve">
+    <value>完了した ToDo を自動クリア</value>
+  </data>
+  <data name="SettingsAutoCompressLargeImages" xml:space="preserve">
+    <value>大きすぎる画像を自動圧縮</value>
+  </data>
+  <data name="SettingsPersistentPowerShellProcess" xml:space="preserve">
+    <value>PowerShell プロセスを常駐</value>
+  </data>
+  <data name="SettingsPreferPowerShell7" xml:space="preserve">
+    <value>PowerShell 7 を優先</value>
+  </data>
+  <data name="SettingsHideScriptRunWindow" xml:space="preserve">
+    <value>スクリプトウィンドウを隠す</value>
+  </data>
+  <data name="SettingsShowTopBarNewTodoButton" xml:space="preserve">
+    <value>新規 ToDo ボタンを表示</value>
+  </data>
+  <data name="SettingsShowTopBarNewNoteButton" xml:space="preserve">
+    <value>新規ノートボタンを表示</value>
+  </data>
+  <data name="SettingsShowTopBarExternalOpenButton" xml:space="preserve">
+    <value>外部で開くボタンを表示</value>
+  </data>
+  <data name="SettingsShowLinkedNoteName" xml:space="preserve">
+    <value>関連名を表示</value>
+  </data>
+  <data name="SettingsAllowLongLinkedNoteTitles" xml:space="preserve">
+    <value>長い関連名を許可</value>
+  </data>
+  <data name="SettingsHideLinkedNotesFromCapsules" xml:space="preserve">
+    <value>関連紙をカプセル列から外す</value>
+  </data>
+  <data name="SettingsResetNoteZoom" xml:space="preserve">
+    <value>ノートのズームを戻す</value>
+  </data>
+  <data name="SettingsRestoreAllCapsules" xml:space="preserve">
+    <value>すべてのカプセルを展開</value>
+  </data>
+  <data name="TrayStartup" xml:space="preserve">
+    <value>Windows 起動時に開始</value>
+  </data>
+  <data name="TrayThemeMode" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>固定を解除</value>
+  </data>
+  <data name="SettingsShortcuts" xml:space="preserve">
+    <value>ショートカット</value>
+  </data>
+  <data name="SettingsVisual" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="SettingsOverallFontScale" xml:space="preserve">
+    <value>全体の文字サイズ</value>
+  </data>
+  <data name="TipOverallFontScale" xml:space="preserve">
+    <value>全体の文字を 80%～120% で 5% 刻みに調整します。
+ノートごとの倍率はさらに加算されます。</value>
+  </data>
+  <data name="SettingsImageReferenceText" xml:space="preserve">
+    <value>画像マークアップ表示</value>
+  </data>
+  <data name="TipImageReferenceText" xml:space="preserve">
+    <value>画像の Markdown マークアップ表示を制御します。
+「編集時のみ」：閲覧中は隠す。
+「常に非表示」：文字は透明のまま選択できます。</value>
+  </data>
+  <data name="ImageReferenceTextAlways" xml:space="preserve">
+    <value>常に表示</value>
+  </data>
+  <data name="ImageReferenceTextEditing" xml:space="preserve">
+    <value>編集時のみ</value>
+  </data>
+  <data name="ImageReferenceTextHidden" xml:space="preserve">
+    <value>常に非表示</value>
+  </data>
+  <data name="SettingsTextBold" xml:space="preserve">
+    <value>太字</value>
+  </data>
+  <data name="SettingsNoteBodyText" xml:space="preserve">
+    <value>ノート本文</value>
+  </data>
+  <data name="TipNoteBodyTextStyle" xml:space="preserve">
+    <value>全体サイズの上に小／中／大を載せ、太字も切り替えます。
+ノートごとの倍率はさらに加算されます。</value>
+  </data>
+  <data name="SettingsTodoBodyText" xml:space="preserve">
+    <value>ToDo 本文</value>
+  </data>
+  <data name="TipTodoBodyTextStyle" xml:space="preserve">
+    <value>ToDo 本文と行高：小／中／大、太字可。</value>
+  </data>
+  <data name="SettingsTitleText" xml:space="preserve">
+    <value>タイトル文字</value>
+  </data>
+  <data name="TipTitleTextStyle" xml:space="preserve">
+    <value>紙片上部タイトル：小／中／大、太字可。</value>
+  </data>
+  <data name="SettingsCapsuleText" xml:space="preserve">
+    <value>カプセル文字</value>
+  </data>
+  <data name="TipCapsuleTextStyle" xml:space="preserve">
+    <value>通常・エッジ・ドラッグ・マスターのカプセル文字：共通の小／中／大と太字。</value>
+  </data>
+  <data name="SettingsDeepCapsuleTitleMeasureLimit" xml:space="preserve">
+    <value>エッジタイトルの最大長</value>
+  </data>
+  <data name="TipDeepCapsuleTitleMeasureLimit" xml:space="preserve">
+    <value>タイトル先頭 N 文字だけでエッジカプセル幅を測ります。タイトル自体は切らず、通常カプセルには影響しません。
+「すべて」は従来どおりの幅です。</value>
+  </data>
+  <data name="SettingsAllCharacters" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="ShortcutEnabledHeader" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="ShortcutEnableTip" xml:space="preserve">
+    <value>切り替えると、このグローバルショートカットをすぐに登録または解除します。</value>
+  </data>
+  <data name="ShortcutStatusDisabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="ShortcutGroupGeneral" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="ShortcutGroupEdgeSequences" xml:space="preserve">
+    <value>サイドカプセルをすばやく起動</value>
+  </data>
+  <data name="ShortcutGroupEdgeSequencesTip" xml:space="preserve">
+    <value>修飾キー + 数字 1～9 でサイドキューの N 番目のカプセルを開きます。
+マスターカプセルは番号に含みません。</value>
+  </data>
+  <data name="ShortcutEdgeEnableTip" xml:space="preserve">
+    <value>切り替えると、同じ側の 1～9 をすぐに登録または解除します。</value>
+  </data>
+  <data name="ShortcutEdgeKeyTip" xml:space="preserve">
+    <value>修飾キー（Ctrl / Alt / Shift / Win）を 2～3 個同時に押して離すと記録完了です。
+数字 1～9 は固定。左右で同じ修飾キーは使えません。</value>
+  </data>
+  <data name="ShortcutEdgeLeftSequence" xml:space="preserve">
+    <value>左側キュー</value>
+  </data>
+  <data name="ShortcutEdgeRightSequence" xml:space="preserve">
+    <value>右側キュー</value>
+  </data>
+  <data name="ShortcutEdgeLeftTip" xml:space="preserve">
+    <value>このモニターの左キュー 1～9 を優先し、対側・隣接モニターの順で探します。
+既定の修飾キー：Ctrl+Shift。</value>
+  </data>
+  <data name="ShortcutEdgeRightTip" xml:space="preserve">
+    <value>このモニターの右キュー 1～9 を優先し、対側・隣接モニターの順で探します。
+既定の修飾キー：Ctrl+Alt。</value>
+  </data>
+  <data name="ShortcutEdgeDigitsFixed" xml:space="preserve">
+    <value>1–9</value>
+  </data>
+  <data name="ShortcutEdgeDigitsFixedTip" xml:space="preserve">
+    <value>数字は 1～9 固定。変更できるのは修飾キーだけです。</value>
+  </data>
+  <data name="SettingsOpenEdgeCapsuleShortcutAtCursor" xml:space="preserve">
+    <value>キューのショートカットをマウス位置で開く</value>
+  </data>
+  <data name="TipOpenEdgeCapsuleShortcutAtCursor" xml:space="preserve">
+    <value>オンにすると、サイドキューのショートカットで紙をマウス位置に展開します。
+オフのときは貼り付け辺または記憶した位置で開きます。</value>
+  </data>
+  <data name="ShortcutCommandHeader" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="ShortcutKeyHeader" xml:space="preserve">
+    <value>ショートカット</value>
+  </data>
+  <data name="ShortcutStatusHeader" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="ShortcutRecording" xml:space="preserve">
+    <value>キーを入力</value>
+  </data>
+  <data name="ShortcutUnassigned" xml:space="preserve">
+    <value>未設定</value>
+  </data>
+  <data name="ShortcutRestoreDefault" xml:space="preserve">
+    <value>既定に戻す</value>
+  </data>
+  <data name="ShortcutRestoreAll" xml:space="preserve">
+    <value>既定に戻す</value>
+  </data>
+  <data name="ShortcutStatusUnassigned" xml:space="preserve">
+    <value>未設定</value>
+  </data>
+  <data name="ShortcutStatusRegistered" xml:space="preserve">
+    <value>登録済み</value>
+  </data>
+  <data name="ShortcutStatusDuplicate" xml:space="preserve">
+    <value>アプリ内で重複</value>
+  </data>
+  <data name="ShortcutStatusSystemOccupied" xml:space="preserve">
+    <value>システムで使用中</value>
+  </data>
+  <data name="ShortcutStatusRegistrationFailed" xml:space="preserve">
+    <value>登録失敗</value>
+  </data>
+  <data name="ShortcutShowAll" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="ShortcutHideAll" xml:space="preserve">
+    <value>すべて非表示</value>
+  </data>
+  <data name="ShortcutToggleVisibility" xml:space="preserve">
+    <value>表示切替</value>
+  </data>
+  <data name="ShortcutNewTodo" xml:space="preserve">
+    <value>ToDo を新規</value>
+  </data>
+  <data name="ShortcutNewNote" xml:space="preserve">
+    <value>ノートを新規</value>
+  </data>
+  <data name="ShortcutExit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="SettingsUiLanguage" xml:space="preserve">
+    <value>表示言語</value>
+  </data>
+  <data name="TipSettingsUiLanguage" xml:space="preserve">
+    <value>PaperTodo の表示言語を選択します。保存後、再起動すると反映されます。明示的な起動言語指定が優先されます。</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>システムに従う</value>
+  </data>
+  <data name="UiLanguageZhHans" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="UiLanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="UiLanguageJapanese" xml:space="preserve">
+    <value>日本語</value>
+  </data>
+  <data name="UiLanguageKorean" xml:space="preserve">
+    <value>한국어</value>
+  </data>
+  <data name="SettingsDeepCapsuleGap" xml:space="preserve">
+    <value>端カプセルの間隔</value>
+  </data>
+  <data name="TipSettingsDeepCapsuleGap" xml:space="preserve">
+    <value>端に固定したカプセル列の縦間隔を調整します。標準は従来の 4 DIP を維持します。</value>
+  </data>
+  <data name="DeepCapsuleGapNarrow" xml:space="preserve">
+    <value>狭い</value>
+  </data>
+  <data name="DeepCapsuleGapStandard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="DeepCapsuleGapWide" xml:space="preserve">
+    <value>広い</value>
+  </data>
+  <data name="SettingsDistinguishNumpadShortcutDigits" xml:space="preserve">
+    <value>テンキー数字を区別</value>
+  </data>
+  <data name="TipSettingsDistinguishNumpadShortcutDigits" xml:space="preserve">
+    <value>オンでは数字列とテンキーを別々に登録できます。オフでは保存値を書き換えず両方で反応します。端のクイック起動シーケンスには影響しません。</value>
+  </data>
+  <data name="ShortcutNumpadModeConflictTitle" xml:space="preserve">
+    <value>テンキーショートカットの競合</value>
+  </data>
+  <data name="ShortcutNumpadModeConflictMessage" xml:space="preserve">
+    <value>既存の数字列/テンキー割り当てが競合しているか、混合応答に必要な組み合わせを他のアプリが使用しているため切り替えできません。既存の割り当ては変更されません。</value>
+  </data>
+  <data name="LinkedPathDropFailureMessage" xml:space="preserve">
+    <value>このファイルまたはフォルダーを関連付けできません：{0}</value>
+  </data>
+  <data name="LinkedPathDropFailureTitle" xml:space="preserve">
+    <value>パスを関連付けできません</value>
+  </data>
+  <data name="LinkedPathMissingMessage" xml:space="preserve">
+    <value>ファイルまたはフォルダーが見つかりません：{0}</value>
+  </data>
+  <data name="LinkedPathOpenFailureMessage" xml:space="preserve">
+    <value>このパスを開けません：{0}</value>
+  </data>
+  <data name="LinkedPathOpenFailureTitle" xml:space="preserve">
+    <value>パスを開けません</value>
+  </data>
+  <data name="LinkedPathSingleDropMessage" xml:space="preserve">
+    <value>1 つの ToDo には一度に 1 つのファイルまたはフォルダーだけ関連付けられます。</value>
+  </data>
+  <data name="MenuOpenLinkedPath" xml:space="preserve">
+    <value>クイック起動パスを開く</value>
+  </data>
+  <data name="MenuOpenLinkedPathLocation" xml:space="preserve">
+    <value>保存場所を開く</value>
+  </data>
+  <data name="MenuUnlinkPath" xml:space="preserve">
+    <value>クイック起動パスを解除</value>
+  </data>
+  <data name="SettingsAutoMoveCompletedTodosToBottom" xml:space="preserve">
+    <value>完了 ToDo を下へ移動</value>
+  </data>
+  <data name="SettingsShowLinkedPathExtensionOnly" xml:space="preserve">
+    <value>短いパス名は拡張子のみ表示</value>
+  </data>
+  <data name="TipAutoMoveCompletedTodosToBottom" xml:space="preserve">
+    <value>完了時は完了領域の末尾へ、未完了に戻すと未完了領域の末尾へ移動します。自動削除中は実行しません。</value>
+  </data>
+  <data name="TipShowLinkedPathExtensionOnly" xml:space="preserve">
+    <value>長い関連名を無効にした場合、ファイルのクイック起動名を拡張子だけにできます。フォルダーは名前を表示します。</value>
+  </data>
+  <data name="ToolTipLinkedPathMissing" xml:space="preserve">
+    <value>パスが見つかりません：{0}</value>
+  </data>
+  <data name="ToolTipOpenLinkedPath" xml:space="preserve">
+    <value>開く：{0}</value>
+  </data>
+  <data name="SettingsCompactMasterCapsule" xml:space="preserve">
+    <value>主カプセルを短くする</value>
+  </data>
+  <data name="TipCompactMasterCapsule" xml:space="preserve">
+    <value>主カプセルの展開／収納矢印だけを表示して幅を短くします。オフにすると元の文字と件数の表示に戻ります。</value>
+  </data>
+  <data name="StickyAttach" xml:space="preserve"><value>添付</value></data>
+  <data name="StickyDraw" xml:space="preserve"><value>ペン</value></data>
+  <data name="StickyCalc" xml:space="preserve"><value>電卓</value></data>
+  <data name="StickySearch" xml:space="preserve"><value>検索</value></data>
+  <data name="StickyHistory" xml:space="preserve"><value>コピー履歴</value></data>
+  <data name="StickyDrawTitle" xml:space="preserve"><value>描画ボード</value></data>
+  <data name="StickyCalcTitle" xml:space="preserve"><value>電卓</value></data>
+  <data name="StickySearchTitle" xml:space="preserve"><value>ファイルを探す</value></data>
+  <data name="StickyHistoryTitle" xml:space="preserve"><value>コピー履歴</value></data>
+  <data name="StickyBlank" xml:space="preserve"><value>メモを書く…</value></data>
+  <data name="StickyDropHint" xml:space="preserve"><value>画像を貼り付けるか、ファイルをドロップ</value></data>
+  <data name="StickyLayer" xml:space="preserve"><value>ウィンドウの位置</value></data>
+  <data name="StickyLayerNormal" xml:space="preserve"><value>通常のウィンドウ</value></data>
+  <data name="StickyLayerDesktop" xml:space="preserve"><value>デスクトップに固定</value></data>
+  <data name="StickyLayerTop" xml:space="preserve"><value>常に手前に表示</value></data>
+  <data name="StickyBack" xml:space="preserve"><value>メモに戻る</value></data>
+  <data name="StickyPickFiles" xml:space="preserve"><value>ファイルを選ぶ…</value></data>
+  <data name="StickyAllFiles" xml:space="preserve"><value>すべてのファイル</value></data>
+  <data name="StickySaving" xml:space="preserve"><value>添付ファイルを保存中…</value></data>
+  <data name="StickyFileActions" xml:space="preserve"><value>添付ファイルの操作</value></data>
+  <data name="StickySaveAs" xml:space="preserve"><value>名前を付けて保存…</value></data>
+  <data name="StickyRemove" xml:space="preserve"><value>メモから外す</value></data>
+  <data name="StickyInvalidFile" xml:space="preserve"><value>添付ファイル名が無効です</value></data>
+  <data name="StickyClipboardUnavailable" xml:space="preserve"><value>クリップボードを読み取れません</value></data>
+  <data name="StickyInk" xml:space="preserve"><value>墨色</value></data>
+  <data name="StickyGreen" xml:space="preserve"><value>松葉色</value></data>
+  <data name="StickyCoral" xml:space="preserve"><value>珊瑚色</value></data>
+  <data name="StickyEraser" xml:space="preserve"><value>消しゴム</value></data>
+  <data name="StickyFormula" xml:space="preserve"><value>数式を入力</value></data>
+  <data name="StickyInsertAnswer" xml:space="preserve"><value>計算式をメモに挿入</value></data>
+  <data name="StickyQuery" xml:space="preserve"><value>ファイル名</value></data>
+  <data name="StickySearchHint" xml:space="preserve"><value>ファイル名を入力して Enter</value></data>
+  <data name="StickySearching" xml:space="preserve"><value>検索中…</value></data>
+  <data name="StickySelectFile" xml:space="preserve"><value>ファイルを選ぶとメモに保存されます</value></data>
+  <data name="StickyNoHits" xml:space="preserve"><value>一致するファイルがありません</value></data>
+  <data name="StickySearchUnavailable" xml:space="preserve"><value>インデックスを利用できません。下から参照できます</value></data>
+  <data name="StickyPause" xml:space="preserve"><value>一時停止</value></data>
+  <data name="StickyResume" xml:space="preserve"><value>再開</value></data>
+  <data name="StickyClear" xml:space="preserve"><value>消去</value></data>
+  <data name="StickyClearQuestion" xml:space="preserve"><value>この PC のコピー履歴をすべて消去しますか？</value></data>
+  <data name="StickyNewer" xml:space="preserve"><value>新しい履歴</value></data>
+  <data name="StickyOlder" xml:space="preserve"><value>古い履歴</value></data>
+  <data name="StickyEmptyHistory" xml:space="preserve"><value>コピーした文字、画像、ファイルがここに表示されます</value></data>
+  <data name="StickyText" xml:space="preserve"><value>テキスト</value></data>
+  <data name="StickyImage" xml:space="preserve"><value>画像</value></data>
+  <data name="StickyFiles" xml:space="preserve"><value>ファイル</value></data>
+  <data name="StickyTools" xml:space="preserve"><value>ツール</value></data>
+  <data name="StickyAttachTitle" xml:space="preserve"><value>添付ファイル</value></data>
+  <data name="StickyEmptyFiles" xml:space="preserve"><value>メモにドロップするか、下のボタンでファイルを選択</value></data>
+  <data name="StickyClosePage" xml:space="preserve"><value>サイドページを閉じる</value></data>
+  <data name="StickyClosePreview" xml:space="preserve"><value>プレビューを閉じる</value></data>
+  <data name="StickyEditImage" xml:space="preserve"><value>描画ボードで編集</value></data>
+  <data name="StickySaveDrawing" xml:space="preserve"><value>保存</value></data>
+  <data name="StickyImageChanged" xml:space="preserve"><value>この画像はメモから削除されました。編集する画像を選んでください。</value></data>
+  <data name="StickySimple" xml:space="preserve"><value>シンプル</value></data>
+  <data name="StickyFull" xml:space="preserve"><value>フルキー</value></data>
+  <data name="StickyClearFormula" xml:space="preserve"><value>クリア</value></data>
+  <data name="StickyInvalidFormula" xml:space="preserve"><value>式を確認してください</value></data>
+  <data name="StickyHistoryQuery" xml:space="preserve"><value>コピー履歴を検索</value></data>
+  <data name="StickyNoHistoryHits" xml:space="preserve"><value>一致する履歴はありません</value></data>
+  <data name="StickyEverythingHint" xml:space="preserve"><value>高速検索には Everything を使います。下のボタンで公式ポータブル版をダウンロードして接続できます。</value></data>
+  <data name="StickyInstallEverything" xml:space="preserve"><value>Everything をダウンロードして有効化</value></data>
+  <data name="StickyDownloading" xml:space="preserve"><value>Everything をダウンロード・検証して接続しています…</value></data>
+  <data name="StickyConnecting" xml:space="preserve"><value>Everything に接続中…</value></data>
+  <data name="StickySetupFailed" xml:space="preserve"><value>接続できませんでした。ボタンで再試行できます。</value></data>
+  <data name="StickyDownloadInvalid" xml:space="preserve"><value>パッケージの検証に失敗しました。もう一度ダウンロードしてください。</value></data>
+  <data name="StickyEngineUnavailable" xml:space="preserve"><value>Everything はまだ起動していません。もう一度お試しください。</value></data>
+  <data name="StickySearchingIndex" xml:space="preserve"><value>Everything で検索中。初回の索引作成には数分かかることがあります…</value></data>
+  <data name="StickyIndexBusy" xml:space="preserve"><value>Everything の索引を準備中です。しばらくしてから Enter で再試行してください。</value></data>
+</root>

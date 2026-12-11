@@ -1,0 +1,326 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace PaperTodo;
+
+internal sealed partial class NoteTools : Grid
+{
+    private readonly PaperWindow _window;
+    private readonly AppController _app;
+    private readonly PaperData _paper;
+    private readonly MarkdownTextBox _editor;
+    private readonly Action _edit;
+    private readonly Grid _content;
+    private readonly StackPanel _attachments = new();
+    private readonly Border _panel = new() { Padding = new Thickness(12, 8, 12, 10), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7) };
+    private readonly TextBlock _status = Label("", 11);
+    private readonly Dictionary<string, Button> _tabs = new();
+    private readonly Style _buttonStyle = PaperWindow.BuildIconButtonStyle();
+    private CancellationTokenSource? _search;
+    private CancellationTokenSource? _setup;
+    private string? _open;
+    private int _imports;
+    private static string T(string key) => Strings.Get("Sticky" + key);
+    private static readonly FontFamily Symbols = new("Segoe Fluent Icons, Segoe MDL2 Assets");
+
+    internal NoteTools(PaperWindow owner, AppController app, PaperData paper, MarkdownTextBox editor, Grid content, Action edit)
+    {
+        _window = owner; _app = app; _paper = paper; _editor = editor; _content = content; _edit = edit;
+        ColumnDefinitions.Add(new());
+        ColumnDefinitions.Add(new() { Width = new GridLength(0) });
+        RowDefinitions.Add(new());
+        RowDefinitions.Add(new() { Height = GridLength.Auto });
+        RowDefinitions.Add(new() { Height = GridLength.Auto });
+        Children.Add(content);
+        content.RowDefinitions.Add(new());
+        content.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        content.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        var hint = Label(T("Blank"), editor.FontSize, weak: true);
+        hint.IsHitTestVisible = false;
+        hint.VerticalAlignment = VerticalAlignment.Top;
+        hint.Margin = editor.Margin;
+        content.Children.Add(hint);
+        void RefreshHint() => hint.Visibility = editor.Document.TextLength == 0 && paper.Attachments.Count == 0 && string.IsNullOrEmpty(paper.SketchInk) ? Visibility.Visible : Visibility.Collapsed;
+        editor.TextChanged += (_, _) => RefreshHint();
+        _refreshHint = RefreshHint;
+        RefreshHint();
+        SetRow(_sketchPreview, 1);
+        content.Children.Add(_sketchPreview);
+        var shelf = new ScrollViewer { Content = _attachments, MaxHeight = 86, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        SetRow(shelf, 2);
+        content.Children.Add(shelf);
+        RefreshShelf();
+        RestoreSketchPreview();
+
+        _panel.SetResourceReference(Border.BackgroundProperty, "PaperBrushKey");
+        _panel.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
+        _status.Margin = new Thickness(12, 0, 12, 3);
+        _status.TextWrapping = TextWrapping.Wrap;
+        _status.Visibility = Visibility.Collapsed;
+        SetRow(_status, 1);
+        Children.Add(_status);
+
+        var bar = new UniformGrid { Rows = 1 };
+        foreach (var (key, glyph) in new[] { ("Calc", "\uE8EF"), ("Draw", "\uE70F"), ("Attach", "\uE723"), ("Search", "\uE721"), ("History", "\uE81C") })
+        {
+            var label = new StackPanel { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Center };
+            label.Children.Add(new TextBlock { Text = glyph, FontFamily = Symbols, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center });
+            label.Children.Add(new TextBlock { Text = T(key), FontFamily = AppTypography.UiFontFamily, FontSize = 10, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
+            var button = ActionButton(T(key), () => SelectTool(key));
+            button.Content = label;
+            button.Height = 39;
+            button.Margin = new Thickness(1, 0, 1, 0);
+            _tabs[key] = button;
+            bar.Children.Add(button);
+        }
+        var commands = new Grid();
+        commands.Children.Add(bar);
+        var compact = ActionButton(T("Tools"));
+        compact.Visibility = Visibility.Collapsed;
+        compact.Click += (_, _) =>
+        {
+            var menu = new ContextMenu { PlacementTarget = compact, Placement = PlacementMode.Top };
+            foreach (var key in _tabs.Keys)
+            {
+                var item = new MenuItem { Header = T(key) };
+                item.Click += (_, _) => SelectTool(key);
+                menu.Items.Add(item);
+            }
+            menu.IsOpen = true;
+        };
+        commands.Children.Add(compact);
+        commands.SizeChanged += (_, e) =>
+        {
+            var narrow = e.NewSize.Width < 206;
+            bar.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+            compact.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
+        };
+        var footer = new Border { Child = commands, Padding = new Thickness(4, 3, 8, 2), BorderThickness = new Thickness(0, 1, 0, 0) };
+        footer.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
+        SetRow(footer, 2);
+        Children.Add(footer);
+        AllowDrop = true;
+        PreviewDragOver += (_, e) =>
+        {
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+            e.Effects = e.AllowedEffects & DragDropEffects.Copy;
+            e.Handled = true;
+        };
+        PreviewDrop += (_, e) =>
+        {
+            if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
+            e.Handled = true;
+            e.Effects = DragDropEffects.Copy;
+            var point = e.GetPosition(editor);
+            if (point.X >= 0 && point.Y >= 0 && point.X <= editor.ActualWidth && point.Y <= editor.ActualHeight &&
+                editor.TryGetCharacterIndexFromPoint(point, out var offset))
+            {
+                _edit(); editor.CaretIndex = offset; editor.Select(offset, 0);
+            }
+            _ = AddFilesAsync(paths);
+        };
+        editor.PasteFileList = data =>
+        {
+            try
+            {
+                data ??= Clipboard.GetDataObject();
+                if (data?.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return false;
+                _ = AddFilesAsync(paths);
+                return true;
+            }
+            catch (ExternalException) { return false; }
+        };
+        editor.EditImageRequested = (anchor, id) => SelectTool("Draw", anchor, id);
+        editor.ImageRemoved = () => CloseImagePreview();
+        IsVisibleChanged += (_, _) => { if (!IsVisible) { CloseImagePreview(); ClosePanel(); } };
+        Unloaded += (_, _) => { CloseImagePreview(); ClosePanel(); };
+    }
+
+    private readonly Action _refreshHint;
+
+    private static TextBlock Label(string text, double size, bool weak = false)
+    {
+        var label = new TextBlock { Text = text, FontSize = size, FontFamily = AppTypography.UiFontFamily, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        label.SetResourceReference(TextBlock.ForegroundProperty, weak ? "WeakTextBrushKey" : "TextBrushKey");
+        return label;
+    }
+
+    private Button ActionButton(string title, Action? action = null)
+    {
+        var button = new Button { Content = title, ToolTip = title, Style = _buttonStyle, FontFamily = AppTypography.UiFontFamily, FontSize = 12, MinHeight = 25, Padding = new Thickness(6, 2, 6, 2), Focusable = true };
+        AutomationProperties.SetName(button, title);
+        if (action != null) button.Click += (_, _) => action();
+        return button;
+    }
+
+    private void Status(string? message)
+    {
+        _status.Text = message ?? "";
+        _status.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void SelectTool(string key, ICSharpCode.AvalonEdit.Document.TextAnchor? imageAnchor = null, string? imageId = null)
+    {
+        var previous = _open;
+        CloseImagePreview();
+        ClosePanel();
+        Status(null);
+        if (previous == key && imageAnchor == null) return;
+        _open = key;
+        _tabs[key].SetResourceReference(Control.ForegroundProperty, "CheckBoxActiveBrushKey");
+        _tabs[key].SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
+        var page = new DockPanel();
+        var heading = new DockPanel { Margin = new Thickness(0, 2, 0, 6) };
+        var close = ActionButton(T("ClosePage"), () => ClosePanel());
+        close.Content = "×"; close.FontSize = 17; close.Width = 28;
+        DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
+        var name = Label(T(key + "Title"), 16);
+        name.FontWeight = FontWeights.SemiBold;
+        heading.Children.Add(name);
+        DockPanel.SetDock(heading, Dock.Top); page.Children.Add(heading);
+        _panel.Child = page;
+        page.Children.Add(key switch { "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(), "Calc" => CalculatorPage(), "Search" => SearchPage(), _ => HistoryPage() });
+        ShowSidePage();
+    }
+
+    internal bool ClosePanel()
+    {
+        if (_open == null) return false;
+        _search?.Cancel(); _search = null;
+        _setup?.Cancel(); _setup = null;
+        _historyRead?.Cancel(); _historyRead = null;
+        _app.Journal.Changed -= OnHistoryChanged;
+        _historyList = null;
+        _attachmentPageList = null;
+        _tabs[_open].ClearValue(Control.ForegroundProperty);
+        _tabs[_open].ClearValue(Control.BackgroundProperty);
+        _open = null;
+        HideSidePage();
+        _panel.Child = null;
+        return true;
+    }
+
+    private void PickFiles()
+    {
+        var picker = new OpenFileDialog { Multiselect = true, CheckFileExists = true, Title = T("PickFiles"), Filter = T("AllFiles") + "|*.*" };
+        if (picker.ShowDialog(_sideWindow ?? (Window)_window) == true) _ = AddFilesAsync(picker.FileNames);
+    }
+
+    internal bool PasteInPreview()
+    {
+        if (_panel.IsKeyboardFocusWithin || _preview != null || !_editor.IsPreviewMode || !IsVisible) return false;
+        _edit();
+        _editor.Paste();
+        _editor.Focus();
+        return true;
+    }
+
+    internal Task AddFilesAsync(IEnumerable<string> paths) => _app.TrackImport(ImportFilesAsync(paths));
+
+    private async Task ImportFilesAsync(IEnumerable<string> paths)
+    {
+        _imports++;
+        Status(T("Saving"));
+        var errors = new List<string>();
+        try
+        {
+            foreach (var path in paths)
+            {
+                if (!_app.IsRunning || !_app.State.Papers.Contains(_paper)) break;
+                try
+                {
+                    if (NoteImageStore.IsSupportedImageFile(path))
+                    {
+                        _edit();
+                        _editor.InsertImagesFromFiles([path]);
+                    }
+                    else
+                    {
+                        var file = await Task.Run(() => NoteAttachment.ImportAsync(AppContext.BaseDirectory, path, CancellationToken.None));
+                        if (!_app.IsRunning || !_app.State.Papers.Contains(_paper)) { file.Discard(AppContext.BaseDirectory); break; }
+                        _paper.Attachments.Add(file);
+                        _window.RefreshAttachmentShelf();
+                        _app.MarkDirty();
+                    }
+                }
+                catch (Exception ex) { errors.Add($"{Path.GetFileName(path)} · {ex.Message}"); }
+            }
+        }
+        finally { _imports--; }
+        Status(errors.Count > 0 ? string.Join("\n", errors) : _imports == 0 ? null : T("Saving"));
+    }
+
+    private StackPanel? _attachmentPageList;
+
+    private UIElement AttachmentPage()
+    {
+        var page = new DockPanel();
+        var add = PrimaryButton(T("PickFiles"), PickFiles);
+        DockPanel.SetDock(add, Dock.Bottom); page.Children.Add(add);
+        _attachmentPageList = new StackPanel();
+        page.Children.Add(Scroll(_attachmentPageList));
+        RefreshShelf();
+        return page;
+    }
+
+    internal void RefreshShelf()
+    {
+        FillShelf(_attachments);
+        if (_attachmentPageList != null)
+        {
+            FillShelf(_attachmentPageList);
+            if (_paper.Attachments.Count == 0) _attachmentPageList.Children.Add(Label(T("EmptyFiles"), 12, weak: true));
+        }
+        _refreshHint();
+    }
+
+    private void FillShelf(StackPanel list)
+    {
+        list.Children.Clear();
+        foreach (var file in _paper.Attachments)
+        {
+            var line = new DockPanel { Margin = new Thickness(8, 0, 8, 1) };
+            var more = ActionButton(T("FileActions"));
+            more.Content = "⋯";
+            var menu = new ContextMenu();
+            void AddMenu(string key, Action action)
+            {
+                var item = new MenuItem { Header = T(key) };
+                item.Click += (_, _) => { try { action(); } catch (Exception ex) { Status(ex.Message); } };
+                menu.Items.Add(item);
+            }
+            AddMenu("SaveAs", () =>
+            {
+                var picker = new SaveFileDialog { FileName = file.Name, OverwritePrompt = true };
+                if (picker.ShowDialog(_window) == true) File.Copy(file.StoredPath(AppContext.BaseDirectory), picker.FileName, true);
+            });
+            AddMenu("Remove", () => { _paper.Attachments.Remove(file); RefreshShelf(); _app.MarkDirty(); });
+            more.Click += (_, _) => { menu.PlacementTarget = more; menu.IsOpen = true; };
+            DockPanel.SetDock(more, Dock.Right); line.Children.Add(more);
+            var kb = file.Bytes / 1024d;
+            var size = Label(kb >= 1024 ? $"{kb / 1024:0.#} MB" : $"{Math.Max(1, kb):0} KB", 10, weak: true);
+            DockPanel.SetDock(size, Dock.Right); line.Children.Add(size);
+            var link = ActionButton(file.Name, () =>
+            {
+                try { Process.Start(new ProcessStartInfo(file.StoredPath(AppContext.BaseDirectory)) { UseShellExecute = true })?.Dispose(); }
+                catch (Exception ex) { Status(ex.Message); }
+            });
+            var face = new DockPanel();
+            var icon = Label("\uE7C3", 14, weak: true); icon.FontFamily = Symbols; icon.Margin = new Thickness(0, 0, 6, 0);
+            DockPanel.SetDock(icon, Dock.Left); face.Children.Add(icon); face.Children.Add(Label(file.Name, 12));
+            link.Content = face;
+            link.HorizontalAlignment = HorizontalAlignment.Left;
+            link.ContextMenu = menu;
+            line.Children.Add(link);
+            list.Children.Add(line);
+        }
+    }
+}
