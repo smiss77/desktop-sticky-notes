@@ -31,6 +31,7 @@ internal sealed partial class NoteTools : Grid
     internal bool IsFormatControl(DependencyObject element) => element is Visual && _formatBar.IsAncestorOf(element);
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _setup;
+    private Action<string[]>? _toolFileDrop;
     private string? _open;
     private int _imports;
     private static string T(string key) => Strings.Get("Sticky" + key);
@@ -190,7 +191,7 @@ internal sealed partial class NoteTools : Grid
             e.Effects = DragDropEffects.Copy;
             if (sender == _panel || e.OriginalSource is Visual source && _panel.IsAncestorOf(source))
             {
-                if (_ocrFileDrop != null) { _ocrFileDrop(paths); return; }
+                if (_toolFileDrop != null) { _toolFileDrop(paths); return; }
                 _ = AddFilesAsync(paths, FileImport.Attachments);
                 return;
             }
@@ -288,6 +289,7 @@ internal sealed partial class NoteTools : Grid
             "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(), "Calc" => CalculatorPage(),
             "Search" => SearchPage(), "History" => HistoryPage(), "Apps" => FavoriteAppsPage(), "More" => MorePage(),
             "ImageToText" => ImageToTextPage(imageId),
+            "ParsePdf" => PdfPage(),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         });
         ShowSidePage();
@@ -297,7 +299,8 @@ internal sealed partial class NoteTools : Grid
     {
         if (_open == null) return false;
         _ocrPage?.Cancel(); _ocrPage?.Dispose(); _ocrPage = null;
-        _ocrFileDrop = null;
+        _pdfRead?.Cancel(); _pdfRead = null;
+        _toolFileDrop = null;
         _search?.Cancel(); _search = null;
         _setup?.Cancel(); _setup = null;
         _historyRead?.Cancel(); _historyRead = null;
@@ -411,6 +414,12 @@ internal sealed partial class NoteTools : Grid
                 item.Click += (_, _) => { try { action(); } catch (Exception ex) { Status(ex.Message); } };
                 menu.Items.Add(item);
             }
+            if (IsPdfFile(file.Name)) AddMenu("ParsePdf", () =>
+            {
+                var path = file.StoredPath(AppContext.BaseDirectory);
+                if (_open != "ParsePdf") SelectTool("ParsePdf");
+                _toolFileDrop?.Invoke([path]);
+            });
             AddMenu("SaveAs", () =>
             {
                 var picker = new SaveFileDialog { FileName = file.Name, OverwritePrompt = true };

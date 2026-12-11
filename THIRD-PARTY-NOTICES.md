@@ -1,5 +1,11 @@
 # Third-party notices
 
+## PDFium
+
+DesktopStickyNotes uses PDFium locally to extract PDF text and render scanned pages.
+Windows packages include the PDFium binary and the [upstream license notices](licenses/pdfium.txt).
+[PDFium binary distribution, Chromium 8206](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8206)
+
 ## OpenLDAP Lightning Memory-Mapped Database (LMDB)
 
 DesktopStickyNotes includes LMDB source code from

@@ -1124,9 +1124,28 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickyPinTool" xml:space="preserve"><value>Add to toolbar</value></data>
   <data name="StickyUnpinTool" xml:space="preserve"><value>Remove from toolbar</value></data>
   <data name="StickyReplaceTool" xml:space="preserve"><value>Replace…</value></data>
-  <data name="StickyPlanned" xml:space="preserve"><value>Planned</value></data>
   <data name="StickyImageToText" xml:space="preserve"><value>Image to text</value></data>
   <data name="StickyParsePdf" xml:space="preserve"><value>PDF extraction</value></data>
+  <data name="StickyParsePdfTitle" xml:space="preserve"><value>PDF extraction</value></data>
+  <data name="StickyPdfPick" xml:space="preserve"><value>Choose PDF</value></data>
+  <data name="StickyPdfRetry" xml:space="preserve"><value>Try again</value></data>
+  <data name="StickyPdfPickHint" xml:space="preserve"><value>Choose a PDF or drop one here.</value></data>
+  <data name="StickyPdfOneFile" xml:space="preserve"><value>Choose one PDF file at a time.</value></data>
+  <data name="StickyPdfResult" xml:space="preserve"><value>Extracted text</value></data>
+  <data name="StickyPdfOpening" xml:space="preserve"><value>Opening {0}…</value></data>
+  <data name="StickyPdfProgress" xml:space="preserve"><value>{0} · Extracting page {1} of {2}…</value></data>
+  <data name="StickyPdfScanProgress" xml:space="preserve"><value>{0} · Running OCR on page {1} of {2}…</value></data>
+  <data name="StickyPdfNeedsOcr" xml:space="preserve"><value>Page {0} needs OCR. Download the 61 MB plugin for offline recognition or skip scanned pages.</value></data>
+  <data name="StickyPdfSkipScans" xml:space="preserve"><value>Skip scanned pages</value></data>
+  <data name="StickyPdfDone" xml:space="preserve"><value>Extraction complete ({0} pages).</value></data>
+  <data name="StickyPdfSkipped" xml:space="preserve"><value>Processed {0} pages, skipped {1} needing OCR.</value></data>
+  <data name="StickyPdfCancelled" xml:space="preserve"><value>Extraction cancelled.</value></data>
+  <data name="StickyPdfPassword" xml:space="preserve"><value>This PDF needs a password. Unlock it and try again.</value></data>
+  <data name="StickyPdfOpenFailed" xml:space="preserve"><value>Could not open the PDF. Check that the file exists and is intact.</value></data>
+  <data name="StickyPdfCopyRestricted" xml:space="preserve"><value>This PDF restricts text copying.</value></data>
+  <data name="StickyPdfPageFailed" xml:space="preserve"><value>Could not read this page.</value></data>
+  <data name="StickyPdfPageError" xml:space="preserve"><value>{0} · Page {1} · {2}</value></data>
+  <data name="StickyPdfTooLong" xml:space="preserve"><value>Extracted text exceeds one million characters. Split the PDF and try again.</value></data>
   <data name="StickyApps" xml:space="preserve"><value>Apps</value></data>
   <data name="StickyAppsTitle" xml:space="preserve"><value>Favorite apps</value></data>
   <data name="StickyAddApp" xml:space="preserve"><value>Add app</value></data>

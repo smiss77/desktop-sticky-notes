@@ -13,7 +13,7 @@ internal static class NoteToolCatalog
     internal static readonly IReadOnlyDictionary<string, string> Glyphs = new Dictionary<string, string>
     {
         ["Calc"] = "\uE8EF", ["Draw"] = "\uE70F", ["Search"] = "\uE721", ["History"] = "\uE81C",
-        ["Attach"] = "\uE723", ["Apps"] = "\uECAA", ["ImageToText"] = "\uE91B"
+        ["Attach"] = "\uE723", ["Apps"] = "\uECAA", ["ImageToText"] = "\uE91B", ["ParsePdf"] = "\uEA90"
     };
 }
 
@@ -79,14 +79,6 @@ internal sealed partial class NoteTools
         sheet.Children.Add(tools);
         sheet.Children.Add(PinEditor());
 
-        var planned = Label(T("Planned"), 12, weak: true);
-        planned.Margin = new Thickness(4, 12, 0, 4); sheet.Children.Add(planned);
-        var previews = new UniformGrid { Columns = 2, IsHitTestVisible = false };
-        var tile = new Border { Child = ToolFace("\uEA90", T("ParsePdf")), Padding = new Thickness(6), Margin = new Thickness(2),
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Opacity = 0.7 };
-        tile.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
-        previews.Children.Add(tile);
-        sheet.Children.Add(previews);
         return Scroll(sheet);
     }
 

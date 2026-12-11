@@ -46,6 +46,7 @@
   <ItemGroup>
     <EmbeddedResource Include="assets\DesktopStickyNotes.ico" />
     <Content Include="native\everything\es.exe;native\everything\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="licenses\pdfium.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="$(DesktopStickyNotesLmdbLibrary)">
       <Link>desktopstickynotes_lmdb.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -55,6 +56,7 @@
   <ItemGroup>
     <ProjectReference Include="vendor\wpf-notifyicon\src\NotifyIconWpf\NotifyIconWpf.csproj" />
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="161.0.8206" />
     <PackageReference Include="SharpCompress" Version="0.50.12" />
   </ItemGroup>
   <!-- WinForms pulls System.Drawing into global usings; keep WPF type names unambiguous. -->

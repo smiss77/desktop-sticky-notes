@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\DesktopStickyNotes.csproj" />
+    <None Include="..\fixtures\pdf-mixed.pdf" Link="fixtures\pdf-mixed.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

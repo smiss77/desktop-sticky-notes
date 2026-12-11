@@ -12,6 +12,8 @@ dotnet run --project tests/DesktopStickyNotes.ClipboardImageChecks -c Release
 
 图转文侧页回归：识别一张图片并修改结果，再拖入一张内容损坏的 PNG。检查原文件名和已校对文字仍可见、可编辑。用另一张带文字的有效图片覆盖损坏文件，点「重试」，应显示第二张图片的文件名和文字。将结果导入便签后，应能一步撤销。
 
+PDF 侧页可使用 `fixtures/pdf-mixed.pdf` 手动试用。第 1、4 页可直接提取文字，第 2 页是扫描图，第 3 页为空白。首次遇到扫描页时选择跳过，应保留首尾两页的文字。启用 OCR 后可重新解析，再选中一段文字导入便签并撤销。
+
 实际 Windows 剪贴板往返单独启用：
 
 ```powershell

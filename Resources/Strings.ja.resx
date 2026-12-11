@@ -1124,9 +1124,28 @@ desktopstickynotes と DesktopStickyNotes_Bold（.ttf/.otf）の両方を置い�
   <data name="StickyPinTool" xml:space="preserve"><value>ツールバーに追加</value></data>
   <data name="StickyUnpinTool" xml:space="preserve"><value>ツールバーから外す</value></data>
   <data name="StickyReplaceTool" xml:space="preserve"><value>入れ替え…</value></data>
-  <data name="StickyPlanned" xml:space="preserve"><value>予定の機能</value></data>
   <data name="StickyImageToText" xml:space="preserve"><value>画像の文字認識</value></data>
   <data name="StickyParsePdf" xml:space="preserve"><value>PDF 解析</value></data>
+  <data name="StickyParsePdfTitle" xml:space="preserve"><value>PDF 解析</value></data>
+  <data name="StickyPdfPick" xml:space="preserve"><value>PDF を選択</value></data>
+  <data name="StickyPdfRetry" xml:space="preserve"><value>再解析</value></data>
+  <data name="StickyPdfPickHint" xml:space="preserve"><value>PDF を選択するか、ここにドロップしてください。</value></data>
+  <data name="StickyPdfOneFile" xml:space="preserve"><value>PDF ファイルを 1 つ選んでください。</value></data>
+  <data name="StickyPdfResult" xml:space="preserve"><value>抽出したテキスト</value></data>
+  <data name="StickyPdfOpening" xml:space="preserve"><value>{0} を開いています…</value></data>
+  <data name="StickyPdfProgress" xml:space="preserve"><value>{0} · {2} ページ中 {1} ページ目を抽出中…</value></data>
+  <data name="StickyPdfScanProgress" xml:space="preserve"><value>{0} · {2} ページ中 {1} ページ目を文字認識中…</value></data>
+  <data name="StickyPdfNeedsOcr" xml:space="preserve"><value>{0} ページ目には文字認識が必要です。約 61 MB のプラグインをダウンロードしてオフラインで認識するか、スキャンページをスキップできます。</value></data>
+  <data name="StickyPdfSkipScans" xml:space="preserve"><value>スキャンページをスキップ</value></data>
+  <data name="StickyPdfDone" xml:space="preserve"><value>全 {0} ページの抽出が完了しました。</value></data>
+  <data name="StickyPdfSkipped" xml:space="preserve"><value>全 {0} ページのうち、文字認識が必要な {1} ページをスキップしました。</value></data>
+  <data name="StickyPdfCancelled" xml:space="preserve"><value>抽出をキャンセルしました。</value></data>
+  <data name="StickyPdfPassword" xml:space="preserve"><value>パスワードが必要です。PDF のロックを解除してから再試行してください。</value></data>
+  <data name="StickyPdfOpenFailed" xml:space="preserve"><value>PDF を開けません。ファイルの場所と破損の有無を確認してください。</value></data>
+  <data name="StickyPdfCopyRestricted" xml:space="preserve"><value>この PDF はテキストのコピーを制限しています。</value></data>
+  <data name="StickyPdfPageFailed" xml:space="preserve"><value>このページを読み取れません。</value></data>
+  <data name="StickyPdfPageError" xml:space="preserve"><value>{0} · {1} ページ目 · {2}</value></data>
+  <data name="StickyPdfTooLong" xml:space="preserve"><value>抽出テキストが 100 万文字を超えました。PDF を分割して再試行してください。</value></data>
   <data name="StickyApps" xml:space="preserve"><value>アプリ</value></data>
   <data name="StickyAppsTitle" xml:space="preserve"><value>よく使うアプリ</value></data>
   <data name="StickyAddApp" xml:space="preserve"><value>アプリを追加</value></data>

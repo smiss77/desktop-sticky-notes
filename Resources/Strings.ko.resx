@@ -1124,9 +1124,28 @@ desktopstickynotes와 DesktopStickyNotes_Bold(.ttf/.otf)를 함께 두세요.</v
   <data name="StickyPinTool" xml:space="preserve"><value>도구 모음에 추가</value></data>
   <data name="StickyUnpinTool" xml:space="preserve"><value>도구 모음에서 제거</value></data>
   <data name="StickyReplaceTool" xml:space="preserve"><value>교체…</value></data>
-  <data name="StickyPlanned" xml:space="preserve"><value>예정된 기능</value></data>
   <data name="StickyImageToText" xml:space="preserve"><value>이미지 문자 인식</value></data>
   <data name="StickyParsePdf" xml:space="preserve"><value>PDF 분석</value></data>
+  <data name="StickyParsePdfTitle" xml:space="preserve"><value>PDF 분석</value></data>
+  <data name="StickyPdfPick" xml:space="preserve"><value>PDF 선택</value></data>
+  <data name="StickyPdfRetry" xml:space="preserve"><value>다시 분석</value></data>
+  <data name="StickyPdfPickHint" xml:space="preserve"><value>PDF를 선택하거나 여기에 놓으세요.</value></data>
+  <data name="StickyPdfOneFile" xml:space="preserve"><value>PDF 파일을 한 번에 하나씩 선택하세요.</value></data>
+  <data name="StickyPdfResult" xml:space="preserve"><value>추출한 텍스트</value></data>
+  <data name="StickyPdfOpening" xml:space="preserve"><value>{0} 여는 중…</value></data>
+  <data name="StickyPdfProgress" xml:space="preserve"><value>{0} · {2}쪽 중 {1}쪽 추출 중…</value></data>
+  <data name="StickyPdfScanProgress" xml:space="preserve"><value>{0} · {2}쪽 중 {1}쪽 문자 인식 중…</value></data>
+  <data name="StickyPdfNeedsOcr" xml:space="preserve"><value>{0}쪽은 문자 인식이 필요합니다. 약 61 MB의 플러그인을 내려받아 오프라인으로 인식하거나 스캔 페이지를 건너뛸 수 있습니다.</value></data>
+  <data name="StickyPdfSkipScans" xml:space="preserve"><value>스캔 페이지 건너뛰기</value></data>
+  <data name="StickyPdfDone" xml:space="preserve"><value>총 {0}쪽의 추출을 마쳤습니다.</value></data>
+  <data name="StickyPdfSkipped" xml:space="preserve"><value>총 {0}쪽 중 문자 인식이 필요한 {1}쪽을 건너뛰었습니다.</value></data>
+  <data name="StickyPdfCancelled" xml:space="preserve"><value>추출을 취소했습니다.</value></data>
+  <data name="StickyPdfPassword" xml:space="preserve"><value>암호가 필요합니다. PDF의 잠금을 해제한 뒤 다시 시도하세요.</value></data>
+  <data name="StickyPdfOpenFailed" xml:space="preserve"><value>PDF를 열 수 없습니다. 파일이 있고 손상되지 않았는지 확인하세요.</value></data>
+  <data name="StickyPdfCopyRestricted" xml:space="preserve"><value>이 PDF는 텍스트 복사를 제한합니다.</value></data>
+  <data name="StickyPdfPageFailed" xml:space="preserve"><value>이 페이지를 읽을 수 없습니다.</value></data>
+  <data name="StickyPdfPageError" xml:space="preserve"><value>{0} · {1}쪽 · {2}</value></data>
+  <data name="StickyPdfTooLong" xml:space="preserve"><value>추출한 텍스트가 100만 자를 넘었습니다. PDF를 분할한 뒤 다시 시도하세요.</value></data>
   <data name="StickyApps" xml:space="preserve"><value>앱</value></data>
   <data name="StickyAppsTitle" xml:space="preserve"><value>자주 쓰는 앱</value></data>
   <data name="StickyAddApp" xml:space="preserve"><value>앱 추가</value></data>

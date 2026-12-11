@@ -16,6 +16,7 @@ internal static class Program
         try
         {
             CheckCalculator();
+            CheckPdf(temp.FullName);
             Require(NoteOcr.ResultText("""{"code":101,"data":"No text"}""").Length == 0, "empty OCR image");
             Require(NoteOcr.ResultText("""{"code":100,"data":"first\nsecond"}""") == "first" + Environment.NewLine + "second", "Umi text response");
             const string rapid = """{"code":100,"data":[{"box":[[5,20]],"text":"第二行"},{"box":[[4,2]],"text":"first"}]}""";
@@ -32,6 +33,20 @@ internal static class Program
     }
 
     private static void Require(bool value, string reason) { if (!value) throw new InvalidOperationException(reason); }
+
+    private static void CheckPdf(string root)
+    {
+        var path = Path.Combine(root, "测试 文档.PDF");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "fixtures", "pdf-mixed.pdf"), path);
+        using var pdf = NotePdf.Open(path);
+        Require(pdf.PageCount == 4 && pdf.ReadText(0) == "TEXT LAYER 040", "embedded PDF text");
+        Require(pdf.ReadText(1) == null && pdf.ReadText(2) == "" && pdf.ReadText(3) == "FINAL TEXT PAGE", "scan, blank and trailing text page");
+        using var stream = new MemoryStream(pdf.RenderForOcr(1));
+        var bitmap = new FormatConvertedBitmap(BitmapFrame.Create(stream), PixelFormats.Gray8, null, 0);
+        var pixels = new byte[bitmap.PixelWidth * bitmap.PixelHeight];
+        bitmap.CopyPixels(pixels, bitmap.PixelWidth, 0);
+        Require(bitmap.PixelWidth <= 2048 && pixels.Any(p => p < 64) && pixels.Any(p => p > 240), "scanned PDF rendered with ink on white");
+    }
 
     private static void CheckCalculator()
     {

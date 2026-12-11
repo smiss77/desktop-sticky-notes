@@ -11,6 +11,7 @@ Keep text, screenshots and files together on a Windows desktop note.
 - **Desktop notes.** Create multiple notes, move or resize them, pin them on top or fold them against the edge of the screen.
 - **Pictures and attachments.** Write formatted text, paste screenshots and drop in files. Preview and annotate pictures in place.
 - **Image to text.** Right-click a picture to extract text offline, review it, then copy it or insert it into the note. Download the Umi-OCR plugin on first use.
+- **PDF extraction.** Open a PDF from its attachment menu or More. Extract embedded text, recognize scanned pages with the same OCR plugin and insert a passage into your note.
 - **More tools.** Open the calculator, drawing board, Everything file search, clipboard history and app launcher alongside a note. Pin favorites to the toolbar.
 
 ## Getting started

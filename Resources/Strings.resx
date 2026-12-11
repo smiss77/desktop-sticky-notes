@@ -1137,9 +1137,28 @@
   <data name="StickyPinTool" xml:space="preserve"><value>添加到快捷栏</value></data>
   <data name="StickyUnpinTool" xml:space="preserve"><value>从快捷栏移除</value></data>
   <data name="StickyReplaceTool" xml:space="preserve"><value>替换…</value></data>
-  <data name="StickyPlanned" xml:space="preserve"><value>规划中</value></data>
   <data name="StickyImageToText" xml:space="preserve"><value>图片转文字</value></data>
   <data name="StickyParsePdf" xml:space="preserve"><value>PDF 解析</value></data>
+  <data name="StickyParsePdfTitle" xml:space="preserve"><value>PDF 解析</value></data>
+  <data name="StickyPdfPick" xml:space="preserve"><value>选择 PDF</value></data>
+  <data name="StickyPdfRetry" xml:space="preserve"><value>重新解析</value></data>
+  <data name="StickyPdfPickHint" xml:space="preserve"><value>选择 PDF 或将文件拖到这里。</value></data>
+  <data name="StickyPdfOneFile" xml:space="preserve"><value>请一次选择一个 PDF 文件。</value></data>
+  <data name="StickyPdfResult" xml:space="preserve"><value>解析结果</value></data>
+  <data name="StickyPdfOpening" xml:space="preserve"><value>正在打开 {0}…</value></data>
+  <data name="StickyPdfProgress" xml:space="preserve"><value>{0} · 正在提取第 {1}/{2} 页…</value></data>
+  <data name="StickyPdfScanProgress" xml:space="preserve"><value>{0} · 正在识别第 {1}/{2} 页…</value></data>
+  <data name="StickyPdfNeedsOcr" xml:space="preserve"><value>第 {0} 页需要文字识别。下载约 61 MB 的插件后可离线识别，也可跳过扫描页。</value></data>
+  <data name="StickyPdfSkipScans" xml:space="preserve"><value>跳过扫描页</value></data>
+  <data name="StickyPdfDone" xml:space="preserve"><value>已解析，共 {0} 页。</value></data>
+  <data name="StickyPdfSkipped" xml:space="preserve"><value>共 {0} 页，已跳过 {1} 页需要识别的内容。</value></data>
+  <data name="StickyPdfCancelled" xml:space="preserve"><value>已取消解析。</value></data>
+  <data name="StickyPdfPassword" xml:space="preserve"><value>需要密码。请先解锁 PDF，再重新解析。</value></data>
+  <data name="StickyPdfOpenFailed" xml:space="preserve"><value>无法打开 PDF，请检查文件是否存在且完整。</value></data>
+  <data name="StickyPdfCopyRestricted" xml:space="preserve"><value>此 PDF 限制复制文字。</value></data>
+  <data name="StickyPdfPageFailed" xml:space="preserve"><value>无法读取这一页。</value></data>
+  <data name="StickyPdfPageError" xml:space="preserve"><value>{0} · 第 {1} 页 · {2}</value></data>
+  <data name="StickyPdfTooLong" xml:space="preserve"><value>提取的文字超过 100 万字符，请拆分 PDF 后再解析。</value></data>
   <data name="StickyApps" xml:space="preserve"><value>常用软件</value></data>
   <data name="StickyAppsTitle" xml:space="preserve"><value>常用软件</value></data>
   <data name="StickyAddApp" xml:space="preserve"><value>添加软件</value></data>

@@ -13,7 +13,46 @@ namespace DesktopStickyNotes;
 internal sealed partial class NoteTools
 {
     private CancellationTokenSource? _ocrPage;
-    private Action<string[]>? _ocrFileDrop;
+
+    private TextBox AddTextResult(DockPanel page, TextBlock info, string title, string? notice = null, bool insertSelection = false)
+    {
+        var bottom = new StackPanel();
+        if (notice != null)
+        {
+            var hint = Label(notice, 11, weak: true);
+            hint.TextWrapping = TextWrapping.Wrap; hint.Margin = new Thickness(3, 5, 3, 3);
+            bottom.Children.Add(hint);
+        }
+        var actions = new UniformGrid { Columns = 2 };
+        var copy = ActionButton(Strings.Get("MenuCopy"));
+        var insert = PrimaryButton(T("OcrImport")); insert.Margin = new Thickness(3, 0, 0, 0);
+        copy.IsEnabled = insert.IsEnabled = false;
+        actions.Children.Add(copy); actions.Children.Add(insert); bottom.Children.Add(actions);
+        DockPanel.SetDock(bottom, Dock.Bottom); page.Children.Add(bottom);
+        var result = new TextBox { IsReadOnly = true, FontFamily = AppTypography.UiFontFamily, FontSize = 14, Padding = new Thickness(5),
+            Margin = new Thickness(0, 4, 0, 0), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Brushes.Transparent };
+        result.SetResourceReference(Control.ForegroundProperty, "TextBrushKey");
+        result.SetResourceReference(TextBox.CaretBrushProperty, "TextBrushKey");
+        result.SetResourceReference(Control.BorderBrushProperty, "TitleBarDividerBrushKey");
+        AutomationProperties.SetName(result, title);
+        page.Children.Add(result);
+        result.TextChanged += (_, _) => copy.IsEnabled = insert.IsEnabled = !string.IsNullOrWhiteSpace(result.Text);
+        string SelectedOrAll() => result.SelectionLength > 0 ? result.SelectedText : result.Text;
+        copy.Click += (_, _) =>
+        {
+            try { Clipboard.SetText(SelectedOrAll()); info.Text = T("OcrCopied"); }
+            catch (Exception ex) { info.Text = ex.Message; }
+        };
+        insert.Click += (_, _) =>
+        {
+            var text = insertSelection ? SelectedOrAll() : result.Text;
+            _window.Activate(); _edit();
+            if (_editor.InsertToolText(text, atCaret: true)) info.Text = T("OcrImported");
+            _editor.Focus();
+        };
+        return result;
+    }
 
     private UIElement ImageToTextPage(string? imageId)
     {
@@ -44,36 +83,7 @@ internal sealed partial class NoteTools
         var retry = ActionButton(T("OcrRetry"));
         install.Visibility = retry.Visibility = Visibility.Collapsed;
         top.Children.Add(install); top.Children.Add(retry);
-        var bottom = new StackPanel();
-        var notice = Label(T("OcrNotice"), 11, weak: true);
-        notice.TextWrapping = TextWrapping.Wrap; notice.Margin = new Thickness(3, 5, 3, 3);
-        bottom.Children.Add(notice);
-        var actions = new UniformGrid { Columns = 2 };
-        var copy = ActionButton(Strings.Get("MenuCopy"));
-        var insert = PrimaryButton(T("OcrImport")); insert.Margin = new Thickness(3, 0, 0, 0);
-        copy.IsEnabled = insert.IsEnabled = false;
-        actions.Children.Add(copy); actions.Children.Add(insert); bottom.Children.Add(actions);
-        DockPanel.SetDock(bottom, Dock.Bottom); page.Children.Add(bottom);
-        var result = new TextBox { IsReadOnly = true, FontFamily = AppTypography.UiFontFamily, FontSize = 14, Padding = new Thickness(5),
-            Margin = new Thickness(0, 4, 0, 0), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Brushes.Transparent };
-        result.SetResourceReference(Control.ForegroundProperty, "TextBrushKey");
-        result.SetResourceReference(TextBox.CaretBrushProperty, "TextBrushKey");
-        result.SetResourceReference(Control.BorderBrushProperty, "TitleBarDividerBrushKey");
-        AutomationProperties.SetName(result, T("OcrResult"));
-        page.Children.Add(result);
-        result.TextChanged += (_, _) => copy.IsEnabled = insert.IsEnabled = !string.IsNullOrWhiteSpace(result.Text);
-        copy.Click += (_, _) =>
-        {
-            try { Clipboard.SetText(result.SelectionLength > 0 ? result.SelectedText : result.Text); info.Text = T("OcrCopied"); }
-            catch (Exception ex) { info.Text = ex.Message; }
-        };
-        insert.Click += (_, _) =>
-        {
-            _window.Activate(); _edit();
-            if (_editor.InsertToolText(result.Text, atCaret: true)) info.Text = T("OcrImported");
-            _editor.Focus();
-        };
+        var result = AddTextResult(page, info, T("OcrResult"), T("OcrNotice"));
 
         void ShowSource()
         {
@@ -168,7 +178,7 @@ internal sealed partial class NoteTools
             }
             catch (Exception ex) { info.Text = ex.Message; return true; }
         }
-        _ocrFileDrop = LoadFile;
+        _toolFileDrop = LoadFile;
         pick.Click += (_, _) =>
         {
             var picker = new OpenFileDialog { Title = T("OcrPick"), Filter = Strings.Get("ImageFileDialogFilter"), CheckFileExists = true };
