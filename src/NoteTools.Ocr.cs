@@ -19,6 +19,8 @@ internal sealed partial class NoteTools
     {
         _ocrPage = new CancellationTokenSource();
         var token = _ocrPage.Token;
+        Func<byte[]>? pendingLoad = null;
+        string? imageName = null;
         byte[]? image = null;
         var busy = false;
         var service = false;
@@ -73,20 +75,32 @@ internal sealed partial class NoteTools
             _editor.Focus();
         };
 
-        async Task RunAsync(Func<byte[]>? load = null, string? name = null, bool download = false)
+        void ShowSource()
+        {
+            source.Text = imageName; source.ToolTip = imageName; source.Visibility = Visibility.Visible;
+        }
+
+        void SelectImage(Func<byte[]> load, string name)
+        {
+            if (busy || token.IsCancellationRequested) return;
+            pendingLoad = load; imageName = name; image = null;
+            _ = RunAsync();
+        }
+
+        async Task RunAsync(bool download = false)
         {
             if (busy || token.IsCancellationRequested) return;
             busy = true;
-            sources.IsEnabled = install.IsEnabled = false;
+            sources.IsEnabled = install.IsEnabled = result.IsEnabled = false;
             retry.Visibility = Visibility.Collapsed;
             try
             {
-                if (load != null)
+                if (pendingLoad != null)
                 {
-                    image = null; result.Clear(); result.IsReadOnly = true;
-                    source.Text = name; source.ToolTip = name; source.Visibility = Visibility.Visible;
-                    image = await Task.Run(load, token);
+                    image = await Task.Run(pendingLoad, token);
                     token.ThrowIfCancellationRequested();
+                    pendingLoad = null;
+                    if (result.Text.Length == 0) ShowSource();
                 }
                 if (!NoteOcr.Installed && !service)
                 {
@@ -113,6 +127,7 @@ internal sealed partial class NoteTools
                 var input = image;
                 var text = await Task.Run(() => NoteOcr.RecognizeAsync(input, service, token), token);
                 token.ThrowIfCancellationRequested();
+                ShowSource();
                 result.Text = text; result.IsReadOnly = string.IsNullOrWhiteSpace(text);
                 info.Text = result.IsReadOnly ? T("OcrEmpty") : T("OcrResult");
             }
@@ -120,19 +135,23 @@ internal sealed partial class NoteTools
             catch (Exception ex)
             {
                 if (token.IsCancellationRequested) return;
-                info.Text = ex is OperationCanceledException ? T("OcrTimedOut") : ex.Message;
-                service = false;
-                ready = NoteOcr.Installed;
-                install.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
-                if (image != null) retry.Visibility = Visibility.Visible;
+                var message = ex is OperationCanceledException ? T("OcrTimedOut") : ex.Message;
+                info.Text = imageName == null ? message : $"{imageName} · {message}";
+                if (pendingLoad == null)
+                {
+                    service = false;
+                    ready = NoteOcr.Installed;
+                    install.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
+                }
+                if (pendingLoad != null || (image != null && (!download || ready))) retry.Visibility = Visibility.Visible;
             }
-            finally { busy = false; if (!token.IsCancellationRequested) sources.IsEnabled = install.IsEnabled = true; }
+            finally { busy = false; if (!token.IsCancellationRequested) sources.IsEnabled = install.IsEnabled = result.IsEnabled = true; }
         }
         void LoadFile(string[] paths)
         {
             if (busy) return;
             if (paths.Length != 1 || !NoteImageStore.IsSupportedImageFile(paths[0])) { info.Text = T("OcrOneImage"); return; }
-            _ = RunAsync(() => ReadOcrFile(paths[0]), Path.GetFileName(paths[0]));
+            SelectImage(() => ReadOcrFile(paths[0]), Path.GetFileName(paths[0]));
         }
         bool PasteImage()
         {
@@ -144,7 +163,7 @@ internal sealed partial class NoteTools
                 if (data == null || !MarkdownTextBox.TryGetBitmapSource(data, out var bitmap, out var repair) || bitmap == null) return false;
                 CheckOcrDimensions(bitmap);
                 var pixels = new WriteableBitmap(bitmap); pixels.Freeze();
-                _ = RunAsync(() => NoteImageStore.EncodePng(repair ? NoteImageStore.NormalizeVacuousAlpha(pixels) : pixels), T("OcrClipboard"));
+                SelectImage(() => NoteImageStore.EncodePng(repair ? NoteImageStore.NormalizeVacuousAlpha(pixels) : pixels), T("OcrClipboard"));
                 return true;
             }
             catch (Exception ex) { info.Text = ex.Message; return true; }
@@ -162,7 +181,8 @@ internal sealed partial class NoteTools
         };
         install.Click += (_, _) => _ = RunAsync(download: true);
         retry.Click += (_, _) => _ = RunAsync();
-        _ = imageId == null ? RunAsync() : RunAsync(() => PrepareOcrImage(_app.ImageStore.ReadImageForOcr(_paper.Id, imageId)), T("OcrNoteImage"));
+        if (imageId == null) _ = RunAsync();
+        else SelectImage(() => PrepareOcrImage(_app.ImageStore.ReadImageForOcr(_paper.Id, imageId)), T("OcrNoteImage"));
         return page;
     }
 

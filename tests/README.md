@@ -3,11 +3,14 @@
 检查使用隔离临时目录，不读取日常 DesktopStickyNotes 数据。需要 Windows 和 .NET 10 SDK。
 
 ```powershell
+dotnet run --project tests/DesktopStickyNotes.StickyChecks -c Release
 dotnet run --project tests/DesktopStickyNotes.PersistenceChecks -c Release
 dotnet run --project tests/DesktopStickyNotes.ClipboardImageChecks -c Release
 ```
 
 图片检查通过实际编辑器入口导入 PNG 和 Bitmap，验证透明、半透明与不透明黑色像素、PNG 优先读取、旧截图的透明通道兼容、单步撤销／重做，以及关闭后重新读取 LMDB 中的图片。补充图片格式时还检查原有文本、HTML、RTF 和自定义数据保持不变。默认不访问系统剪贴板，也不显示窗口。
+
+图转文侧页回归：识别一张图片并修改结果，再拖入一张内容损坏的 PNG。检查原文件名和已校对文字仍可见、可编辑。用另一张带文字的有效图片覆盖损坏文件，点「重试」，应显示第二张图片的文件名和文字。将结果导入便签后，应能一步撤销。
 
 实际 Windows 剪贴板往返单独启用：
 
