@@ -1,6 +1,6 @@
 # PaperTodo MSIX packaging (3.x)
 
-This directory contains the Microsoft Store/MSIX packaging path for the `3.x` line.
+This directory preserves the original PaperTodo `3.x` Store manifest and workflow, including its package version and publisher identity. Desktop Sticky Notes ships as a portable Windows x64 ZIP. The instructions below describe the archived PaperTodo workflow.
 
 ## Store identity
 

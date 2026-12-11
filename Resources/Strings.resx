@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>桌面便利贴</value>
+  </data>
   <data name="AppStartupFailureMessage" xml:space="preserve">
     <value>启动失败：无法加载数据文件（文件可能被占用或损坏）。
 为避免覆盖现有数据，程序已停止启动。

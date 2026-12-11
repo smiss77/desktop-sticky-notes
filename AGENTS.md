@@ -100,7 +100,7 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 
 改动完成后，如果影响用户可见行为，必须更新 `CHANGELOG.md` 的 `### Unreleased` 小节。
 
-发布版本小节按版本号从旧到新排列；从 `### Unreleased` 挪到具体版本号时，把新版本放到已有版本列表末尾的正确位置，不要插在 `Unreleased` 和旧版本之间。
+独立发布的版本记录放在「桌面便利贴版本记录」中，按版本号从旧到新排列。早期试用记录和 PaperTodo 历史版本保留原编号。
 
 `### Unreleased` 尽量按可直接挪到正式版本号下的发布格式维护：参考 v2.0 正式版，必要时用 `**新功能**`、`**胶囊相关改动**`、`**bug修复和边界修正**` 等粗体小分组组织条目；每条都应是面向用户的完整发布说明，而不是临时流水账。
 
@@ -116,9 +116,9 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 
 ## 构建和发布
 
-版本号显式维护在 `PaperTodo.csproj`，不要恢复自动递增版本号。
+桌面便利贴使用独立的三段版本号，唯一版本源是 `PaperTodo.csproj` 的 `Version`。修订号用于修复，次版本号用于新功能。Git 标签为 `v主版本.次版本.修订号`。
 
-便利贴试用版使用 `3.40-sticky.N` 形式的标签。`sticky-package.yml` 从标签构建 Windows x64 精简 ZIP，发布预览版时将该构建产物作为 Release 附件。
+`sticky-package.yml` 从与项目版本一致的标签构建 Windows x64 便携包。发布试用版时将 `Desktop-Sticky-Notes-v版本号-win-x64.zip` 作为 GitHub 预发布的附件。
 
 普通编译：
 
@@ -126,13 +126,11 @@ Hardcodet 托盘必须走 `TaskbarIcon.IconSource = LoadTrayIconSource()`。不�
 dotnet build PaperTodo.csproj -c Release
 ```
 
-云端 Release 发布两个 Windows x64 单文件：自包含 .NET Runtime 的 `…-self-contained.exe`，以及不带运行库的 `…-no-runtime.exe`。本地打包只生成 no-runtime 单文件。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
+便携包使用 .NET 10 Desktop Runtime，保留 `PaperTodo.exe` 文件名以兼容已有快捷方式和原目录升级。WPF 版本不要开启 `PublishTrimmed` 或 Native AOT。
 
 仓库内 `native/lmdb/bin/win-x64/papertodo_lmdb.dll` 是本地没有 CMake / MSVC 环境时使用的默认原生库，普通 `dotnet build` / `dotnet publish` 必须复制或嵌入它，并在缺失时直接失败。GitHub Release 必须先调用 `native/lmdb/build.ps1 -ForceRebuild` 从仓库内 LMDB 源码重新生成 DLL，不能直接拿默认 DLL 冒充云端编译产物。
 
-稳定正式版不要靠 tag push 自动发布；完成真实多屏 / 混合 DPI 等发布前手测后，用 GitHub Actions `workflow_dispatch` 并显式确认稳定版发布。`rc` / `alpha` / `beta` / `preview` 标签可以继续由 tag push 发布为预发布。
-
-推送或移动稳定版 tag 只会把 tag/commit 送到 GitHub；Actions 是后置检查，失败不会撤回这次 push。不要把稳定版 tag push 当作发布步骤，也不要为了正式发布制造必然失败的稳定版 tag push run；正式版发布只认成功的 `workflow_dispatch` run。
+推送标签触发构建。试用版继续由用户手动验证，稳定版需在手动验证后另行发布。
 
 ## 更新本文
 

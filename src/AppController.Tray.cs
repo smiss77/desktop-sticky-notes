@@ -25,7 +25,7 @@ public sealed partial class AppController
 
         var trayIcon = new TaskbarIcon();
         trayIcon.Visibility = Visibility.Hidden;
-        trayIcon.ToolTipText = "PaperTodo";
+        trayIcon.ToolTipText = AppDisplayName;
         trayIcon.IconSource = LoadTrayIconSource();
         trayIcon.ContextMenu = _trayMenu;
         trayIcon.PreviewTrayContextMenuOpen += (_, _) =>
@@ -1225,7 +1225,8 @@ public sealed partial class AppController
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
                 .InformationalVersion
                 .Split('+')[0];
-            return string.IsNullOrWhiteSpace(version) ? "PaperTodo" : $"PaperTodo v{version}";
+            var name = Strings.Get("AppName");
+            return string.IsNullOrWhiteSpace(version) ? name : $"{name} v{version}";
         }
     }
 

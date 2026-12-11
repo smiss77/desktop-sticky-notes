@@ -1,12 +1,12 @@
-name: Windows sticky note package
+name: Desktop Sticky Notes (Windows x64)
 
 on:
   push:
-    tags: ['*-sticky.*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing sticky note version tag to package
+        description: Existing version tag to package (vMAJOR.MINOR.PATCH)
         required: true
         type: string
 
@@ -19,10 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           fetch-depth: 0
           submodules: recursive
           persist-credentials: false
+      - name: Match tag to project version
+        env:
+          PACKAGE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          $project = [xml](Get-Content -LiteralPath PaperTodo.csproj -Raw)
+          $version = $project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:PACKAGE_TAG -cne "v$version") {
+            throw "Tag '$env:PACKAGE_TAG' must match project version 'v$version'."
+          }
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
@@ -37,7 +46,7 @@ jobs:
         run: Copy-Item -LiteralPath LICENSE.md,THIRD-PARTY-NOTICES.md -Destination "$env:RUNNER_TEMP/sticky"
       - uses: actions/upload-artifact@v4
         with:
-          name: PaperTodo-Sticky-${{ inputs.tag || github.ref_name }}-win-x64
+          name: Desktop-Sticky-Notes-${{ inputs.tag || github.ref_name }}-win-x64
           path: |
             ${{ runner.temp }}/sticky/PaperTodo.exe
             ${{ runner.temp }}/sticky/native/everything/es.exe

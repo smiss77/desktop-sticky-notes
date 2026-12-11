@@ -15,11 +15,9 @@
     <!-- WPF keeps DPI policy in app.manifest (PerMonitorV2); ignore WinForms-only WFO0003. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>3.40</Version>
-    <AssemblyVersion>3.40.0.0</AssemblyVersion>
-    <FileVersion>3.40.0.5</FileVersion>
-    <InformationalVersion>3.40-sticky.5</InformationalVersion>
-    <!-- Keep tray header "PaperTodo v3.40" free of +commit suffixes from SourceLink. -->
+    <Product>桌面便利贴</Product>
+    <AssemblyTitle>$(Product)</AssemblyTitle>
+    <Version>0.1.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>assets\PaperTodo.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -31,7 +29,7 @@
   </PropertyGroup>
 
   <!-- Store/MSIX builds opt into Windows SDK WinRT projections for StartupTask without changing
-       the target framework or Win7 best-effort behavior of the normal portable 3.x build. -->
+       the target framework or Win7 best-effort behavior of the normal portable build. -->
   <PropertyGroup Condition="'$(PaperTodoStoreBuild)' == 'true'">
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
