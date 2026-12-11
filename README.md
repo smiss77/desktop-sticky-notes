@@ -1,9 +1,35 @@
 # 桌面便利贴
 
-Windows 桌面上的图文便利贴。可以在横线纸上写字、插图和附文件，也可以把便签贴在桌面或置顶。计算器、画板、Everything 文件搜索和复制历史从旁边展开。
+![桌面便利贴图标](assets/DesktopStickyNotes.svg)
 
-从版本页下载 Windows x64 试用包，解压后运行 `DesktopStickyNotes.exe`。需要 .NET 10 桌面运行时。升级时先从托盘退出，再解压到原目录，旧快捷方式仍可使用。[下载版本](https://github.com/smiss77/desktop-sticky-notes/releases) · [反馈问题](https://github.com/smiss77/desktop-sticky-notes/issues)
+桌面上的横线便签，可以随手记录文字、图片和文件。移动、调整大小或置顶便签时，旁边的工具页也能直接打开，不用离开正在写的内容。
 
-选中文字可加粗、倾斜、加下划线或调整字号，也可先选格式再输入。插图和大字会撑高所在行，新便签默认缩放 200%。在托盘菜单点击「检查更新」，即可查看是否有新版。
+[下载 Windows x64 试用版 v0.2.0](https://github.com/smiss77/desktop-sticky-notes/releases/download/v0.2.0/Desktop-Sticky-Notes-v0.2.0-win-x64.zip) · [查看版本记录](https://github.com/smiss77/desktop-sticky-notes/releases) · [反馈问题](https://github.com/smiss77/desktop-sticky-notes/issues)
 
-本项目使用了 PaperTodo v3.40 的代码，原作者为 snownico0722。[原项目](https://github.com/snownico0722/PaperTodo) · [许可证](LICENSE.md)
+## 功能
+
+- **横线便签**：新建多张便签，移动、缩放和置顶显示。新便签默认 200% 缩放，可在工具栏快速调整。
+- **图文混排**：在文字中插入图片，图片和前后文字可以排在同一行。图片或较大字号会撑开所在行。单击可放大预览，滚轮可缩放，拖动可移动；双击或右键菜单可打开原图。右键菜单还支持复制、删除图片和用画板编辑。
+- **文件附件**：把文件拖进便签，或从附件工具页选择文件。双击附件即可打开。
+- **文字格式**：支持加粗、斜体、下划线和字号调整，也可先选格式再输入。
+- **计算器**：提供简约和科学两种模式，支持常见算术、三角函数、幂、开方、对数和角度切换。可以把算式及结果插入便签。
+- **画板**：在旁侧画板涂画，保存后作为图片插入便签。
+- **文件搜索**：用 Everything 按文件名查找文件并添加到便签。首次使用可在搜索页下载并配置 Everything；也可使用 Windows Search 的索引结果。
+- **复制历史**：按复制时间保存文字、图片和文件路径，支持关键字搜索、切换时间顺序和单独复制。是否记录可在设置中调整，记录保存在本机。
+- **常用软件**：把经常使用的程序或快捷方式加入列表，之后可从便签旁快速启动。
+- **可调整工具栏**：在「更多」中选择工具、调整顺序，最多显示四项。
+- **检查更新**：从系统托盘菜单手动检查新版，并打开对应版本页面。
+
+图片转文字和 PDF 解析目前只显示功能示意，尚未实现。
+
+## 下载与运行
+
+1. 下载 [Windows x64 试用包](https://github.com/smiss77/desktop-sticky-notes/releases/download/v0.2.0/Desktop-Sticky-Notes-v0.2.0-win-x64.zip)。
+2. 解压压缩包。
+3. 运行 `DesktopStickyNotes.exe`。需要 Windows x64 和 .NET 10 Desktop Runtime。
+
+升级时先从系统托盘完全退出应用，再把新版本解压到原来的程序目录，这样可以沿用现有便签数据。`PaperTodo.exe` 是旧快捷方式的兼容启动入口。
+
+## 项目来源
+
+本项目基于 PaperTodo v3.40 的代码继续开发。PaperTodo 原作者为 snownico0722，相关许可证及第三方声明见 [LICENSE.md](LICENSE.md) 和 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。[原项目地址](https://github.com/snownico0722/PaperTodo)
