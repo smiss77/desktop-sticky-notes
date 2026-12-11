@@ -1104,4 +1104,24 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickyEngineUnavailable" xml:space="preserve"><value>Everything has not started yet. Try again.</value></data>
   <data name="StickySearchingIndex" xml:space="preserve"><value>Searching Everything. Its first index may take a few minutes…</value></data>
   <data name="StickyIndexBusy" xml:space="preserve"><value>The Everything index is not ready. Press Enter to retry.</value></data>
+  <data name="StickyMore" xml:space="preserve"><value>More</value></data>
+  <data name="StickyMoreTitle" xml:space="preserve"><value>More tools</value></data>
+  <data name="StickyBackToMore" xml:space="preserve"><value>Back to more tools</value></data>
+  <data name="StickyAddAttachment" xml:space="preserve"><value>Add attachment</value></data>
+  <data name="StickyEditToolbar" xml:space="preserve"><value>Edit toolbar</value></data>
+  <data name="StickyMoveUp" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="StickyMoveDown" xml:space="preserve"><value>Move later</value></data>
+  <data name="StickyPinTool" xml:space="preserve"><value>Add to toolbar</value></data>
+  <data name="StickyUnpinTool" xml:space="preserve"><value>Remove from toolbar</value></data>
+  <data name="StickyReplaceTool" xml:space="preserve"><value>Replace…</value></data>
+  <data name="StickyPlanned" xml:space="preserve"><value>Planned</value></data>
+  <data name="StickyImageToText" xml:space="preserve"><value>Image to text</value></data>
+  <data name="StickyParsePdf" xml:space="preserve"><value>PDF extraction</value></data>
+  <data name="StickyApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="StickyAppsTitle" xml:space="preserve"><value>Favorite apps</value></data>
+  <data name="StickyAddApp" xml:space="preserve"><value>Add app</value></data>
+  <data name="StickyEmptyApps" xml:space="preserve"><value>Add a program or Windows shortcut, then click its icon to launch it.</value></data>
+  <data name="StickyRemoveApp" xml:space="preserve"><value>Remove launcher</value></data>
+  <data name="StickyAppLaunchItems" xml:space="preserve"><value>Programs and shortcuts</value></data>
+  <data name="StickyAppMissing" xml:space="preserve"><value>This item could not be found. Add it again from its new location.</value></data>
 </root>

@@ -1104,4 +1104,24 @@ papertodo と PaperTodo_Bold（.ttf/.otf）の両方を置いてください。<
   <data name="StickyEngineUnavailable" xml:space="preserve"><value>Everything はまだ起動していません。もう一度お試しください。</value></data>
   <data name="StickySearchingIndex" xml:space="preserve"><value>Everything で検索中。初回の索引作成には数分かかることがあります…</value></data>
   <data name="StickyIndexBusy" xml:space="preserve"><value>Everything の索引を準備中です。しばらくしてから Enter で再試行してください。</value></data>
+  <data name="StickyMore" xml:space="preserve"><value>その他</value></data>
+  <data name="StickyMoreTitle" xml:space="preserve"><value>その他のツール</value></data>
+  <data name="StickyBackToMore" xml:space="preserve"><value>その他のツールに戻る</value></data>
+  <data name="StickyAddAttachment" xml:space="preserve"><value>添付ファイルを追加</value></data>
+  <data name="StickyEditToolbar" xml:space="preserve"><value>ツールバーを編集</value></data>
+  <data name="StickyMoveUp" xml:space="preserve"><value>前に移動</value></data>
+  <data name="StickyMoveDown" xml:space="preserve"><value>後ろに移動</value></data>
+  <data name="StickyPinTool" xml:space="preserve"><value>ツールバーに追加</value></data>
+  <data name="StickyUnpinTool" xml:space="preserve"><value>ツールバーから外す</value></data>
+  <data name="StickyReplaceTool" xml:space="preserve"><value>入れ替え…</value></data>
+  <data name="StickyPlanned" xml:space="preserve"><value>予定の機能</value></data>
+  <data name="StickyImageToText" xml:space="preserve"><value>画像の文字認識</value></data>
+  <data name="StickyParsePdf" xml:space="preserve"><value>PDF 解析</value></data>
+  <data name="StickyApps" xml:space="preserve"><value>アプリ</value></data>
+  <data name="StickyAppsTitle" xml:space="preserve"><value>よく使うアプリ</value></data>
+  <data name="StickyAddApp" xml:space="preserve"><value>アプリを追加</value></data>
+  <data name="StickyEmptyApps" xml:space="preserve"><value>プログラムや Windows ショートカットを追加すると、アイコンから起動できます。</value></data>
+  <data name="StickyRemoveApp" xml:space="preserve"><value>起動項目を削除</value></data>
+  <data name="StickyAppLaunchItems" xml:space="preserve"><value>プログラムとショートカット</value></data>
+  <data name="StickyAppMissing" xml:space="preserve"><value>この項目が見つかりません。新しい場所から追加してください。</value></data>
 </root>

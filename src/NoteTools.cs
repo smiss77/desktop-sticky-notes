@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Collections.Specialized;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -22,6 +23,7 @@ internal sealed partial class NoteTools : Grid
     private readonly Border _panel = new() { Padding = new Thickness(12, 8, 12, 10), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7) };
     private readonly TextBlock _status = Label("", 11);
     private readonly Dictionary<string, Button> _tabs = new();
+    private readonly UniformGrid _toolBar = new() { Rows = 1 };
     private readonly Style _buttonStyle = PaperWindow.BuildIconButtonStyle();
     private readonly Button _zoomOut, _zoomReset, _zoomIn;
     private CancellationTokenSource? _search;
@@ -92,8 +94,7 @@ internal sealed partial class NoteTools : Grid
         SetRow(_status, 2);
         Children.Add(_status);
 
-        var bar = new UniformGrid { Rows = 1 };
-        foreach (var (key, glyph) in new[] { ("Calc", "\uE8EF"), ("Draw", "\uE70F"), ("Attach", "\uE723"), ("Search", "\uE721"), ("History", "\uE81C") })
+        foreach (var (key, glyph) in NoteToolCatalog.Glyphs.Append(KeyValuePair.Create("More", "\uE712")))
         {
             var label = new StackPanel { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Center };
             label.Children.Add(new TextBlock { Text = glyph, FontFamily = Symbols, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center });
@@ -103,54 +104,54 @@ internal sealed partial class NoteTools : Grid
             button.Height = 39;
             button.Margin = new Thickness(1, 0, 1, 0);
             _tabs[key] = button;
-            bar.Children.Add(button);
         }
+        RefreshToolBar();
+        CollectionChangedEventManager.AddHandler(app.State.PinnedNoteTools, OnToolPinsChanged);
+        CollectionChangedEventManager.AddHandler(app.State.FavoriteAppPaths, OnFavoriteAppsChanged);
         var commands = new Grid();
-        commands.Children.Add(bar);
-        var compact = ActionButton(T("Tools"));
+        commands.Children.Add(_toolBar);
+        var compact = ActionButton(T("MoreTitle"), () => SelectTool("More"));
         compact.Visibility = Visibility.Collapsed;
-        compact.Click += (_, _) =>
-        {
-            var menu = new ContextMenu { PlacementTarget = compact, Placement = PlacementMode.Top };
-            foreach (var key in _tabs.Keys)
-            {
-                var item = new MenuItem { Header = T(key) };
-                item.Click += (_, _) => SelectTool(key);
-                menu.Items.Add(item);
-            }
-            menu.IsOpen = true;
-        };
         commands.Children.Add(compact);
         commands.SizeChanged += (_, e) =>
         {
             var narrow = e.NewSize.Width < 206;
-            bar.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+            _toolBar.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
             compact.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
         };
         var footer = new Border { Child = commands, Padding = new Thickness(4, 3, 8, 2), BorderThickness = new Thickness(0, 1, 0, 0) };
         footer.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
         SetRow(footer, 3);
         Children.Add(footer);
-        AllowDrop = true;
-        PreviewDragOver += (_, e) =>
+        AllowDrop = _panel.AllowDrop = true;
+        PreviewDragOver += DragOverFiles;
+        _panel.PreviewDragOver += DragOverFiles;
+        PreviewDrop += DropFiles;
+        _panel.PreviewDrop += DropFiles;
+        void DragOverFiles(object sender, DragEventArgs e)
         {
             if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
             e.Effects = e.AllowedEffects & DragDropEffects.Copy;
             e.Handled = true;
-        };
-        PreviewDrop += (_, e) =>
+        }
+        void DropFiles(object sender, DragEventArgs e)
         {
             if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
             e.Handled = true;
             e.Effects = DragDropEffects.Copy;
+            if (sender == _panel || e.OriginalSource is Visual source && _panel.IsAncestorOf(source))
+            {
+                _ = AddFilesAsync(paths, FileImport.Attachments);
+                return;
+            }
             var point = e.GetPosition(editor);
             if (point.X >= 0 && point.Y >= 0 && point.X <= editor.ActualWidth && point.Y <= editor.ActualHeight &&
                 editor.TryGetCharacterIndexFromPoint(point, out var offset))
             {
                 _edit(); editor.CaretIndex = offset; editor.Select(offset, 0);
             }
-            _ = AddFilesAsync(paths);
-        };
+            _ = AddFilesAsync(paths, FileImport.DropOnNote);
+        }
         editor.PasteFileList = data =>
         {
             try
@@ -201,7 +202,7 @@ internal sealed partial class NoteTools : Grid
         _status.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void SelectTool(string key, ICSharpCode.AvalonEdit.Document.TextAnchor? imageAnchor = null, string? imageId = null)
+    private void SelectTool(string key, ICSharpCode.AvalonEdit.Document.TextAnchor? imageAnchor = null, string? imageId = null, bool fromMore = false)
     {
         var previous = _open;
         CloseImagePreview();
@@ -209,19 +210,29 @@ internal sealed partial class NoteTools : Grid
         Status(null);
         if (previous == key && imageAnchor == null) return;
         _open = key;
-        _tabs[key].SetResourceReference(Control.ForegroundProperty, "CheckBoxActiveBrushKey");
-        _tabs[key].SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
+        HighlightOpenTool();
         var page = new DockPanel();
         var heading = new DockPanel { Margin = new Thickness(0, 2, 0, 6) };
         var close = ActionButton(T("ClosePage"), () => ClosePanel());
         close.Content = "×"; close.FontSize = 17; close.Width = 28;
         DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
+        if (fromMore)
+        {
+            var back = ActionButton(T("BackToMore"), () => SelectTool("More"));
+            back.Content = "‹"; back.FontSize = 19; back.Width = 27;
+            DockPanel.SetDock(back, Dock.Left); heading.Children.Add(back);
+        }
         var name = Label(T(key + "Title"), 16);
         name.FontWeight = FontWeights.SemiBold;
         heading.Children.Add(name);
         DockPanel.SetDock(heading, Dock.Top); page.Children.Add(heading);
         _panel.Child = page;
-        page.Children.Add(key switch { "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(), "Calc" => CalculatorPage(), "Search" => SearchPage(), _ => HistoryPage() });
+        page.Children.Add(key switch
+        {
+            "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(), "Calc" => CalculatorPage(),
+            "Search" => SearchPage(), "History" => HistoryPage(), "Apps" => FavoriteAppsPage(), "More" => MorePage(),
+            _ => throw new ArgumentOutOfRangeException(nameof(key))
+        });
         ShowSidePage();
     }
 
@@ -235,18 +246,22 @@ internal sealed partial class NoteTools : Grid
         _historyList = null;
         _historyMore = null;
         _attachmentPageList = null;
-        _tabs[_open].ClearValue(Control.ForegroundProperty);
-        _tabs[_open].ClearValue(Control.BackgroundProperty);
+        _refreshPinEditor = null;
+        _refreshFavoriteApps = null;
+        _iconRead?.Cancel(); _iconRead = null;
         _open = null;
+        HighlightOpenTool();
         HideSidePage();
         _panel.Child = null;
         return true;
     }
 
-    private void PickFiles()
+    private void PickFiles() => PickFiles(FileImport.Insert);
+
+    private void PickFiles(FileImport mode)
     {
-        var picker = new OpenFileDialog { Multiselect = true, CheckFileExists = true, Title = T("PickFiles"), Filter = T("AllFiles") + "|*.*" };
-        if (picker.ShowDialog(_sideWindow ?? (Window)_window) == true) _ = AddFilesAsync(picker.FileNames);
+        var picker = new OpenFileDialog { Multiselect = true, CheckFileExists = true, DereferenceLinks = false, Title = T(mode == FileImport.Attachments ? "AddAttachment" : "PickFiles"), Filter = T("AllFiles") + "|*.*" };
+        if (picker.ShowDialog(_sideWindow ?? (Window)_window) == true) _ = AddFilesAsync(picker.FileNames, mode);
     }
 
     internal bool PasteInPreview()
@@ -258,9 +273,11 @@ internal sealed partial class NoteTools : Grid
         return true;
     }
 
-    internal Task AddFilesAsync(IEnumerable<string> paths) => _app.TrackImport(ImportFilesAsync(paths));
+    private enum FileImport { Insert, Attachments, DropOnNote }
 
-    private async Task ImportFilesAsync(IEnumerable<string> paths)
+    private Task AddFilesAsync(IEnumerable<string> paths, FileImport mode = FileImport.Insert) => _app.TrackImport(ImportFilesAsync(paths, mode));
+
+    private async Task ImportFilesAsync(IEnumerable<string> paths, FileImport mode)
     {
         _imports++;
         Status(T("Saving"));
@@ -272,18 +289,21 @@ internal sealed partial class NoteTools : Grid
                 if (!_app.IsRunning || !_app.State.Papers.Contains(_paper)) break;
                 try
                 {
-                    if (NoteImageStore.IsSupportedImageFile(path))
-                    {
-                        _edit();
-                        _editor.InsertImagesFromFiles([path]);
-                    }
-                    else
+                    var inlineImage = mode != FileImport.Attachments && NoteImageStore.IsSupportedImageFile(path);
+                    var imagePath = path;
+                    if (!inlineImage || mode != FileImport.Insert)
                     {
                         var file = await Task.Run(() => NoteAttachment.ImportAsync(AppContext.BaseDirectory, path, CancellationToken.None));
                         if (!_app.IsRunning || !_app.State.Papers.Contains(_paper)) { file.Discard(AppContext.BaseDirectory); break; }
                         _paper.Attachments.Add(file);
                         _window.RefreshAttachmentShelf();
                         _app.MarkDirty();
+                        imagePath = file.StoredPath(AppContext.BaseDirectory);
+                    }
+                    if (inlineImage)
+                    {
+                        _edit();
+                        _editor.InsertImagesFromFiles([imagePath]);
                     }
                 }
                 catch (Exception ex) { errors.Add($"{Path.GetFileName(path)} · {ex.Message}"); }
@@ -298,7 +318,7 @@ internal sealed partial class NoteTools : Grid
     private UIElement AttachmentPage()
     {
         var page = new DockPanel();
-        var add = PrimaryButton(T("PickFiles"), PickFiles);
+        var add = PrimaryButton(T("AddAttachment"), () => PickFiles(FileImport.Attachments));
         DockPanel.SetDock(add, Dock.Bottom); page.Children.Add(add);
         _attachmentPageList = new StackPanel();
         page.Children.Add(Scroll(_attachmentPageList));

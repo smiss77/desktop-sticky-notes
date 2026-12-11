@@ -528,6 +528,11 @@ public sealed class StateStore
 
     private static void NormalizeGlobalState(AppState state)
     {
+        state.PinnedNoteTools = new((state.PinnedNoteTools ?? NoteToolCatalog.DefaultPins())
+            .Where(key => key != null && NoteToolCatalog.Glyphs.ContainsKey(key)).Distinct().Take(NoteToolCatalog.PinLimit));
+        state.FavoriteAppPaths = new((state.FavoriteAppPaths ?? [])
+            .Where(FavoriteApp.IsLaunchItem).Distinct(StringComparer.OrdinalIgnoreCase));
+
         if (state.Theme is not ("system" or "light" or "dark"))
         {
             state.Theme = "system";

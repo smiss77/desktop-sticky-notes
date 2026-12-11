@@ -1117,4 +1117,24 @@
   <data name="StickyEngineUnavailable" xml:space="preserve"><value>Everything 尚未启动，请重试。</value></data>
   <data name="StickySearchingIndex" xml:space="preserve"><value>正在查询 Everything，首次建立索引可能需要几分钟…</value></data>
   <data name="StickyIndexBusy" xml:space="preserve"><value>Everything 索引尚未就绪，稍后按回车重试。</value></data>
+  <data name="StickyMore" xml:space="preserve"><value>更多</value></data>
+  <data name="StickyMoreTitle" xml:space="preserve"><value>更多功能</value></data>
+  <data name="StickyBackToMore" xml:space="preserve"><value>返回更多功能</value></data>
+  <data name="StickyAddAttachment" xml:space="preserve"><value>添加附件</value></data>
+  <data name="StickyEditToolbar" xml:space="preserve"><value>调整底部快捷栏</value></data>
+  <data name="StickyMoveUp" xml:space="preserve"><value>前移</value></data>
+  <data name="StickyMoveDown" xml:space="preserve"><value>后移</value></data>
+  <data name="StickyPinTool" xml:space="preserve"><value>添加到快捷栏</value></data>
+  <data name="StickyUnpinTool" xml:space="preserve"><value>从快捷栏移除</value></data>
+  <data name="StickyReplaceTool" xml:space="preserve"><value>替换…</value></data>
+  <data name="StickyPlanned" xml:space="preserve"><value>规划中</value></data>
+  <data name="StickyImageToText" xml:space="preserve"><value>图片转文字</value></data>
+  <data name="StickyParsePdf" xml:space="preserve"><value>PDF 解析</value></data>
+  <data name="StickyApps" xml:space="preserve"><value>常用软件</value></data>
+  <data name="StickyAppsTitle" xml:space="preserve"><value>常用软件</value></data>
+  <data name="StickyAddApp" xml:space="preserve"><value>添加软件</value></data>
+  <data name="StickyEmptyApps" xml:space="preserve"><value>添加程序或 Windows 快捷方式，随后点图标即可启动。</value></data>
+  <data name="StickyRemoveApp" xml:space="preserve"><value>移除启动项</value></data>
+  <data name="StickyAppLaunchItems" xml:space="preserve"><value>程序和快捷方式</value></data>
+  <data name="StickyAppMissing" xml:space="preserve"><value>找不到这个启动项，请从新位置重新添加。</value></data>
 </root>

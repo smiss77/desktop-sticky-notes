@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json.Serialization;
 
@@ -283,6 +284,8 @@ public sealed class AppState
     public string ImageReferenceTextMode { get; set; } = ImageReferenceTextModes.Hidden;
     public bool FullCalculator { get; set; }
     public bool CalculatorRadians { get; set; }
+    public ObservableCollection<string> PinnedNoteTools { get; set; } = NoteToolCatalog.DefaultPins();
+    public ObservableCollection<string> FavoriteAppPaths { get; set; } = [];
     public string TodoVisualSize { get; set; } = TodoVisualSizes.Medium;
     public bool AutoClearCompletedTodos { get; set; }
     public bool AutoMoveCompletedTodosToBottom { get; set; }
