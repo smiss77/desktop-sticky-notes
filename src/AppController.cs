@@ -61,7 +61,7 @@ public sealed partial class AppController : IDisposable
     private CheckBox? _settingsCapsuleCollapseAllCheckBox;
     private AppLifecycleState _lifecycleState = AppLifecycleState.Running;
     private bool _suppressDirty;
-    private bool _hasShownSaveFailure;
+    private bool _saveFailureDialogOpen;
     private bool _ignoreSaveFailures;
     private int _trayRefreshSuppressionDepth;
     private bool _isRestoringStartupPapers;
@@ -2997,25 +2997,19 @@ public sealed partial class AppController : IDisposable
 
     private bool TrySaveNow(bool sync)
     {
-        long? attemptedVersion = null;
+        var version = Interlocked.Increment(ref _saveVersion);
         try
         {
             _saveTimer.Stop();
             _forceSaveTimer.Stop();
             _hasPendingDirty = false;
             CommitPendingNoteContentsForSave();
-            var version = Interlocked.Increment(ref _saveVersion);
-            attemptedVersion = version;
             var stateRevision = Interlocked.Read(ref _stateRevision);
             var json = _store.SerializeState(State);
             if (sync)
             {
                 _store.SaveJsonSync(json, version);
-                if (!IsExiting)
-                {
-                    TryReleaseUnreferencedImageCache();
-                }
-                _hasShownSaveFailure = false;
+                HandleSaveSuccess(version, stateRevision);
             }
             else
             {
@@ -3024,23 +3018,11 @@ public sealed partial class AppController : IDisposable
                     try
                     {
                         await _store.SaveJsonAsync(json, version);
-                        Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
-                        {
-                            if (!IsExiting &&
-                                version == Interlocked.Read(ref _saveVersion) &&
-                                stateRevision == Interlocked.Read(ref _stateRevision))
-                            {
-                                TryReleaseUnreferencedImageCache();
-                            }
-                            _hasShownSaveFailure = false;
-                        }));
+                        Application.Current?.Dispatcher?.BeginInvoke(new Action(() => HandleSaveSuccess(version, stateRevision)));
                     }
                     catch (Exception ex)
                     {
-                        Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
-                        {
-                            HandleSaveFailure(ex, version);
-                        }));
+                        Application.Current?.Dispatcher?.BeginInvoke(new Action(() => HandleSaveFailure(ex, version)));
                     }
                 });
             }
@@ -3049,7 +3031,7 @@ public sealed partial class AppController : IDisposable
         }
         catch (Exception ex)
         {
-            HandleSaveFailure(ex, attemptedVersion);
+            HandleSaveFailure(ex, version);
             return false;
         }
     }
@@ -3069,8 +3051,13 @@ public sealed partial class AppController : IDisposable
         }
     }
 
-    private void TryReleaseUnreferencedImageCache()
+    private void HandleSaveSuccess(long version, long stateRevision)
     {
+        if (!SavePolicy.IsCurrent(version) || stateRevision != Interlocked.Read(ref _stateRevision))
+        {
+            return;
+        }
+
         try
         {
             _imageStore.ReleaseUnreferencedBitmapCache(State);
@@ -3144,23 +3131,23 @@ public sealed partial class AppController : IDisposable
         return style;
     }
 
-    private void HandleSaveFailure(Exception ex, long? failedVersion = null)
+    private void HandleSaveFailure(Exception ex, long failedVersion)
     {
-        if (IsExiting)
+        var policy = SavePolicy;
+        if (!policy.IsCurrent(failedVersion))
         {
             return;
         }
 
         // If nothing newer has superseded this attempt, keep trying after the force interval
         // so a transient write failure does not drop the dirty state permanently.
-        ArmSaveRetryIfNeeded(failedVersion);
+        ArmSaveRetryIfNeeded();
 
-        if (!_hasShownSaveFailure && !_ignoreSaveFailures)
+        if (policy.CanShowFailure(failedVersion))
         {
-            _hasShownSaveFailure = true;
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
-                if (IsExiting)
+                if (!SavePolicy.CanShowFailure(failedVersion))
                 {
                     return;
                 }
@@ -3199,11 +3186,7 @@ public sealed partial class AppController : IDisposable
                 var btnPanel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
                 Grid.SetRow(btnPanel, 1);
                 var btnOk = new Button { Content = Strings.Get("CommonOk"), Width = 80, Margin = new Thickness(0, 0, 10, 0), Style = BuildDialogButtonStyle() };
-                btnOk.Click += (s, e) =>
-                {
-                    _hasShownSaveFailure = false;
-                    dlg.Close();
-                };
+                btnOk.Click += (_, _) => dlg.Close();
                 var btnIgnore = new Button { Content = Strings.Get("SaveFailureIgnore"), Width = 110, Style = BuildDialogButtonStyle() };
                 btnIgnore.Click += (s, e) => { _ignoreSaveFailures = true; dlg.Close(); };
                 btnPanel.Children.Add(btnOk);
@@ -3211,24 +3194,21 @@ public sealed partial class AppController : IDisposable
                 grid.Children.Add(btnPanel);
                 border.Child = grid;
                 dlg.Content = border;
-                dlg.ShowDialog();
+                _saveFailureDialogOpen = true;
+                try
+                {
+                    dlg.ShowDialog();
+                }
+                finally
+                {
+                    _saveFailureDialogOpen = false;
+                }
             });
         }
     }
 
-    private void ArmSaveRetryIfNeeded(long? failedVersion)
+    private void ArmSaveRetryIfNeeded()
     {
-        if (IsExiting)
-        {
-            return;
-        }
-
-        if (failedVersion is long version &&
-            version != Interlocked.Read(ref _saveVersion))
-        {
-            return;
-        }
-
         if (!_hasPendingDirty)
         {
             _hasPendingDirty = true;

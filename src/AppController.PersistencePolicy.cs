@@ -3,8 +3,18 @@ using System.Windows.Threading;
 
 namespace DesktopStickyNotes;
 
+internal readonly record struct SaveCompletionPolicy(long LatestVersion, bool IsExiting, bool IgnoreFailures, bool DialogOpen)
+{
+    internal bool IsCurrent(long version) => !IsExiting && version == LatestVersion;
+
+    internal bool CanShowFailure(long version) => IsCurrent(version) && !IgnoreFailures && !DialogOpen;
+}
+
 public sealed partial class AppController
 {
+    private SaveCompletionPolicy SavePolicy =>
+        new(Interlocked.Read(ref _saveVersion), IsExiting, _ignoreSaveFailures, _saveFailureDialogOpen);
+
     private DispatcherTimer? _stateBackupTimer;
 
     internal void StartStateBackupPolicy()

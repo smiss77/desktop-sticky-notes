@@ -8,6 +8,8 @@ var checks = new (string Name, Action Run)[]
     ("backup-refresh-fault-keeps-old-backup", BackupRefreshFaultKeepsOldBackup),
     ("corrupt-primary-never-refreshes-backup", CorruptPrimaryNeverRefreshesBackup),
     ("older-save-version-cannot-overwrite-newer", OlderSaveVersionCannotOverwriteNewer),
+    ("stale-save-completions-cannot-notify", StaleSaveCompletionsCannotNotify),
+    ("suppressed-save-warnings-still-retry", SuppressedSaveWarningsStillRetry),
     ("backup-recovery-is-preserved-until-normal-save", BackupRecoveryIsPreservedUntilNormalSave),
     ("temp-validator-failure-keeps-old-target", TempValidatorFailureKeepsOldTarget),
     ("flush-failure-keeps-old-target", FlushFailureKeepsOldTarget),
@@ -117,6 +119,29 @@ static void OlderSaveVersionCannotOverwriteNewer()
 
     Assert(NewStore(scope.Path, DurableAtomicFileWriter.Shared).Load().Theme == "dark",
         "older save version overwrote the newer state");
+}
+
+static void StaleSaveCompletionsCannotNotify()
+{
+    var queued = new SaveCompletionPolicy(1, IsExiting: false, IgnoreFailures: false, DialogOpen: false);
+    Assert(queued.CanShowFailure(1), "current failure should queue a warning");
+
+    var latest = queued with { LatestVersion = 2 };
+    Assert(!latest.IsCurrent(1), "stale completion accepted for cleanup or retry");
+    Assert(!latest.CanShowFailure(1), "queued warning survived a newer save");
+    Assert(latest.CanShowFailure(2), "obsolete warning blocked the latest failure");
+
+    var exiting = latest with { IsExiting = true };
+    Assert(!exiting.IsCurrent(2) && !exiting.CanShowFailure(2), "shutdown accepted an autosave callback");
+}
+
+static void SuppressedSaveWarningsStillRetry()
+{
+    var open = new SaveCompletionPolicy(2, IsExiting: false, IgnoreFailures: false, DialogOpen: true);
+    Assert(open.IsCurrent(2) && !open.CanShowFailure(2), "retry should not open a second dialog");
+
+    var ignored = open with { DialogOpen = false, IgnoreFailures = true };
+    Assert(ignored.IsCurrent(2) && !ignored.CanShowFailure(2), "ignoring warnings should not disable retries");
 }
 
 static void BackupRecoveryIsPreservedUntilNormalSave()
