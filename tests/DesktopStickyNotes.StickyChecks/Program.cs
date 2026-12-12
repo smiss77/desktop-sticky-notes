@@ -71,6 +71,15 @@ internal static class Program
 
     private static void CheckCalculator()
     {
+        var standard = NoteTools.CalculatorLayout();
+        var scientific = NoteTools.CalculatorLayout(scientific: true);
+        Require(standard.Columns == 4 && standard.Keys.Length == 16 &&
+            standard.Keys.ToHashSet().SetEquals("0123456789.÷×−+%".Select(key => key.ToString())), "standard keypad by default");
+        Require(scientific.Columns == 6 && scientific.Keys.Length == 42 && scientific.Keys.Distinct().Count() == 42 &&
+            standard.Keys.All(scientific.Keys.Contains) && scientific.Keys.Contains("sin"), "full scientific keypad");
+        Require(NoteCalculator.TryCalculate("12.5×8−20÷2+50%", out var total) && total == "90.5", "standard keypad operators");
+        Require(NoteCalculator.UsesAngleUnit("2+ASIN （1）") && NoteCalculator.UsesAngleUnit("tan(30)") &&
+            !NoteCalculator.UsesAngleUnit("sinh(1)+2"), "only angle-dependent functions need the unit in standard mode");
         foreach (var (text, answer) in new[] { ("(18 + 6) × 2.5", "60"), ("0.1+0.2", "0.3"), ("-20*15%", "-3"), ("10 - 6 ÷ (-2)", "13") })
             Require(NoteCalculator.TryCalculate(text, out var result) && result == answer, text);
         foreach (var (formula, expected, radians) in new[]

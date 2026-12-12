@@ -1,11 +1,15 @@
 using System.Globalization;
 using System.Numerics;
+using System.Text.RegularExpressions;
 
 namespace DesktopStickyNotes;
 
 internal static class NoteCalculator
 {
     internal const int MaxLength = 192;
+
+    internal static bool UsesAngleUnit(string text) =>
+        Regex.IsMatch(text, @"(?:sin|cos|tan)\s*[(（]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     internal static bool TryCalculate(string text, out string answer, bool radians = false)
     {

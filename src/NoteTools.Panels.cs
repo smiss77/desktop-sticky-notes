@@ -138,12 +138,38 @@ internal sealed partial class NoteTools
     private string _expression = "";
     private bool _calculatorRadians;
 
-    private UIElement CalculatorPage()
+    internal static (int Columns, string[] Keys) CalculatorLayout(bool scientific = false) => scientific
+        ? (6, [
+            "sin",  "cos", "tan",  "sin⁻¹", "cos⁻¹", "tan⁻¹",
+            "sinh", "cosh", "tanh", "ln",    "log",   "|x|",
+            "x²",   "xʸ",  "(",    ")",     "%",     "mod",
+            "√",    "∛",   "7",    "8",     "9",     "÷",
+            "π",    "e",   "4",    "5",     "6",     "×",
+            "10ˣ",  "eˣ",  "1",    "2",     "3",     "−",
+            "x!",   "1/x", "0",    ".",     "00",    "+"
+        ])
+        : (4, [
+            "7", "8", "9", "÷",
+            "4", "5", "6", "×",
+            "1", "2", "3", "−",
+            "0", ".", "%", "+"
+        ]);
+
+    private UIElement CalculatorPage(DockPanel heading)
     {
         var dock = new DockPanel();
+        var page = Scroll(dock);
+        var scientificMode = false;
         var display = new StackPanel();
         DockPanel.SetDock(display, Dock.Top);
         dock.Children.Add(display);
+        var modes = new UniformGrid { Columns = 2, MinWidth = 108, Margin = new Thickness(3, 0, 4, 0) };
+        var standard = ActionButton(T("CalcStandard"));
+        var scientific = ActionButton(T("CalcScientific"));
+        modes.Children.Add(standard);
+        modes.Children.Add(scientific);
+        DockPanel.SetDock(modes, Dock.Right);
+        heading.Children.Add(modes);
         var input = Input(T("Formula"));
         input.MaxLength = NoteCalculator.MaxLength;
         input.Text = _expression;
@@ -173,6 +199,7 @@ internal sealed partial class NoteTools
         void Update(bool showError = false)
         {
             _expression = input.Text;
+            unit.Visibility = scientificMode || NoteCalculator.UsesAngleUnit(_expression) ? Visibility.Visible : Visibility.Collapsed;
             insert.IsEnabled = NoteCalculator.TryCalculate(_expression, out var result, _calculatorRadians);
             insert.Opacity = insert.IsEnabled ? 1 : 0.55;
             if (string.IsNullOrWhiteSpace(_expression)) result = "0";
@@ -194,15 +221,14 @@ internal sealed partial class NoteTools
         void Evaluate() { Update(showError: true); input.Focus(); input.CaretIndex = input.Text.Length; }
         input.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Evaluate(); } };
 
-        var keys = new UniformGrid { Columns = 6 };
-        var actions = new UniformGrid { Columns = 3 };
+        var actions = new UniformGrid { Columns = 3, MinHeight = 29 };
         DockPanel.SetDock(actions, Dock.Bottom);
         dock.Children.Add(actions);
-        void AddKey(Panel group, string face, Action action)
+        void AddKey(Panel group, string face, Action action, bool large = false)
         {
             var button = ActionButton(face, action);
-            button.FontSize = face.Length > 2 ? 12 : 15;
-            button.Height = 27;
+            button.FontSize = large ? 18 : face.Length > 2 ? 12 : 15;
+            button.MinHeight = large ? 36 : 22;
             button.Padding = new Thickness(1);
             button.Margin = new Thickness(1);
             button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
@@ -243,16 +269,29 @@ internal sealed partial class NoteTools
             var value = prefix + selected + suffix;
             ReplaceSelection(value, selected.Length == 0 ? prefix.Length : value.Length);
         }
-        foreach (var key in new[]
+        static void SelectMode(Button button, bool selected)
         {
-            "sin",  "cos", "tan",  "sin⁻¹", "cos⁻¹", "tan⁻¹",
-            "sinh", "cosh", "tanh", "ln",    "log",   "|x|",
-            "x²",   "xʸ",  "(",    ")",     "%",     "mod",
-            "√",    "∛",   "7",    "8",     "9",     "÷",
-            "π",    "e",   "4",    "5",     "6",     "×",
-            "10ˣ",  "eˣ",  "1",    "2",     "3",     "−",
-            "x!",   "1/x", "0",    ".",     "00",    "+"
-        }) AddKey(keys, key, () => PressKey(key));
+            button.IsEnabled = !selected;
+            button.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
+            button.SetResourceReference(Control.BackgroundProperty, selected ? "CheckBoxActiveBrushKey" : "HoverBrushKey");
+            button.SetResourceReference(Control.ForegroundProperty, selected ? "PaperBrushKey" : "TextBrushKey");
+        }
+        var keys = new UniformGrid();
+        void ShowKeyboard(bool useScientific = false)
+        {
+            scientificMode = useScientific;
+            SelectMode(standard, !useScientific);
+            SelectMode(scientific, useScientific);
+            var layout = CalculatorLayout(useScientific);
+            keys.Children.Clear();
+            keys.Columns = layout.Columns;
+            foreach (var key in layout.Keys) AddKey(keys, key, () => PressKey(key), large: !useScientific);
+            UpdateUnit();
+            page.ScrollToTop();
+            input.Focus();
+        }
+        standard.Click += (_, _) => ShowKeyboard();
+        scientific.Click += (_, _) => ShowKeyboard(useScientific: true);
         AddKey(actions, T("ClearFormula"), () => { input.Clear(); input.Focus(); });
         AddKey(actions, "⌫", () =>
         {
@@ -260,9 +299,9 @@ internal sealed partial class NoteTools
             ReplaceSelection("", 0);
         });
         AddKey(actions, "=", Evaluate);
-        dock.Children.Add(Scroll(keys));
-        UpdateUnit();
-        return dock;
+        dock.Children.Add(keys);
+        ShowKeyboard();
+        return page;
     }
 
     private static Grid WithHint(TextBox box, string hint)

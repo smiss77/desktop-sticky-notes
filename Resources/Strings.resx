@@ -1062,7 +1062,9 @@
   <data name="StickySearch" xml:space="preserve"><value>搜索</value></data>
   <data name="StickyHistory" xml:space="preserve"><value>复制历史</value></data>
   <data name="StickyDrawTitle" xml:space="preserve"><value>画板</value></data>
-  <data name="StickyCalcTitle" xml:space="preserve"><value>科学计算器</value></data>
+  <data name="StickyCalcTitle" xml:space="preserve"><value>计算器</value></data>
+  <data name="StickyCalcStandard" xml:space="preserve"><value>标准</value></data>
+  <data name="StickyCalcScientific" xml:space="preserve"><value>科学</value></data>
   <data name="StickySimpleView" xml:space="preserve"><value>简洁</value></data>
   <data name="StickyShowTools" xml:space="preserve"><value>展开</value></data>
   <data name="StickySimpleViewHint" xml:space="preserve"><value>收起格式栏和底部工具栏</value></data>

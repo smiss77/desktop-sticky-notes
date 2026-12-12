@@ -1049,7 +1049,9 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickySearch" xml:space="preserve"><value>Search</value></data>
   <data name="StickyHistory" xml:space="preserve"><value>Copy history</value></data>
   <data name="StickyDrawTitle" xml:space="preserve"><value>Drawing board</value></data>
-  <data name="StickyCalcTitle" xml:space="preserve"><value>Scientific calculator</value></data>
+  <data name="StickyCalcTitle" xml:space="preserve"><value>Calculator</value></data>
+  <data name="StickyCalcStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="StickyCalcScientific" xml:space="preserve"><value>Scientific</value></data>
   <data name="StickySimpleView" xml:space="preserve"><value>Focus</value></data>
   <data name="StickyShowTools" xml:space="preserve"><value>Tools</value></data>
   <data name="StickySimpleViewHint" xml:space="preserve"><value>Hide formatting and bottom toolbars</value></data>

@@ -315,17 +315,17 @@ internal sealed partial class NoteTools : Grid
         }
         var name = Label(T(key + "Title"), 16);
         name.FontWeight = FontWeights.SemiBold;
-        heading.Children.Add(name);
         DockPanel.SetDock(heading, Dock.Top); page.Children.Add(heading);
         _panel.Child = page;
         page.Children.Add(key switch
         {
-            "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(tool), "Calc" => CalculatorPage(),
+            "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(tool), "Calc" => CalculatorPage(heading),
             "Search" => SearchPage(tool), "History" => HistoryPage(tool), "Apps" => FavoriteAppsPage(tool), "More" => MorePage(tool),
             "ImageToText" => ImageToTextPage(tool, imageId),
             "ParsePdf" => PdfPage(tool),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         });
+        heading.Children.Add(name);
         ShowSidePage();
     }
 
