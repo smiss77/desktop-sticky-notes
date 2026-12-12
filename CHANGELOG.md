@@ -12,7 +12,7 @@
 
 ### Unreleased
 
-- 暂无
+- 修复 Windows 临时目录包含中文时，常驻 PowerShell 脚本可能无法运行的问题。
 
 ### v0.1.0
 

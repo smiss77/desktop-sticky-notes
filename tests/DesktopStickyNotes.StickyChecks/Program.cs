@@ -53,6 +53,10 @@ internal static class Program
             multi.UsePersistentProcess && multi.Engine == "auto" && multi.Script == "one" + Environment.NewLine + "  two", "persistent script indentation");
         Require(ScriptRuntime.TryParse("!ps7\ntext", out var single) && single.Engine == "pwsh" && !single.UsePersistentProcess && single.Script == "text", "one-shot marker");
         Require(ScriptRuntime.TryParse("!winps", out var empty) && empty.Engine == "powershell" && empty.Script.Length == 0, "empty script");
+        const string path = @"C:\测试 目录\Ben's note.ps1";
+        var command = ScriptRuntime.PersistentScriptCommand(path);
+        Require(command.All(char.IsAscii) && System.Text.Encoding.Unicode.GetString(Convert.FromBase64String(command.Split('\'')[1])) == path,
+            "persistent script path survives non-UTF8 console input");
     }
 
     private static void CheckPdf(string root)

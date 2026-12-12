@@ -280,14 +280,14 @@ internal sealed class ScriptRuntime(AppController controller)
                 // still need the session's fallback cleanup, including queued submissions.
                 session.ScriptPaths.RemoveWhere(static scriptPath => !File.Exists(scriptPath));
                 session.ScriptPaths.Add(path);
-                var escapedPath = path.Replace("'", "''", StringComparison.Ordinal);
+                var command = PersistentScriptCommand(path);
                 path = null; // The session owns cleanup before any command reaches its input pipe.
                 try
                 {
                     var process = session.Process;
                     process.StandardInput.WriteLine("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8");
                     process.StandardInput.WriteLine("$OutputEncoding = [System.Text.Encoding]::UTF8");
-                    process.StandardInput.WriteLine($"try {{ & '{escapedPath}' }} finally {{ Remove-Item -LiteralPath '{escapedPath}' -ErrorAction SilentlyContinue }}");
+                    process.StandardInput.WriteLine(command);
                     process.StandardInput.Flush();
                 }
                 catch
@@ -340,7 +340,7 @@ internal sealed class ScriptRuntime(AppController controller)
                 UseShellExecute = false,
                 CreateNoWindow = hideWindow,
                 RedirectStandardInput = true,
-                StandardInputEncoding = Encoding.UTF8
+                StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
             };
             startInfo.ArgumentList.Add("-NoProfile");
             startInfo.ArgumentList.Add("-ExecutionPolicy");
@@ -503,6 +503,13 @@ internal sealed class ScriptRuntime(AppController controller)
         }
 
         return candidates.FirstOrDefault(File.Exists);
+    }
+
+    internal static string PersistentScriptCommand(string path)
+    {
+        var encodedPath = Convert.ToBase64String(Encoding.Unicode.GetBytes(path));
+        var literal = $"([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{encodedPath}')))";
+        return $"try {{ & {literal} }} finally {{ Remove-Item -LiteralPath {literal} -ErrorAction SilentlyContinue }}";
     }
 
     private static string EncodedPowerShellLaunchCommand(string path)
