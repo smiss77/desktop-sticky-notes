@@ -12,8 +12,6 @@ namespace DesktopStickyNotes;
 
 internal sealed partial class NoteTools
 {
-    private CancellationTokenSource? _ocrPage;
-
     private TextBox AddTextResult(DockPanel page, TextBlock info, string title, string? notice = null, bool insertSelection = false)
     {
         var bottom = new StackPanel();
@@ -54,10 +52,11 @@ internal sealed partial class NoteTools
         return result;
     }
 
-    private UIElement ImageToTextPage(string? imageId)
+    private UIElement ImageToTextPage(ToolPage tool, string? imageId)
     {
-        _ocrPage = new CancellationTokenSource();
-        var token = _ocrPage.Token;
+        var lifetime = new CancellationTokenSource();
+        var token = lifetime.Token;
+        tool.OnClose = () => { lifetime.Cancel(); lifetime.Dispose(); };
         Func<byte[]>? pendingLoad = null;
         string? imageName = null;
         byte[]? image = null;
@@ -178,7 +177,7 @@ internal sealed partial class NoteTools
             }
             catch (Exception ex) { info.Text = ex.Message; return true; }
         }
-        _toolFileDrop = LoadFile;
+        tool.ReceiveFiles = LoadFile;
         pick.Click += (_, _) =>
         {
             var picker = new OpenFileDialog { Title = T("OcrPick"), Filter = Strings.Get("ImageFileDialogFilter"), CheckFileExists = true };

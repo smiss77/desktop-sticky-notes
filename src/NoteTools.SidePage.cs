@@ -25,7 +25,7 @@ internal sealed partial class NoteTools
 
     private void PositionSidePage()
     {
-        if (_open == null || !IsLoaded) return;
+        if (_activePage == null || !IsLoaded) return;
         if (_window.WindowState == WindowState.Minimized) { ClosePanel(); return; }
         var area = WindowWorkAreaHelper.WorkAreaFor(_window);
         Rect note = new(_window.Left, _window.Top, _window.ActualWidth, _window.ActualHeight);
@@ -55,7 +55,7 @@ internal sealed partial class NoteTools
             Owner = _window, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
             AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, ShowActivated = false,
             WindowStartupLocation = WindowStartupLocation.Manual, Content = _panel,
-            Title = T(_open + "Title"), UseLayoutRounding = true, Resources = _window.Resources
+            Title = T(_activePage.Key + "Title"), UseLayoutRounding = true, Resources = _window.Resources
         };
         side.Width = width;
         side.Height = Math.Min(area.Height, Math.Max(270, note.Height));

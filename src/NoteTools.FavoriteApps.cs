@@ -66,18 +66,11 @@ internal static class FavoriteApp
 
 internal sealed partial class NoteTools
 {
-    private Action? _refreshFavoriteApps;
-    private DispatcherOperation? _favoriteRefresh;
-    private CancellationTokenSource? _iconRead;
-
-    private void OnFavoriteAppsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private UIElement FavoriteAppsPage(ToolPage tool)
     {
-        if (_refreshFavoriteApps != null && _favoriteRefresh?.Status != DispatcherOperationStatus.Pending)
-            _favoriteRefresh = Dispatcher.BeginInvoke(() => _refreshFavoriteApps?.Invoke(), DispatcherPriority.Background);
-    }
-
-    private UIElement FavoriteAppsPage()
-    {
+        DispatcherOperation? refresh = null;
+        CancellationTokenSource? iconRead = null;
+        var apps = _app.State.FavoriteAppPaths;
         var page = new DockPanel();
         var add = PrimaryButton(T("AddApp"), PickApps);
         DockPanel.SetDock(add, Dock.Bottom); page.Children.Add(add);
@@ -87,12 +80,18 @@ internal sealed partial class NoteTools
         empty.Margin = new Thickness(6, 8, 6, 0);
         list.Children.Add(empty); list.Children.Add(tiles); page.Children.Add(Scroll(list));
 
+        void AppsChanged(object? sender, NotifyCollectionChangedEventArgs args)
+        {
+            if (refresh?.Status != DispatcherOperationStatus.Pending)
+                refresh = Dispatcher.BeginInvoke(Refresh, DispatcherPriority.Background);
+        }
+
         async void Refresh()
         {
-            _iconRead?.Cancel();
-            using var request = new CancellationTokenSource(); _iconRead = request;
+            iconRead?.Cancel();
+            using var request = new CancellationTokenSource(); iconRead = request;
             tiles.Children.Clear();
-            var paths = _app.State.FavoriteAppPaths.ToArray();
+            var paths = apps.ToArray();
             empty.Visibility = paths.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             var updates = new List<(string Path, Button Open, TextBlock Name, Grid Icon)>();
             try
@@ -111,7 +110,7 @@ internal sealed partial class NoteTools
                     open.Content = face; open.ToolTip = path; open.MinHeight = 88;
                     open.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
                     var tile = new Grid { Margin = new Thickness(3) }; tile.Children.Add(open);
-                    var remove = ActionButton($"{T("RemoveApp")} · {name}", () => { _app.State.FavoriteAppPaths.Remove(path); _app.MarkDirty(); });
+                    var remove = ActionButton($"{T("RemoveApp")} · {name}", () => { apps.Remove(path); _app.MarkDirty(); });
                     remove.Content = "×"; remove.Width = remove.Height = remove.MinHeight = 21;
                     remove.Margin = new Thickness(1); remove.Padding = new Thickness(0);
                     remove.HorizontalAlignment = HorizontalAlignment.Right; remove.VerticalAlignment = VerticalAlignment.Top;
@@ -130,9 +129,16 @@ internal sealed partial class NoteTools
             }
             catch (OperationCanceledException) when (request.IsCancellationRequested) { }
             catch (Exception ex) { if (!request.IsCancellationRequested) Status(ex.Message); }
-            finally { if (ReferenceEquals(_iconRead, request)) _iconRead = null; }
+            finally { if (ReferenceEquals(iconRead, request)) iconRead = null; }
         }
-        _refreshFavoriteApps = Refresh; Refresh();
+        apps.CollectionChanged += AppsChanged;
+        tool.OnClose = () =>
+        {
+            apps.CollectionChanged -= AppsChanged;
+            refresh?.Abort();
+            iconRead?.Cancel();
+        };
+        Refresh();
         return page;
     }
 

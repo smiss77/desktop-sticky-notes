@@ -21,7 +21,7 @@ internal sealed partial class NoteTools
 
     private void RestoreSketchPreview()
     {
-        _sketchPreview.MouseLeftButtonUp += (_, e) => { if (_open != "Draw" || !_panel.IsVisible) SelectTool("Draw"); e.Handled = true; };
+        _sketchPreview.MouseLeftButtonUp += (_, e) => { OpenTool("Draw"); e.Handled = true; };
         if (string.IsNullOrEmpty(_paper.SketchInk)) return;
         try { using var stream = new MemoryStream(Convert.FromBase64String(_paper.SketchInk)); SetInk(new StrokeCollection(stream)); }
         catch (Exception ex) { Status(ex.Message); }
@@ -273,8 +273,11 @@ internal sealed partial class NoteTools
         box.TextChanged += (_, _) => Update(); Update(); grid.Children.Add(label); return grid;
     }
 
-    private UIElement SearchPage()
+    private UIElement SearchPage(ToolPage tool)
     {
+        CancellationTokenSource? search = null;
+        CancellationTokenSource? connection = null;
+        tool.OnClose = () => { search?.Cancel(); connection?.Cancel(); };
         var dock = new DockPanel();
         var top = new DockPanel();
         var box = Input(T("Query")); box.MaxLength = 240;
@@ -293,8 +296,8 @@ internal sealed partial class NoteTools
         }
         async void Connect(bool download)
         {
-            if (_setup != null) return;
-            using var request = new CancellationTokenSource(); _setup = request;
+            if (connection != null) return;
+            using var request = new CancellationTokenSource(); connection = request;
             install.IsEnabled = false; dependency.Text = T(download ? "Downloading" : "Connecting");
             try
             {
@@ -304,16 +307,16 @@ internal sealed partial class NoteTools
             }
             catch (OperationCanceledException) when (request.IsCancellationRequested) { }
             catch (Exception ex) { if (!request.IsCancellationRequested) dependency.Text = T("SetupFailed") + " " + ex.Message; }
-            finally { if (ReferenceEquals(_setup, request)) _setup = null; install.IsEnabled = true; }
+            finally { connection = null; install.IsEnabled = true; }
         }
         async void Find()
         {
-            _search?.Cancel();
+            search?.Cancel();
             results.Children.Clear();
             var query = box.Text.Trim();
             if (query.Length == 0) { State(); return; }
             using var request = new CancellationTokenSource();
-            _search = request;
+            search = request;
             info.Text = NoteFileSearch.ActiveInstance() != null ? T("SearchingIndex") : T("Searching");
             try
             {
@@ -324,11 +327,11 @@ internal sealed partial class NoteTools
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) { if (!request.IsCancellationRequested) info.Text = ex is IOException ? ex.Message : T("SearchUnavailable"); }
-            finally { if (ReferenceEquals(_search, request)) _search = null; }
+            finally { if (ReferenceEquals(search, request)) search = null; }
         }
         var go = ActionButton(T("Search"), Find); DockPanel.SetDock(go, Dock.Right); top.Children.Add(go); top.Children.Add(WithHint(box, T("Query")));
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Find(); } };
-        box.TextChanged += (_, _) => { _search?.Cancel(); results.Children.Clear(); State(); };
+        box.TextChanged += (_, _) => { search?.Cancel(); results.Children.Clear(); State(); };
         DockPanel.SetDock(top, Dock.Top); dock.Children.Add(top);
         DockPanel.SetDock(setup, Dock.Top); dock.Children.Add(setup);
         DockPanel.SetDock(info, Dock.Top); dock.Children.Add(info);
@@ -358,21 +361,21 @@ internal sealed partial class NoteTools
         return button;
     }
 
-    private StackPanel? _historyList;
-    private Button? _historyMore;
-    private int _historyLimit;
     private bool _historyOldestFirst;
     private string _historyQuery = "";
-    private CancellationTokenSource? _historyRead;
-    private UIElement HistoryPage()
+    private UIElement HistoryPage(ToolPage tool)
     {
+        CancellationTokenSource? currentRead = null;
+        var pageLimit = ClipboardJournal.PageSize;
         var dock = new DockPanel();
         var search = Input(T("HistoryQuery")); search.MaxLength = 240; search.Text = _historyQuery;
         var filter = WithHint(search, T("HistoryQuery")); filter.Margin = new Thickness(0, 0, 0, 5);
         DockPanel.SetDock(filter, Dock.Top); dock.Children.Add(filter);
 
-        _historyList = new StackPanel();
-        var scroll = Scroll(_historyList);
+        var historyList = new StackPanel();
+        var scroll = Scroll(historyList);
+        var more = ActionButton(T("LoadMoreHistory"));
+        more.Click += (_, _) => { pageLimit += ClipboardJournal.PageSize; OnHistoryChanged(); };
         var strip = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 3) };
         var sort = ActionButton(T("SortHistory"));
         void UpdateSortLabel()
@@ -383,10 +386,10 @@ internal sealed partial class NoteTools
         }
         void Restart(bool debounce)
         {
-            _historyLimit = ClipboardJournal.PageSize;
+            pageLimit = ClipboardJournal.PageSize;
             scroll.ScrollToTop();
-            _historyList.Children.Clear();
-            _historyMore!.Visibility = Visibility.Collapsed;
+            historyList.Children.Clear();
+            more.Visibility = Visibility.Collapsed;
             RefreshHistory(debounce);
         }
         search.TextChanged += (_, _) => { _historyQuery = search.Text.Trim(); Restart(debounce: true); };
@@ -417,47 +420,47 @@ internal sealed partial class NoteTools
         confirm.Click += (_, _) =>
         {
             ShowConfirmation(false);
-            _historyLimit = ClipboardJournal.PageSize;
+            pageLimit = ClipboardJournal.PageSize;
             _ = _app.Journal.ClearAsync();
         };
-        _historyMore = ActionButton(T("LoadMoreHistory"), () => { _historyLimit += ClipboardJournal.PageSize; OnHistoryChanged(); });
-        DockPanel.SetDock(_historyMore, Dock.Bottom); dock.Children.Add(_historyMore);
+        DockPanel.SetDock(more, Dock.Bottom); dock.Children.Add(more);
         dock.Children.Add(scroll);
         _app.Journal.Changed += OnHistoryChanged;
+        tool.OnClose = () => { _app.Journal.Changed -= OnHistoryChanged; currentRead?.Cancel(); };
         Restart(debounce: false);
         return dock;
-    }
 
-    private void OnHistoryChanged() => RefreshHistory(debounce: false);
+        void OnHistoryChanged() => RefreshHistory(debounce: false);
 
-    private async void RefreshHistory(bool debounce)
-    {
-        _historyRead?.Cancel();
-        using var request = new CancellationTokenSource(); _historyRead = request;
-        var limit = _historyLimit;
-        var oldestFirst = _historyOldestFirst;
-        var query = _historyQuery;
-        _historyMore!.IsEnabled = false;
-        try
+        async void RefreshHistory(bool debounce)
         {
-            if (debounce) await Task.Delay(180, request.Token);
-            var list = await Task.Run(() => _app.Journal.ReadPage(0, query, request.Token, oldestFirst, limit), request.Token);
-            if (request.IsCancellationRequested || _open != "History" || _historyList == null) return;
-            var rows = _historyList.Children.OfType<DockPanel>().ToDictionary(row => (Guid)row.Tag);
-            _historyList.Children.Clear();
-            _historyMore.Visibility = list.Length > limit ? Visibility.Visible : Visibility.Collapsed;
-            if (_app.Journal.Error != null) Status(_app.Journal.Error);
-            if (list.Length == 0) _historyList.Children.Add(Label(T(query.Length == 0 ? "EmptyHistory" : "NoHistoryHits"), 12, weak: true));
-            foreach (var entry in list.Take(limit))
+            currentRead?.Cancel();
+            using var request = new CancellationTokenSource(); currentRead = request;
+            var limit = pageLimit;
+            var oldestFirst = _historyOldestFirst;
+            var query = _historyQuery;
+            more.IsEnabled = false;
+            try
             {
-                _historyList.Children.Add(rows.TryGetValue(entry.Id, out var existing) ? existing : HistoryRow(entry));
+                if (debounce) await Task.Delay(180, request.Token);
+                var list = await Task.Run(() => _app.Journal.ReadPage(0, query, request.Token, oldestFirst, limit), request.Token);
+                if (request.IsCancellationRequested) return;
+                var rows = historyList.Children.OfType<DockPanel>().ToDictionary(row => (Guid)row.Tag);
+                historyList.Children.Clear();
+                more.Visibility = list.Length > limit ? Visibility.Visible : Visibility.Collapsed;
+                if (_app.Journal.Error != null) Status(_app.Journal.Error);
+                if (list.Length == 0) historyList.Children.Add(Label(T(query.Length == 0 ? "EmptyHistory" : "NoHistoryHits"), 12, weak: true));
+                foreach (var entry in list.Take(limit))
+                {
+                    historyList.Children.Add(rows.TryGetValue(entry.Id, out var existing) ? existing : HistoryRow(entry));
+                }
             }
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception ex) { if (!request.IsCancellationRequested && _open == "History") Status(ex.Message); }
-        finally
-        {
-            if (ReferenceEquals(_historyRead, request)) { _historyRead = null; _historyMore.IsEnabled = true; }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { if (!request.IsCancellationRequested) Status(ex.Message); }
+            finally
+            {
+                if (ReferenceEquals(currentRead, request)) { currentRead = null; more.IsEnabled = true; }
+            }
         }
     }
 

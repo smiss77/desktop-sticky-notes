@@ -10,17 +10,18 @@ namespace DesktopStickyNotes;
 
 internal sealed partial class NoteTools
 {
-    private CancellationTokenSource? _pdfRead;
     private static bool IsPdfFile(string path) => string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase);
 
-    private UIElement PdfPage()
+    private UIElement PdfPage(ToolPage tool)
     {
+        CancellationTokenSource? currentRead = null;
+        tool.OnClose = () => currentRead?.Cancel();
         var page = new DockPanel();
         var top = new StackPanel();
         DockPanel.SetDock(top, Dock.Top); page.Children.Add(top);
         var actions = new UniformGrid { Rows = 1 };
         var pick = ActionButton(T("PdfPick"));
-        var cancel = ActionButton(Strings.Get("CommonCancel"), () => _pdfRead?.Cancel());
+        var cancel = ActionButton(Strings.Get("CommonCancel"), () => currentRead?.Cancel());
         var retry = ActionButton(T("PdfRetry"));
         cancel.Visibility = retry.Visibility = Visibility.Collapsed;
         actions.Children.Add(pick); actions.Children.Add(cancel); actions.Children.Add(retry); top.Children.Add(actions);
@@ -44,17 +45,17 @@ internal sealed partial class NoteTools
             if (picker.ShowDialog(_sideWindow ?? (Window)_window) == true) _ = ParseAsync(picker.FileName);
         };
         retry.Click += (_, _) => { if (lastPath != null) _ = ParseAsync(lastPath); };
-        _toolFileDrop = paths =>
+        tool.ReceiveFiles = paths =>
         {
             if (paths.Length == 1 && IsPdfFile(paths[0])) _ = ParseAsync(paths[0]);
-            else if (_pdfRead == null) info.Text = T("PdfOneFile");
+            else if (currentRead == null) info.Text = T("PdfOneFile");
         };
 
         async Task ParseAsync(string path)
         {
-            _pdfRead?.Cancel();
+            currentRead?.Cancel();
             using var request = new CancellationTokenSource();
-            _pdfRead = request;
+            currentRead = request;
             var token = request.Token;
             lastPath = path;
             var name = Path.GetFileName(path);
@@ -108,7 +109,7 @@ internal sealed partial class NoteTools
             }
             catch (Exception) when (token.IsCancellationRequested)
             {
-                if (ReferenceEquals(_pdfRead, request)) { info.Text = T("PdfCancelled"); retry.Visibility = Visibility.Visible; }
+                if (ReferenceEquals(currentRead, request)) { info.Text = T("PdfCancelled"); retry.Visibility = Visibility.Visible; }
             }
             catch (Exception ex)
             {
@@ -119,9 +120,9 @@ internal sealed partial class NoteTools
             finally
             {
                 if (pdf != null) await Task.Run(pdf.Dispose);
-                if (ReferenceEquals(_pdfRead, request))
+                if (ReferenceEquals(currentRead, request))
                 {
-                    _pdfRead = null; scanChoice = null;
+                    currentRead = null; scanChoice = null;
                     choices.Visibility = cancel.Visibility = Visibility.Collapsed;
                     result.IsReadOnly = result.Text.Length == 0;
                 }

@@ -19,12 +19,9 @@ internal static class NoteToolCatalog
 
 internal sealed partial class NoteTools
 {
-    private Action? _refreshPinEditor;
-
     private void OnToolPinsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         RefreshToolBar();
-        _refreshPinEditor?.Invoke();
     }
 
     private void RefreshToolBar()
@@ -37,7 +34,7 @@ internal sealed partial class NoteTools
 
     private void HighlightOpenTool()
     {
-        string? active = _open;
+        string? active = _activePage?.Key;
         if (active != null && !_app.State.PinnedNoteTools.Contains(active)) active = "More";
         foreach (var (key, button) in _tabs)
         {
@@ -62,7 +59,7 @@ internal sealed partial class NoteTools
         return face;
     }
 
-    private UIElement MorePage()
+    private UIElement MorePage(ToolPage tool)
     {
         var sheet = new StackPanel();
         var add = PrimaryButton(T("AddAttachment"), () => PickFiles(FileImport.Attachments));
@@ -70,19 +67,19 @@ internal sealed partial class NoteTools
         var tools = new UniformGrid { Columns = 2 };
         foreach (var (key, glyph) in NoteToolCatalog.Glyphs)
         {
-            var button = ActionButton(T(key), () => SelectTool(key, fromMore: true));
+            var button = ActionButton(T(key), () => OpenTool(key, fromMore: true));
             button.Content = ToolFace(glyph, T(key));
             button.Height = 36; button.Margin = new Thickness(2);
             button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
             tools.Children.Add(button);
         }
         sheet.Children.Add(tools);
-        sheet.Children.Add(PinEditor());
+        sheet.Children.Add(PinEditor(tool));
 
         return Scroll(sheet);
     }
 
-    private Expander PinEditor()
+    private Expander PinEditor(ToolPage tool)
     {
         var pins = _app.State.PinnedNoteTools;
         var list = new StackPanel();
@@ -145,7 +142,10 @@ internal sealed partial class NoteTools
         }
         editor.Expanded += (_, _) => Refresh();
         editor.Collapsed += (_, _) => Refresh();
-        _refreshPinEditor = Refresh; Refresh();
+        void PinsChanged(object? sender, NotifyCollectionChangedEventArgs args) => Refresh();
+        pins.CollectionChanged += PinsChanged;
+        tool.OnClose = () => pins.CollectionChanged -= PinsChanged;
+        Refresh();
         return editor;
     }
 }

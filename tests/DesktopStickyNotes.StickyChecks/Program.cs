@@ -16,6 +16,7 @@ internal static class Program
         try
         {
             CheckCalculator();
+            CheckToolChanges();
             CheckPdf(temp.FullName);
             Require(NoteOcr.ResultText("""{"code":101,"data":"No text"}""").Length == 0, "empty OCR image");
             Require(NoteOcr.ResultText("""{"code":100,"data":"first\nsecond"}""") == "first" + Environment.NewLine + "second", "Umi text response");
@@ -33,6 +34,16 @@ internal static class Program
     }
 
     private static void Require(bool value, string reason) { if (!value) throw new InvalidOperationException(reason); }
+
+    private static void CheckToolChanges()
+    {
+        Require(NoteTools.PlanToolChange(null, "Draw", false, true, false) == NoteTools.ToolChange.Open, "first tool");
+        Require(NoteTools.PlanToolChange("Draw", "History", true, true, false) == NoteTools.ToolChange.Open, "switch tool");
+        Require(NoteTools.PlanToolChange("Draw", "Draw", true, true, false) == NoteTools.ToolChange.Close, "toggle visible tool");
+        Require(NoteTools.PlanToolChange("ParsePdf", "ParsePdf", true, false, false) == NoteTools.ToolChange.Keep, "reuse PDF results");
+        Require(NoteTools.PlanToolChange("ParsePdf", "ParsePdf", false, false, false) == NoteTools.ToolChange.Restore, "restore hidden PDF results");
+        Require(NoteTools.PlanToolChange("Draw", "Draw", false, false, true) == NoteTools.ToolChange.Open, "edit a different image");
+    }
 
     private static void CheckPdf(string root)
     {

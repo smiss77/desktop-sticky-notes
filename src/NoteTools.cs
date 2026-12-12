@@ -30,10 +30,7 @@ internal sealed partial class NoteTools : Grid
     private readonly WrapPanel _formatBar = new() { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(5, 2, 7, 2) };
     internal bool FormatMenuOpen { get; private set; }
     internal bool IsFormatControl(DependencyObject element) => element is Visual && _formatBar.IsAncestorOf(element);
-    private CancellationTokenSource? _search;
-    private CancellationTokenSource? _setup;
-    private Action<string[]>? _toolFileDrop;
-    private string? _open;
+    private ToolPage? _activePage;
     private int _imports;
     private static string T(string key) => Strings.Get("Sticky" + key);
     private static readonly FontFamily Symbols = new("Segoe Fluent Icons, Segoe MDL2 Assets");
@@ -150,7 +147,7 @@ internal sealed partial class NoteTools : Grid
             var label = new StackPanel { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Center };
             label.Children.Add(new TextBlock { Text = glyph, FontFamily = Symbols, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center });
             label.Children.Add(new TextBlock { Text = T(key), FontFamily = AppTypography.UiFontFamily, FontSize = 10, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
-            var button = ActionButton(T(key), () => SelectTool(key));
+            var button = ActionButton(T(key), () => OpenTool(key, toggle: true));
             button.Content = label;
             button.Height = 39;
             button.Margin = new Thickness(1, 0, 1, 0);
@@ -158,10 +155,9 @@ internal sealed partial class NoteTools : Grid
         }
         RefreshToolBar();
         CollectionChangedEventManager.AddHandler(app.State.PinnedNoteTools, OnToolPinsChanged);
-        CollectionChangedEventManager.AddHandler(app.State.FavoriteAppPaths, OnFavoriteAppsChanged);
         var commands = new Grid();
         commands.Children.Add(_toolBar);
-        var compact = ActionButton(T("MoreTitle"), () => SelectTool("More"));
+        var compact = ActionButton(T("MoreTitle"), () => OpenTool("More", toggle: true));
         compact.Visibility = Visibility.Collapsed;
         commands.Children.Add(compact);
         commands.SizeChanged += (_, e) =>
@@ -193,7 +189,7 @@ internal sealed partial class NoteTools : Grid
             e.Effects = DragDropEffects.Copy;
             if (sender == _panel || e.OriginalSource is Visual source && _panel.IsAncestorOf(source))
             {
-                if (_toolFileDrop != null) { _toolFileDrop(paths); return; }
+                if (_activePage?.ReceiveFiles is { } receive) { receive(paths); return; }
                 _ = AddFilesAsync(paths, FileImport.Attachments);
                 return;
             }
@@ -220,9 +216,9 @@ internal sealed partial class NoteTools : Grid
         editor.RecognizeImageRequested = (anchor, id) =>
         {
             if (editor.TrySelectInlineImage(anchor, id)) editor.Select(editor.SelectionStart + editor.SelectionLength, 0);
-            SelectTool("ImageToText", anchor, id);
+            OpenTool("ImageToText", anchor, id);
         };
-        editor.EditImageRequested = (anchor, id) => SelectTool("Draw", anchor, id);
+        editor.EditImageRequested = (anchor, id) => OpenTool("Draw", anchor, id);
         editor.ImageRemoved = () => CloseImagePreview();
         IsVisibleChanged += (_, _) => { if (!IsVisible) { CloseImagePreview(); ClosePanel(); } };
         Unloaded += (_, _) => { CloseImagePreview(); ClosePanel(); };
@@ -239,7 +235,7 @@ internal sealed partial class NoteTools : Grid
             Status(null);
             CloseImagePreview();
         }
-        if (_open == null) return;
+        if (_activePage == null) return;
         if (hidden) HideSidePage();
         else if (!_panel.IsVisible) ShowSidePage();
     }
@@ -275,19 +271,36 @@ internal sealed partial class NoteTools : Grid
         _status.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void SelectTool(string key, ICSharpCode.AvalonEdit.Document.TextAnchor? imageAnchor = null, string? imageId = null, bool fromMore = false)
+    private sealed class ToolPage(string key)
     {
-        if (_open == key && !_panel.IsVisible && imageAnchor == null && imageId == null)
+        internal string Key { get; } = key;
+        internal Action? OnClose { get; set; }
+        internal Action<string[]>? ReceiveFiles { get; set; }
+    }
+
+    internal enum ToolChange { Open, Restore, Keep, Close }
+
+    internal static ToolChange PlanToolChange(string? current, string key, bool visible, bool toggle, bool hasTarget)
+    {
+        if (current != key || hasTarget) return ToolChange.Open;
+        if (!visible) return ToolChange.Restore;
+        return toggle ? ToolChange.Close : ToolChange.Keep;
+    }
+
+    private void OpenTool(string key, ICSharpCode.AvalonEdit.Document.TextAnchor? imageAnchor = null, string? imageId = null, bool fromMore = false, bool toggle = false)
+    {
+        var change = PlanToolChange(_activePage?.Key, key, _panel.IsVisible, toggle, imageAnchor != null || imageId != null);
+        if (change == ToolChange.Keep) return;
+        if (change == ToolChange.Restore)
         {
             ShowSidePage();
             return;
         }
-        var previous = _open;
         CloseImagePreview();
         ClosePanel();
         Status(null);
-        if (previous == key && imageAnchor == null) return;
-        _open = key;
+        if (change == ToolChange.Close) return;
+        var tool = _activePage = new ToolPage(key);
         HighlightOpenTool();
         var page = new DockPanel();
         var heading = new DockPanel { Margin = new Thickness(0, 2, 0, 6) };
@@ -296,7 +309,7 @@ internal sealed partial class NoteTools : Grid
         DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
         if (fromMore)
         {
-            var back = ActionButton(T("BackToMore"), () => SelectTool("More"));
+            var back = ActionButton(T("BackToMore"), () => OpenTool("More"));
             back.Content = "‹"; back.FontSize = 19; back.Width = 27;
             DockPanel.SetDock(back, Dock.Left); heading.Children.Add(back);
         }
@@ -307,10 +320,10 @@ internal sealed partial class NoteTools : Grid
         _panel.Child = page;
         page.Children.Add(key switch
         {
-            "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(), "Calc" => CalculatorPage(),
-            "Search" => SearchPage(), "History" => HistoryPage(), "Apps" => FavoriteAppsPage(), "More" => MorePage(),
-            "ImageToText" => ImageToTextPage(imageId),
-            "ParsePdf" => PdfPage(),
+            "Draw" => DrawingPage(imageAnchor, imageId), "Attach" => AttachmentPage(tool), "Calc" => CalculatorPage(),
+            "Search" => SearchPage(tool), "History" => HistoryPage(tool), "Apps" => FavoriteAppsPage(tool), "More" => MorePage(tool),
+            "ImageToText" => ImageToTextPage(tool, imageId),
+            "ParsePdf" => PdfPage(tool),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         });
         ShowSidePage();
@@ -318,21 +331,9 @@ internal sealed partial class NoteTools : Grid
 
     internal bool ClosePanel()
     {
-        if (_open == null) return false;
-        _ocrPage?.Cancel(); _ocrPage?.Dispose(); _ocrPage = null;
-        _pdfRead?.Cancel(); _pdfRead = null;
-        _toolFileDrop = null;
-        _search?.Cancel(); _search = null;
-        _setup?.Cancel(); _setup = null;
-        _historyRead?.Cancel(); _historyRead = null;
-        _app.Journal.Changed -= OnHistoryChanged;
-        _historyList = null;
-        _historyMore = null;
-        _attachmentPageList = null;
-        _refreshPinEditor = null;
-        _refreshFavoriteApps = null;
-        _iconRead?.Cancel(); _iconRead = null;
-        _open = null;
+        if (_activePage is not { } page) return false;
+        _activePage = null;
+        page.OnClose?.Invoke();
         HighlightOpenTool();
         HideSidePage();
         _panel.Child = null;
@@ -398,12 +399,13 @@ internal sealed partial class NoteTools : Grid
 
     private StackPanel? _attachmentPageList;
 
-    private UIElement AttachmentPage()
+    private UIElement AttachmentPage(ToolPage tool)
     {
         var page = new DockPanel();
         var add = PrimaryButton(T("AddAttachment"), () => PickFiles(FileImport.Attachments));
         DockPanel.SetDock(add, Dock.Bottom); page.Children.Add(add);
         _attachmentPageList = new StackPanel();
+        tool.OnClose = () => _attachmentPageList = null;
         page.Children.Add(Scroll(_attachmentPageList));
         RefreshShelf();
         return page;
@@ -438,8 +440,8 @@ internal sealed partial class NoteTools : Grid
             if (IsPdfFile(file.Name)) AddMenu("ParsePdf", () =>
             {
                 var path = file.StoredPath(AppContext.BaseDirectory);
-                if (_open != "ParsePdf" || !_panel.IsVisible) SelectTool("ParsePdf");
-                _toolFileDrop?.Invoke([path]);
+                OpenTool("ParsePdf");
+                _activePage?.ReceiveFiles?.Invoke([path]);
             });
             AddMenu("SaveAs", () =>
             {
