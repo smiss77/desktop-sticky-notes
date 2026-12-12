@@ -1369,7 +1369,7 @@ public sealed partial class AppController
 
         if (!State.UsePersistentPowerShellProcess)
         {
-            PaperWindow.StopPersistentScriptProcesses();
+            Scripts.StopPersistent();
         }
 
         ApplyGeneralSettingsAfterRestore();
@@ -2320,11 +2320,11 @@ public sealed partial class AppController
         State.UsePersistentPowerShellProcess = !State.UsePersistentPowerShellProcess;
         if (!State.UsePersistentPowerShellProcess)
         {
-            PaperWindow.StopPersistentScriptProcesses();
+            Scripts.StopPersistent();
         }
         else
         {
-            PaperWindow.EnsurePersistentScriptProcessForSettings(State);
+            Scripts.Prewarm();
         }
 
         SaveNow();
@@ -2336,7 +2336,7 @@ public sealed partial class AppController
         State.PreferPowerShell7 = !State.PreferPowerShell7;
         // Preferences select the session for future submissions, not the lifetime of running work.
         // The existing executable/window-mode keyed pool also reuses sessions when switching back.
-        PaperWindow.EnsurePersistentScriptProcessForSettings(State);
+        Scripts.Prewarm();
         SaveNow();
         RefreshSettingsWindowContent();
     }
@@ -2346,7 +2346,7 @@ public sealed partial class AppController
         State.HideScriptRunWindow = !State.HideScriptRunWindow;
         // Preferences select the session for future submissions, not the lifetime of running work.
         // The existing executable/window-mode keyed pool also reuses sessions when switching back.
-        PaperWindow.EnsurePersistentScriptProcessForSettings(State);
+        Scripts.Prewarm();
         SaveNow();
         RefreshSettingsWindowContent();
     }

@@ -17,6 +17,7 @@ internal static class Program
         {
             CheckCalculator();
             CheckToolChanges();
+            CheckScriptMarkers();
             CheckPdf(temp.FullName);
             Require(NoteOcr.ResultText("""{"code":101,"data":"No text"}""").Length == 0, "empty OCR image");
             Require(NoteOcr.ResultText("""{"code":100,"data":"first\nsecond"}""") == "first" + Environment.NewLine + "second", "Umi text response");
@@ -43,6 +44,15 @@ internal static class Program
         Require(NoteTools.PlanToolChange("ParsePdf", "ParsePdf", true, false, false) == NoteTools.ToolChange.Keep, "reuse PDF results");
         Require(NoteTools.PlanToolChange("ParsePdf", "ParsePdf", false, false, false) == NoteTools.ToolChange.Restore, "restore hidden PDF results");
         Require(NoteTools.PlanToolChange("Draw", "Draw", false, false, true) == NoteTools.ToolChange.Open, "edit a different image");
+    }
+
+    private static void CheckScriptMarkers()
+    {
+        Require(!ScriptRuntime.TryParse("note\n!p", out _), "only first line can be a script marker");
+        Require(ScriptRuntime.TryParse("!PF title\r\n  one\r\n    two", out var multi) &&
+            multi.UsePersistentProcess && multi.Engine == "auto" && multi.Script == "one" + Environment.NewLine + "  two", "persistent script indentation");
+        Require(ScriptRuntime.TryParse("!ps7\ntext", out var single) && single.Engine == "pwsh" && !single.UsePersistentProcess && single.Script == "text", "one-shot marker");
+        Require(ScriptRuntime.TryParse("!winps", out var empty) && empty.Engine == "powershell" && empty.Script.Length == 0, "empty script");
     }
 
     private static void CheckPdf(string root)

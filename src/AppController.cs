@@ -96,6 +96,7 @@ public sealed partial class AppController : IDisposable
     private static string FullscreenDebugLogPath => Path.Combine(AppContext.BaseDirectory, "fullscreen-debug.log");
 
     public AppState State { get; private set; }
+    internal ScriptRuntime Scripts { get; }
     public NoteImageStore ImageStore => _imageStore;
     internal ClipboardJournal Journal { get; } = new(Path.Combine(AppContext.BaseDirectory, "clipboard-history"));
     private readonly HashSet<Task> _pendingImports = new();
@@ -163,6 +164,7 @@ public sealed partial class AppController : IDisposable
     {
         Current = this;
         State = _store.Load();
+        Scripts = new(this);
         SystemSettingsHelper.MigrateStartupTarget();
         Theme.Invalidate();
         RefreshApplicationThemeResources();
@@ -280,13 +282,13 @@ public sealed partial class AppController : IDisposable
         CreateTrayIcon();
         InitializeGlobalHotkeys();
         Journal.Start(State.PauseClipboardHistory);
-        _ = Task.Run(PaperWindow.CleanupOldScriptCapsuleTempFiles);
+        _ = Task.Run(ScriptRuntime.CleanupOldTempFiles);
         _ = Application.Current.Dispatcher.BeginInvoke(
             () =>
             {
                 if (!IsExiting)
                 {
-                    PaperWindow.EnsurePersistentScriptProcessForSettings(State);
+                    Scripts.Prewarm();
                 }
             },
             DispatcherPriority.SystemIdle);
@@ -872,27 +874,28 @@ public sealed partial class AppController : IDisposable
 
     private bool IsLinkedScriptCapsule(string? noteId)
     {
-        var note = FindLinkedPaper(noteId);
+        var note = FindNote(noteId);
         return note != null && IsCurrentScriptCapsule(note);
     }
 
     public bool RunLinkedScriptCapsule(string? noteId)
     {
-        var note = FindLinkedPaper(noteId);
-        if (note == null || !IsCurrentScriptCapsule(note))
+        var note = FindNote(noteId);
+        if (note == null)
         {
             return false;
         }
 
-        var window = GetOrCreatePaperWindow(note);
-        return window.TryRunScriptCapsule();
+        return _windows.TryGetValue(note.Id, out var window) && !window.IsClosed
+            ? window.TryRunScriptCapsule()
+            : Scripts.TryRun(note);
     }
 
     private bool IsCurrentScriptCapsule(PaperData note)
     {
         return _windows.TryGetValue(note.Id, out var window)
             ? window.IsCurrentScriptCapsule()
-            : PaperWindow.IsScriptCapsuleContent(note.Content);
+            : ScriptRuntime.IsScriptCapsuleContent(note.Content);
     }
 
     public void RefreshTodoRowsForLinkedNote(string? noteId)
@@ -3747,7 +3750,7 @@ public sealed partial class AppController : IDisposable
     {
         // Snapshot every retained engine/window-style pool, then let their bounded stop waits
         // overlap each other and UI teardown. The workers only receive Process objects.
-        var scriptShutdown = PaperWindow.StopAllScriptProcessesAsync();
+        var scriptShutdown = Scripts.StopAllAsync();
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
