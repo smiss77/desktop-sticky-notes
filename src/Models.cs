@@ -391,6 +391,8 @@ public sealed class PaperData
     public List<NoteAttachment> Attachments { get; set; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? SketchInk { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HideNoteToolbars { get; set; }
     public bool IsCollapsed { get; set; } = false;
     public double TextZoom { get; set; } = PaperLayoutDefaults.DefaultNoteTextZoom;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

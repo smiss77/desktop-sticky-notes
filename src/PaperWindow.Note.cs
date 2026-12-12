@@ -616,6 +616,7 @@ public sealed partial class PaperWindow
         box.LostKeyboardFocus += (_, e) =>
         {
             if (e.NewFocus is DependencyObject next && IsDescendantOf(next, box)) return;
+            if (e.NewFocus is Button viewButton && ReferenceEquals(viewButton, _noteViewButton)) return;
             if (_noteTools?.FormatMenuOpen == true || e.NewFocus is DependencyObject formatControl && _noteTools?.IsFormatControl(formatControl) == true) return;
             if (box.ContextMenu != null && box.ContextMenu.IsOpen)
             {

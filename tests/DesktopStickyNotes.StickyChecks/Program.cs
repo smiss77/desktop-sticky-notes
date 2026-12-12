@@ -52,6 +52,14 @@ internal static class Program
     {
         foreach (var (text, answer) in new[] { ("(18 + 6) × 2.5", "60"), ("0.1+0.2", "0.3"), ("-20*15%", "-3"), ("10 - 6 ÷ (-2)", "13") })
             Require(NoteCalculator.TryCalculate(text, out var result) && result == answer, text);
+        foreach (var (formula, expected, radians) in new[]
+        {
+            ("sin(30)", "0.5", false), ("sin(π/2)", "1", true), ("asin(1)", "90", false),
+            ("(sqrt(81)+cbrt(8)) mod 6", "5", false), ("5!+2^-2", "120.25", false),
+            ("ln(e)+log(100)+cosh(0)", "4", false)
+        })
+            Require(NoteCalculator.TryCalculate(formula, out var result, radians) && result == expected, formula);
+        Require(!NoteCalculator.TryCalculate("tan(π/2)", out _, radians: true), "undefined tangent in radians");
         foreach (var invalid in new[] { "1/0", "0..4", "(2+3", "2 3", "1+", "1e999", "exec()" })
             Require(!NoteCalculator.TryCalculate(invalid, out _), invalid);
     }
@@ -63,6 +71,8 @@ internal static class Program
         var state = stateStore.Load();
         var note = state.Papers.Single();
         Require(note.Attachments.Count == 0 && note.SketchInk == null && note.Content == "meeting", "3.40 import");
+        Require(!note.HideNoteToolbars, "existing notes open with toolbars");
+        note.HideNoteToolbars = true;
         var file = Path.Combine(root, "附件 1.pdf");
         var original = "%PDF-1.4\nDesktopStickyNotes attachment roundtrip\n%%EOF"u8.ToArray();
         File.WriteAllBytes(file, original);
@@ -83,6 +93,7 @@ internal static class Program
         stateStore.SaveJsonSync(stateStore.SerializeState(state), 1);
         var restored = new StateStore(root, DurableAtomicFileWriter.Shared).Load().Papers.Single();
         Require(restored.OnDesktop && restored.Content.StartsWith("meeting"), "note restore");
+        Require(restored.HideNoteToolbars, "note remembers hidden toolbars");
         Require(File.ReadAllBytes(restored.Attachments.Single().StoredPath(root)).SequenceEqual(original), "PDF copy after moving original");
         using var input = new MemoryStream(Convert.FromBase64String(restored.SketchInk!));
         Require(new StrokeCollection(input).Single().StylusPoints.Count == 2, "ink restore");

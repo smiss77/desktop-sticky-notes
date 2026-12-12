@@ -23,6 +23,7 @@ internal sealed partial class NoteTools : Grid
     private readonly Border _panel = new() { Padding = new Thickness(12, 8, 12, 10), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7) };
     private readonly TextBlock _status = Label("", 11);
     private readonly Dictionary<string, Button> _tabs = new();
+    private readonly Border _footer;
     private readonly UniformGrid _toolBar = new() { Rows = 1 };
     private readonly Style _buttonStyle = PaperWindow.BuildIconButtonStyle();
     private readonly Button _zoomOut, _zoomReset, _zoomIn;
@@ -169,10 +170,11 @@ internal sealed partial class NoteTools : Grid
             _toolBar.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
             compact.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
         };
-        var footer = new Border { Child = commands, Padding = new Thickness(4, 3, 8, 2), BorderThickness = new Thickness(0, 1, 0, 0) };
-        footer.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
-        SetRow(footer, 3);
-        Children.Add(footer);
+        _footer = new Border { Child = commands, Padding = new Thickness(4, 3, 8, 2), BorderThickness = new Thickness(0, 1, 0, 0) };
+        _footer.SetResourceReference(Border.BorderBrushProperty, "TitleBarDividerBrushKey");
+        SetRow(_footer, 3);
+        Children.Add(_footer);
+        UpdateToolbarVisibility();
         AllowDrop = _panel.AllowDrop = true;
         PreviewDragOver += DragOverFiles;
         _panel.PreviewDragOver += DragOverFiles;
@@ -228,6 +230,20 @@ internal sealed partial class NoteTools : Grid
 
     private readonly Action _refreshHint;
 
+    internal void UpdateToolbarVisibility()
+    {
+        var hidden = _paper.HideNoteToolbars;
+        _formatBar.Visibility = _footer.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+        if (hidden)
+        {
+            Status(null);
+            CloseImagePreview();
+        }
+        if (_open == null) return;
+        if (hidden) HideSidePage();
+        else if (!_panel.IsVisible) ShowSidePage();
+    }
+
     internal void UpdateTextZoom(double zoom)
     {
         _zoomReset.Content = $"{(int)Math.Round(zoom * 100)}%";
@@ -261,6 +277,11 @@ internal sealed partial class NoteTools : Grid
 
     private void SelectTool(string key, ICSharpCode.AvalonEdit.Document.TextAnchor? imageAnchor = null, string? imageId = null, bool fromMore = false)
     {
+        if (_open == key && !_panel.IsVisible && imageAnchor == null && imageId == null)
+        {
+            ShowSidePage();
+            return;
+        }
         var previous = _open;
         CloseImagePreview();
         ClosePanel();
@@ -417,7 +438,7 @@ internal sealed partial class NoteTools : Grid
             if (IsPdfFile(file.Name)) AddMenu("ParsePdf", () =>
             {
                 var path = file.StoredPath(AppContext.BaseDirectory);
-                if (_open != "ParsePdf") SelectTool("ParsePdf");
+                if (_open != "ParsePdf" || !_panel.IsVisible) SelectTool("ParsePdf");
                 _toolFileDrop?.Invoke([path]);
             });
             AddMenu("SaveAs", () =>

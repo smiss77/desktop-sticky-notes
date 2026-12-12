@@ -61,6 +61,7 @@ public sealed partial class PaperWindow : Window
     private Button? _paperIconButton;
     private Button? _newTodoButton;
     private Button? _newNoteButton;
+    private Button? _noteViewButton;
     private Button? _openMarkdownButton;
     private Button? _linkNoteButton;
     private Grid? _topBar;
@@ -1554,6 +1555,8 @@ public sealed partial class PaperWindow : Window
             _newNoteButton.FontSize = AppTypography.Scale(13);
         }
 
+        UpdateNoteViewButton();
+
         if (_hideButton != null && _deleteButton != null)
         {
             _hideButton.FontSize = _deleteButton.FontSize = AppTypography.Scale(16);
@@ -1863,7 +1866,8 @@ public sealed partial class PaperWindow : Window
                     System.Windows.Threading.DispatcherPriority.Input);
             }
 
-            if (!IsTitleEditBoxEventSource(source))
+            if (!IsTitleEditBoxEventSource(source) &&
+                (_noteViewButton == null || !IsDescendantOf(source, _noteViewButton)))
             {
                 ExitNoteEditor();
             }
@@ -2122,6 +2126,21 @@ public sealed partial class PaperWindow : Window
 
         actionButtons.Children.Add(_newTodoButton);
         actionButtons.Children.Add(_newNoteButton);
+        if (_paper.Type == PaperTypes.Note)
+        {
+            _noteViewButton = IconButton("", "");
+            _noteViewButton.Focusable = true;
+            _noteViewButton.Click += (_, _) =>
+            {
+                _paper.HideNoteToolbars = !_paper.HideNoteToolbars;
+                _noteTools?.UpdateToolbarVisibility();
+                UpdateNoteViewButton();
+                _controller.MarkDirty();
+                if (_noteViewButton.IsMouseOver && _noteBox is { IsPreviewMode: false } editor) editor.Focus();
+            };
+            UpdateNoteViewButton();
+            buttons.Children.Add(_noteViewButton);
+        }
         buttons.Children.Add(_hideButton);
         buttons.Children.Add(_deleteButton);
         UpdateTopBarNewPaperButtons();
@@ -2149,6 +2168,18 @@ public sealed partial class PaperWindow : Window
         Dispatcher.BeginInvoke(
             (Action)UpdateTopBarResponsiveLayout,
             System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void UpdateNoteViewButton()
+    {
+        if (_noteViewButton == null) return;
+        _noteViewButton.FontFamily = AppTypography.UiFontFamily;
+        _noteViewButton.FontSize = AppTypography.Scale(11);
+        _noteViewButton.Width = AppTypography.Scale(36);
+        _noteViewButton.Content = Strings.Get(_paper.HideNoteToolbars ? "StickyShowTools" : "StickySimpleView");
+        var hint = Strings.Get(_paper.HideNoteToolbars ? "StickyShowToolsHint" : "StickySimpleViewHint");
+        _noteViewButton.ToolTip = hint;
+        System.Windows.Automation.AutomationProperties.SetName(_noteViewButton, hint);
     }
 
     internal void RefreshAssociationButton()
@@ -2221,6 +2252,14 @@ public sealed partial class PaperWindow : Window
                 _topBarTitleHost.Margin.Right;
             var actionButtonsWidth = VisibleTopBarActionButtonsWidth();
             var persistentButtonsWidth = TopBarOuterWidth(_hideButton) + TopBarOuterWidth(_deleteButton);
+            if (_noteViewButton != null)
+            {
+                persistentButtonsWidth += TopBarOuterWidth(_noteViewButton);
+                // Keep the view switch, hide and close reachable even at the minimum note width.
+                var scale = Math.Clamp((availableWidth - leftButtonWidth) / persistentButtonsWidth, 0.01, 1);
+                if (Math.Abs(_topBarButtonsHost.LayoutTransform.Value.M11 - scale) > 0.001)
+                    _topBarButtonsHost.LayoutTransform = scale == 1 ? Transform.Identity : new ScaleTransform(scale, scale);
+            }
 
             var hideRightButtons =
                 leftButtonWidth +

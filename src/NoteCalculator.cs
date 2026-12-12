@@ -7,7 +7,7 @@ internal static class NoteCalculator
 {
     internal const int MaxLength = 192;
 
-    internal static bool TryCalculate(string text, out string answer)
+    internal static bool TryCalculate(string text, out string answer, bool radians = false)
     {
         answer = "";
         if (string.IsNullOrWhiteSpace(text) || text.Length > MaxLength) return false;
@@ -18,14 +18,14 @@ internal static class NoteCalculator
             // Keep the original decimal arithmetic for everyday sums. Scientific expressions also need exponents outside decimal's range.
             var scientific = formula.Any(c => char.IsAsciiLetter(c) || c is 'π' or '^' or '!');
             answer = scientific
-                ? new Parser<double>(formula).Read().ToString("G15", CultureInfo.InvariantCulture)
-                : new Parser<decimal>(formula).Read().ToString("0.############################", CultureInfo.InvariantCulture);
+                ? new Parser<double>(formula, radians).Read().ToString("G15", CultureInfo.InvariantCulture)
+                : new Parser<decimal>(formula, radians).Read().ToString("0.############################", CultureInfo.InvariantCulture);
             return true;
         }
         catch (Exception ex) when (ex is ArithmeticException or FormatException) { return false; }
     }
 
-    private sealed class Parser<T>(string text) where T : INumber<T>
+    private sealed class Parser<T>(string text, bool radians) where T : INumber<T>
     {
         private int _position;
         private char Current => _position < text.Length ? text[_position] : '\0';
@@ -118,17 +118,17 @@ internal static class NoteCalculator
             return value;
         }
 
-        private static double Function(string name, double x)
+        private double Function(string name, double x)
         {
-            var halfTurns = x / 180;
+            var halfTurns = radians ? x / Math.PI : x / 180;
             return name switch
             {
-                "sin" => double.SinPi(halfTurns),
-                "cos" => double.CosPi(halfTurns),
-                "tan" => double.CosPi(halfTurns) == 0 ? double.NaN : double.TanPi(halfTurns),
-                "asin" => double.AsinPi(x) * 180,
-                "acos" => double.AcosPi(x) * 180,
-                "atan" => double.AtanPi(x) * 180,
+                "sin" => radians ? Math.Sin(x) : double.SinPi(halfTurns),
+                "cos" => radians ? Math.Cos(x) : double.CosPi(halfTurns),
+                "tan" => double.CosPi(halfTurns) == 0 ? double.NaN : radians ? Math.Tan(x) : double.TanPi(halfTurns),
+                "asin" => radians ? Math.Asin(x) : double.AsinPi(x) * 180,
+                "acos" => radians ? Math.Acos(x) : double.AcosPi(x) * 180,
+                "atan" => radians ? Math.Atan(x) : double.AtanPi(x) * 180,
                 "sinh" => Math.Sinh(x), "cosh" => Math.Cosh(x), "tanh" => Math.Tanh(x),
                 "sqrt" => Math.Sqrt(x), "cbrt" => Math.Cbrt(x), "abs" => Math.Abs(x),
                 "log" => Math.Log10(x), "ln" => Math.Log(x), "exp" => Math.Exp(x),

@@ -21,7 +21,7 @@ internal sealed partial class NoteTools
 
     private void RestoreSketchPreview()
     {
-        _sketchPreview.MouseLeftButtonUp += (_, e) => { if (_open != "Draw") SelectTool("Draw"); e.Handled = true; };
+        _sketchPreview.MouseLeftButtonUp += (_, e) => { if (_open != "Draw" || !_panel.IsVisible) SelectTool("Draw"); e.Handled = true; };
         if (string.IsNullOrEmpty(_paper.SketchInk)) return;
         try { using var stream = new MemoryStream(Convert.FromBase64String(_paper.SketchInk)); SetInk(new StrokeCollection(stream)); }
         catch (Exception ex) { Status(ex.Message); }
@@ -136,76 +136,132 @@ internal sealed partial class NoteTools
     }
 
     private string _expression = "";
+    private bool _calculatorRadians;
+
     private UIElement CalculatorPage()
     {
         var dock = new DockPanel();
         var display = new StackPanel();
-        DockPanel.SetDock(display, Dock.Top); dock.Children.Add(display);
+        DockPanel.SetDock(display, Dock.Top);
+        dock.Children.Add(display);
         var input = Input(T("Formula"));
-        input.MaxLength = NoteCalculator.MaxLength; input.Text = _expression; input.CaretIndex = input.Text.Length;
+        input.MaxLength = NoteCalculator.MaxLength;
+        input.Text = _expression;
+        input.CaretIndex = input.Text.Length;
         display.Children.Add(WithHint(input, T("Formula")));
-        var answer = Label("0", 25); answer.Margin = new Thickness(4, 3, 4, 4); answer.MinHeight = 30; answer.TextAlignment = TextAlignment.Right;
-        display.Children.Add(answer);
+
+        var resultRow = new DockPanel { Margin = new Thickness(2, 2, 2, 4) };
+        var unit = ActionButton("");
+        DockPanel.SetDock(unit, Dock.Left);
+        resultRow.Children.Add(unit);
+        var answer = Label("0", 23);
+        answer.TextAlignment = TextAlignment.Right;
+        resultRow.Children.Add(answer);
+        display.Children.Add(resultRow);
+
         var insert = PrimaryButton(T("InsertAnswer"), () =>
         {
-            if (!NoteCalculator.TryCalculate(input.Text, out var result)) return;
-            var text = $"{input.Text} = {result}";
-            _edit(); _window.Activate(); _editor.InsertToolText(text); _editor.Focus();
+            if (!NoteCalculator.TryCalculate(input.Text, out var result, _calculatorRadians)) return;
+            _edit();
+            _window.Activate();
+            _editor.InsertToolText($"{input.Text} = {result}");
+            _editor.Focus();
         });
-        DockPanel.SetDock(insert, Dock.Bottom); dock.Children.Add(insert);
-        void Evaluate()
-        {
-            answer.Text = NoteCalculator.TryCalculate(input.Text, out var result) ? result : T("InvalidFormula");
-            AutomationProperties.SetName(answer, answer.Text);
-            input.Focus(); input.CaretIndex = input.Text.Length;
-        }
-        void Update()
+        DockPanel.SetDock(insert, Dock.Bottom);
+        dock.Children.Add(insert);
+
+        void Update(bool showError = false)
         {
             _expression = input.Text;
-            insert.IsEnabled = NoteCalculator.TryCalculate(input.Text, out var result);
+            insert.IsEnabled = NoteCalculator.TryCalculate(_expression, out var result, _calculatorRadians);
             insert.Opacity = insert.IsEnabled ? 1 : 0.55;
-            answer.Text = string.IsNullOrWhiteSpace(input.Text) ? "0" : result;
-            answer.ToolTip = answer.Text;
+            if (string.IsNullOrWhiteSpace(_expression)) result = "0";
+            else if (!insert.IsEnabled && showError) result = T("InvalidFormula");
+            answer.Text = result;
+            answer.ToolTip = result;
+            AutomationProperties.SetName(answer, result);
         }
-        input.TextChanged += (_, _) => Update();
-        input.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Evaluate(); } };
-        var keys = new UniformGrid { Columns = 4 };
-        var actions = new UniformGrid { Columns = 2 };
-        DockPanel.SetDock(actions, Dock.Bottom); dock.Children.Add(actions);
-        void AddKey(Panel group, string key, Action action)
+        void UpdateUnit()
         {
-            var button = ActionButton(key, action);
-            button.FontSize = 15;
-            button.Height = 30;
-            button.Padding = new Thickness(1); button.Margin = new Thickness(2, 1, 2, 1);
+            unit.Content = T(_calculatorRadians ? "Radians" : "Degrees");
+            var hint = T(_calculatorRadians ? "RadiansHint" : "DegreesHint");
+            unit.ToolTip = hint;
+            AutomationProperties.SetName(unit, hint);
+            Update();
+        }
+        unit.Click += (_, _) => { _calculatorRadians = !_calculatorRadians; UpdateUnit(); input.Focus(); };
+        input.TextChanged += (_, _) => Update();
+        void Evaluate() { Update(showError: true); input.Focus(); input.CaretIndex = input.Text.Length; }
+        input.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Evaluate(); } };
+
+        var keys = new UniformGrid { Columns = 6 };
+        var actions = new UniformGrid { Columns = 3 };
+        DockPanel.SetDock(actions, Dock.Bottom);
+        dock.Children.Add(actions);
+        void AddKey(Panel group, string face, Action action)
+        {
+            var button = ActionButton(face, action);
+            button.FontSize = face.Length > 2 ? 12 : 15;
+            button.Height = 27;
+            button.Padding = new Thickness(1);
+            button.Margin = new Thickness(1);
             button.SetResourceReference(Control.BackgroundProperty, "HoverBrushKey");
             button.SetResourceReference(Control.ForegroundProperty, "TextBrushKey");
             group.Children.Add(button);
         }
-        void ReplaceSelection(string value)
+        void ReplaceSelection(string value, int caretOffset)
         {
             if (input.Text.Length - input.SelectionLength + value.Length > input.MaxLength) return;
             var start = input.SelectionStart;
             input.SelectedText = value;
-            input.Focus(); input.CaretIndex = start + value.Length;
+            input.Focus();
+            input.Select(start + caretOffset, 0);
         }
-        foreach (var key in new[] { "(", ")", "%", "⌫", "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "00", "+" })
+        void PressKey(string key)
         {
-            AddKey(keys, key, () =>
+            if (key == ")" && input.SelectionLength == 0 && input.CaretIndex < input.Text.Length && input.Text[input.CaretIndex] == ')')
             {
-                if (key == "⌫" && input.SelectionLength == 0 && input.CaretIndex > 0) input.Select(input.CaretIndex - 1, 1);
-                string value = key == "⌫" ? "" : key;
-                if (key == ")" && input.SelectionLength == 0 && input.CaretIndex < input.Text.Length && input.Text[input.CaretIndex] == ')')
-                {
-                    input.Focus(); input.CaretIndex++; return;
-                }
-                ReplaceSelection(value);
-            });
+                input.Focus();
+                input.CaretIndex++;
+                return;
+            }
+            var (prefix, suffix) = key switch
+            {
+                "sin" or "cos" or "tan" or "sinh" or "cosh" or "tanh" or "ln" or "log" => (key + "(", ")"),
+                "sin⁻¹" => ("asin(", ")"), "cos⁻¹" => ("acos(", ")"), "tan⁻¹" => ("atan(", ")"),
+                "√" => ("sqrt(", ")"), "∛" => ("cbrt(", ")"), "|x|" => ("abs(", ")"),
+                "eˣ" => ("exp(", ")"), "10ˣ" => ("10^(", ")"), "1/x" => ("1/(", ")"),
+                "x²" => ("(", ")^2"), "x!" => ("(", ")!"),
+                "xʸ" when input.SelectionLength > 0 => ("(", ")^"),
+                "xʸ" => ("^", ""), "mod" => (" mod ", ""),
+                _ => (key, "")
+            };
+            if (suffix.Length == 0) { ReplaceSelection(prefix, prefix.Length); return; }
+            // Wrap the selected text or the completed expression. For a new function, type inside its parentheses.
+            if (input.SelectionLength == 0 && input.CaretIndex == input.Text.Length && insert.IsEnabled) input.SelectAll();
+            var selected = input.SelectedText;
+            var value = prefix + selected + suffix;
+            ReplaceSelection(value, selected.Length == 0 ? prefix.Length : value.Length);
         }
+        foreach (var key in new[]
+        {
+            "sin",  "cos", "tan",  "sin⁻¹", "cos⁻¹", "tan⁻¹",
+            "sinh", "cosh", "tanh", "ln",    "log",   "|x|",
+            "x²",   "xʸ",  "(",    ")",     "%",     "mod",
+            "√",    "∛",   "7",    "8",     "9",     "÷",
+            "π",    "e",   "4",    "5",     "6",     "×",
+            "10ˣ",  "eˣ",  "1",    "2",     "3",     "−",
+            "x!",   "1/x", "0",    ".",     "00",    "+"
+        }) AddKey(keys, key, () => PressKey(key));
         AddKey(actions, T("ClearFormula"), () => { input.Clear(); input.Focus(); });
+        AddKey(actions, "⌫", () =>
+        {
+            if (input.SelectionLength == 0 && input.CaretIndex > 0) input.Select(input.CaretIndex - 1, 1);
+            ReplaceSelection("", 0);
+        });
         AddKey(actions, "=", Evaluate);
-        Update();
         dock.Children.Add(Scroll(keys));
+        UpdateUnit();
         return dock;
     }
 

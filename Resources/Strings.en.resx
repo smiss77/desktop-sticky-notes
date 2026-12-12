@@ -1049,7 +1049,15 @@ When off, open at the docked edge or remembered position.</value>
   <data name="StickySearch" xml:space="preserve"><value>Search</value></data>
   <data name="StickyHistory" xml:space="preserve"><value>Copy history</value></data>
   <data name="StickyDrawTitle" xml:space="preserve"><value>Drawing board</value></data>
-  <data name="StickyCalcTitle" xml:space="preserve"><value>Calculator</value></data>
+  <data name="StickyCalcTitle" xml:space="preserve"><value>Scientific calculator</value></data>
+  <data name="StickySimpleView" xml:space="preserve"><value>Focus</value></data>
+  <data name="StickyShowTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="StickySimpleViewHint" xml:space="preserve"><value>Hide formatting and bottom toolbars</value></data>
+  <data name="StickyShowToolsHint" xml:space="preserve"><value>Show formatting and bottom toolbars</value></data>
+  <data name="StickyDegrees" xml:space="preserve"><value>Degrees (°)</value></data>
+  <data name="StickyRadians" xml:space="preserve"><value>Radians (rad)</value></data>
+  <data name="StickyDegreesHint" xml:space="preserve"><value>Using degrees, e.g. sin(30) = 0.5. Switch to radians.</value></data>
+  <data name="StickyRadiansHint" xml:space="preserve"><value>Using radians, e.g. sin(π/2) = 1. Switch to degrees.</value></data>
   <data name="StickySearchTitle" xml:space="preserve"><value>Find a file</value></data>
   <data name="StickyHistoryTitle" xml:space="preserve"><value>Clipboard history</value></data>
   <data name="StickyBlank" xml:space="preserve"><value>Write a note…</value></data>
